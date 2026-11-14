@@ -26,6 +26,7 @@ docker compose logs --tail 100 analysis-worker
 docker compose stop
 docker compose start
 docker compose exec media flask --app services.media.app reconcile
+docker compose exec media flask --app services.media.app reconcile --dry-run
 ```
 
 Não use `down -v`: ele apaga os dados. Somente Nginx publica porta no loopback. Bancos e S3 ficam na rede Docker. HTTP sem TLS é restrito à demonstração local.
@@ -35,7 +36,7 @@ Não use `down -v`: ele apaga os dados. Somente Nginx publica porta no loopback.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.txt
-.venv\Scripts\python -m pytest -q
+.venv\Scripts\python scripts/test_local.py
 ```
 
 Dependências diretas declaradas em requirements.txt e services/analysis/requirements.txt; a instalação Docker usa locks completos. PyTorch CPU e pacotes Debian estão no Dockerfile. Inventários reais estão em docs/evidencias. Não há mínimo de RAM/desempenho homologado; consulte AMBIENTE.md para a máquina realmente testada.
@@ -154,9 +155,11 @@ Os dois últimos comandos interrompem temporariamente serviços deste projeto e 
 
 O backup para Nginx, APIs, auth/web e worker, exporta MongoDB, copia SQLite fechado e baixa objetos S3 com manifesto SHA-256. Inclui configuração em `private/` dentro do backup local ignorado; proteja esse diretório como credencial. Recomeça os serviços ao terminar, inclusive em caso de erro.
 
+Healthchecks das APIs distinguem processo (`/health/live`) de prontidão (`/health/ready`). Worker verifica processo Python, MongoDB e arquivo dos pesos. Uma dependência indisponível pode marcar o contêiner unhealthy, mas Docker Compose não reinicia por esse estado sozinho; o worker usa leases/retentativas para recuperação.
+
 Restauração recusa projetos que já tenham volumes. Verifica hashes antes de importar e exige configuração local correspondente ao backup. Aguarda autenticação e usuários MongoDB, importa bancos de domínio, copia SQLite e objetos e compara contagens e hashes. Não sobrescreve os volumes originais. Na primeira tentativa foi encontrado erro de prontidão do MongoDB durante inicialização; a espera autenticada foi corrigida e nova restauração validou o procedimento.
 
-Depois de restaurar, inicie o projeto novo em porta diferente ou pare o ambiente original para evitar conflito. Prepare/copiei os pesos no novo volume models antes de subir o worker; pesos não são dados de usuário e podem ser baixados novamente com hash validado. Os volumes de validação foram preservados e seus contêineres parados; não são a cópia primária.
+Depois de restaurar, inicie o projeto novo em porta diferente ou pare o ambiente original para evitar conflito. Prepare ou copie os pesos no novo volume models antes de subir o worker; pesos não são dados de usuário e podem ser baixados novamente com hash validado. Os volumes de validação foram preservados e seus contêineres parados; não são a cópia primária.
 
 ## Preparação sem internet e atualização
 

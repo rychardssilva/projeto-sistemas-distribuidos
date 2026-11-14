@@ -11,3 +11,4 @@ Data: 14/11/2026, America/Sao_Paulo.
 - GitHub CLI autenticado como `rychardssilva` fora do sandbox.
 - Sandbox bloqueia rede, Docker config, cofre de credenciais e escrita em .git; operações necessárias executadas com escalonamento autorizado.
 - CPU é o alvo; GPU não utilizada. Não há garantia de alta disponibilidade em host único.
+- Disco C: tamanho observado 510.940.672.000 bytes; espaço livre 185.450.598.400 bytes na inspeção final. Isso não é requisito mínimo do projeto.

@@ -1,0 +1,34 @@
+{
+  "clean_private_clone_commit": "f77170f0e9434ea8e81762f57291b85651c748c4",
+  "project": "sd-offline-7cc20d68",
+  "fresh_volumes": true,
+  "internal_network": true,
+  "external_request_failed_as_expected": true,
+  "proxy_has_frontend_network_for_host_access": true,
+  "prepared_images_and_weights": true,
+  "smoke": {
+    "checks": [
+      "unauthenticated /api/medicoes/readings",
+      "unauthenticated /api/midia/images",
+      "unauthenticated /api/analises/jobs",
+      "introspection hidden",
+      "operator login PKCE and dashboard",
+      "page /readings",
+      "page /images",
+      "invalid state",
+      "reader actions hidden",
+      "reader write forbidden by API",
+      "simulator cannot read media",
+      "concurrent idempotent ingestion",
+      "idempotency conflict",
+      "upload and collection detail",
+      "private content preserves SHA256",
+      "anonymous web content denied",
+      "real YOLO and Tesseract completed",
+      "token absent from HTML",
+      "logout clears both sessions"
+    ],
+    "count": 19,
+    "fixture": "synthetic, not a real photograph"
+  }
+}

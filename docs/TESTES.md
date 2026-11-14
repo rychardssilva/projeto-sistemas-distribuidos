@@ -4,13 +4,16 @@ Executados em 14/11/2026, Windows 11/Python 3.12.10 e contêineres Linux Docker 
 
 | Comando | Resultado observado | Evidência |
 |---|---|---|
-| `.venv\Scripts\python scripts/test_local.py` | 18 testes aprovados; quatro avisos de depreciação da API de hooks da Authlib 1.6.5 | evidencias/pytest.txt |
+| `.venv\Scripts\python scripts/test_local.py` | 19 testes aprovados; quatro avisos de depreciação da API de hooks da Authlib 1.6.5 | evidencias/pytest.txt |
 | `.venv\Scripts\python -X utf8 -m scripts.smoke` | 19 verificações HTTP pelo Nginx aprovadas | evidencias/smoke.json |
 | `.venv\Scripts\python -X utf8 -m scripts.evaluate` | 12/12 conferências esperadas nas fixtures sintéticas; inferência e OCR reais | evidencias/evaluation.json |
 | `.venv\Scripts\python -X utf8 -m scripts.real_photo_test` | Foto CC0 processada; nenhuma detecção YOLO acima de 0,25; duração observada 4,449 s | evidencias/real-photo.json |
 | `.venv\Scripts\python -X utf8 -m scripts.failure_tests` | 10 verificações de falha/reinício aprovadas | evidencias/failures.json |
 | `.venv\Scripts\python -X utf8 -m scripts.recovery_tests` | 5 verificações aprovadas, inclusive SIGKILL durante execução e recuperação na segunda tentativa | evidencias/recovery.json |
 | `.venv\Scripts\python -X utf8 -m scripts.internal_checks` | S3 anônimo 403; hash correto; time series real; 120 leituras do simulador e zero IDs duplicados | evidencias/internal.json |
+| `.venv\Scripts\python -X utf8 -m scripts.api_edges` | 19 verificações aprovadas: limites 10 MiB/20 MP, valores inválidos, associação temporal e concorrência em uploads/tarefas | evidencias/api-edges.json |
+| `.venv\Scripts\python -X utf8 -m scripts.pipeline_lifecycle` | 5 verificações aprovadas: media indisponível durante processamento, retomada e nova versão com histórico preservado | evidencias/pipeline-lifecycle.json |
+| `.venv\Scripts\python -X utf8 -m scripts.offline_reproduction` | Clone privado em volumes novos; requisição externa bloqueada no web; cenário e 19 verificações smoke aprovados | evidencias/offline-reproduction.json |
 | `.venv\Scripts\python -X utf8 -m scripts.browser_test` | Edge headless: login, painel, detalhe, tabela em 390 px sem overflow horizontal do documento | evidencias/browser.txt e screenshots PNG |
 | `python -m scripts.backup backup` e `restore ... --project sd-restore-validation2` | Backup consistente restaurado; contagens coincidem e hashes dos 15 objetos conferidos | evidencias/restore.json |
 
@@ -20,6 +23,6 @@ O cenário contém 120 leituras do simulador; testes adicionais criam registros 
 
 Falhas encontradas e corrigidas: número incorreto de placeholders SQLite na emissão de código; tratamento de erros OAuth; alocação inicial do SeaweedFS maior que volume.max; atualização DNS do Nginx após recriação; diretório persistente explícito do filer; espera autenticada na restauração MongoDB. A troca do usuário do sandbox para o host causou sete erros de permissão nos temporários pytest; o executor agora usa diretório exclusivo, sem apagar caches antigos, e os 18 testes passaram.
 
-Limites de validação: a concordância 12/12 é apenas das imagens sintéticas, não precisão em fotos físicas. Há uma fotografia real autorizada, sem etiqueta VASO e com falso negativo YOLO. Não houve ensaio humano com a máquina/equipe final de apresentação. Repetições simultâneas de upload e todos os limites extremos de tamanho não têm a mesma cobertura dos testes de ingestão concorrente. O manifesto de 12 fotos físicas e a revisão humana acadêmica continuam pendentes.
+Limites de validação: a concordância 12/12 é apenas das imagens sintéticas, não precisão em fotos físicas. Há uma fotografia real autorizada, sem etiqueta VASO e com falso negativo YOLO. Não houve ensaio humano com a máquina/equipe final de apresentação. O manifesto de 12 fotos físicas e a revisão humana acadêmica continuam pendentes.
 
-A reprodução offline e a situação final do Git são consolidadas no relatório de cumprimento após a execução correspondente; não presumir aprovação por existir um script.
+A reprodução offline usa imagens/pesos previamente preparados. Serviços próprios e bancos ficam na rede backend interna; somente Nginx possui rede frontend para o acesso publicado no host. A primeira tentativa bloqueou também a porta local no Docker Desktop; o ajuste de rede foi validado em novo clone/volumes. Não significa instalar dependências sem internet nem desconectar a rede do computador inteiro.

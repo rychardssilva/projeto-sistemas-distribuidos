@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "timezone required by HTTP API",
+    "humidity bounded",
+    "booleans rejected as readings",
+    "NaN rejected",
+    "pagination upper bound",
+    "nearest boundary 0",
+    "nearest boundary 3",
+    "nearest boundary 5",
+    "nearest chooses later when closer",
+    "different vase never matched",
+    "outside window returns none",
+    "capture ID preserves temporal warning",
+    "invalid image HTTP rejection",
+    "10 MiB HTTP rejection",
+    "20 megapixel rejection",
+    "concurrent upload creates one image",
+    "concurrent jobs create one task",
+    "analysis refuses missing photo",
+    "analysis refuses unavailable pipeline version"
+  ],
+  "count": 19
+}

@@ -37,7 +37,7 @@ Parar preserva dados. Não use `docker compose down -v` no fluxo normal.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.txt
-.venv\Scripts\python -m pytest -q
+.venv\Scripts\python scripts/test_local.py
 .venv\Scripts\python -X utf8 -m scripts.smoke
 .venv\Scripts\python -X utf8 -m scripts.evaluate
 .venv\Scripts\python -X utf8 -m scripts.backup backup

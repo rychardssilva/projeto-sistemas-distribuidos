@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "media unavailable causes durable retry",
+    "transient media outage recovers",
+    "new pipeline version creates new task",
+    "new pipeline version really processed",
+    "previous version result preserved"
+  ],
+  "image_id": "1f404647-eb9e-42dd-8b79-be895c1ab733"
+}

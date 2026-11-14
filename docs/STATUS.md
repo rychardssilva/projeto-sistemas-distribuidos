@@ -1,13 +1,23 @@
-# Estado da execução
+# Estado e ponto de retomada
 
-14/11/2026. Implementação em andamento, plano v4 preservado em PLANO_MESTRE.md.
+14/11/2026. **Sistema funcional localmente; aceitação acadêmica parcial.** Plano v4 preservado. Não declarar cumprimento integral enquanto faltarem as fotografias físicas e a revisão/ensaio humano.
 
-- Pasta inicial continha somente o plano; nenhum código anterior removido.
-- Docker Desktop iniciado e daemon Linux acessível. Conta GitHub rychardssilva confirmada.
-- Repositório privado criado: https://github.com/rychardssilva/projeto-sistemas-distribuidos.
-- Serviços e interface implementados; integração real ainda em preparação.
-- Testes locais: 15 aprovados (domínio, imagens e OAuth real Authlib/SQLite via cliente Flask).
-- Modelo, avaliação fotográfica, persistência, backup/restauração e testes ponta a ponta ainda não validados.
-- Próximo passo: iniciar Compose, executar seeds e cenário, testar HTTP e worker real.
+- OAuth real, APIs Flask, MongoDB temporal, S3 privado, simulador, YOLO11n/Tesseract, interface e Nginx executados.
+- 19 testes locais; 19 verificações HTTP principais; 19 casos de API; 10 falhas/reinícios; 5 recuperações; 5 verificações do ciclo de vida do pipeline.
+- 120 leituras do cenário, idempotência e concorrência verificadas; testes adicionais têm sensores/chaves próprios.
+- 12 fixtures sintéticas: 12/12 estados OCR esperados. Uma foto real CC0: processamento real, sem detecção YOLO acima do limiar. Não é precisão fotográfica de campo.
+- Backup consistente restaurado em novos volumes; contagens e hashes conferidos. Volumes originais preservados.
+- Interface validada no Edge desktop/móvel. Clone privado com volumes novos passou com backend sem saída externa, usando imagens/pesos preparados.
+- Repositório privado: https://github.com/rychardssilva/projeto-sistemas-distribuidos. main e branches de sprint enviadas; sem force push ou publicação externa.
 
-Não considerar as sprints concluídas por haver código escrito. Evidências finais serão consolidadas no relatório de cumprimento.
+## Retomada exata
+
+1. Ler RELATORIO_FINAL_DE_CUMPRIMENTO.md e MATRIZ_TAREFAS.md; preservar serviços já validados.
+2. Reunir 12 fotos próprias/autorizadas com etiquetas físicas, expectativas e autoria. Manter as fixtures como testes sintéticos.
+3. Executar avaliação fotográfica e registrar erros, limiar e tempos; revisar a interface nos estados relevantes com o grupo.
+4. Revisar código/fontes/licenças e ensaiar apresentação na máquina definitiva. Confirmar regras acadêmicas e atribuição de IA.
+5. Somente após os critérios restantes, considerar tag v1.0.0. Ela não foi criada nesta execução.
+
+Operação: `docker compose up -d --no-build`; acesso http://127.0.0.1:8080; credenciais somente em `.local/credentials.txt`. Parar com `docker compose stop`; não apagar volumes como rotina.
+
+Backups em `backups/` e clones em `.local/`, ambos ignorados. Projetos de restauração/reprodução foram parados e seus volumes preservados. O principal foi retomado. Registros em docs/sprints, evidências em docs/evidencias e guia em DEPENDENCIAS_E_EXECUCAO.md.
