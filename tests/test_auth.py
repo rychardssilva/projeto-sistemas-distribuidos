@@ -79,3 +79,12 @@ def test_wrong_password_and_token_expiry(auth):
     token = exchange(client, response, verifier).json['access_token']
     with sqlite3.connect(app.config['DB_PATH']) as db: db.execute('UPDATE tokens SET expires=0')
     assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': token}).json['active']
+
+def test_login_rate_limit_and_unsupported_grant(auth):
+    _, client = auth
+    token = csrf(client.get('/login'))
+    for _ in range(10):
+        assert client.post('/login', data={'csrf': token, 'username': 'operador', 'password': 'wrong'}).status_code == 200
+    assert client.post('/login', data={'csrf': token, 'username': 'operador', 'password': 'wrong'}).status_code == 429
+    result = client.post('/oauth/token', auth=('web', 'test-only-secret'), data={'grant_type': 'password', 'username': 'operador', 'password': 'test-only-secret'})
+    assert result.status_code == 400 and result.json['error'] == 'unsupported_grant_type'

@@ -32,6 +32,15 @@ def login(base, username, password):
 def main():
     env = config()
     base = env['PUBLIC_URL']
+    for _ in range(30):
+        try:
+            if all(requests.get(base+route, timeout=5).status_code == 401 for route in ['/api/medicoes/readings', '/api/midia/images', '/api/analises/jobs']):
+                break
+        except requests.RequestException:
+            pass
+        time.sleep(2)
+    else:
+        raise RuntimeError('APIs did not become ready behind Nginx within the bounded startup window')
     evidence = []
     def check(name, condition):
         assert condition, name

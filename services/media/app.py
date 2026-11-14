@@ -5,6 +5,7 @@ import threading
 import uuid
 import warnings
 import boto3
+import click
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from flask import g, request, send_file
@@ -101,8 +102,8 @@ def create_app():
         if hashlib.sha256(data).hexdigest() != doc['sha256']: raise APIError(503, 'integrity_failure', 'Falha de integridade da imagem')
         return send_file(io.BytesIO(data), mimetype=doc['content_type'])
     @app.cli.command('reconcile')
-    def reconcile():
-        import click
+    @click.option('--dry-run', is_flag=True, help='Only diagnose; do not modify metadata.')
+    def reconcile(dry_run):
         # Repairs only metadata after full hash validation; never deletes original bytes.
         known = set()
         for doc in db.images.find():
@@ -111,8 +112,9 @@ def create_app():
                 try:
                     data = s3.get_object(Bucket=bucket, Key=doc['object_key'])['Body'].read()
                     valid = hashlib.sha256(data).hexdigest() == doc['sha256']
-                    if valid: db.images.update_one({'_id': doc['_id']}, {'$set': {'status': 'ready'}})
-                    click.echo(f"{doc['image_id']}: {'recovered' if valid else 'hash mismatch'}")
+                    if valid and not dry_run: db.images.update_one({'_id': doc['_id']}, {'$set': {'status': 'ready'}})
+                    outcome = ('recoverable' if dry_run else 'recovered') if valid else 'hash mismatch'
+                    click.echo(f"{doc['image_id']}: {outcome}")
                 except ClientError: click.echo(f"{doc['image_id']}: object missing; retry upload with same key")
         for batch in s3.get_paginator('list_objects_v2').paginate(Bucket=bucket):
             for item in batch.get('Contents', []):
