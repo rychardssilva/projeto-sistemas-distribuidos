@@ -1,0 +1,43 @@
+import argparse
+import random
+import time
+import uuid
+from datetime import timedelta
+import requests
+from common.domain import timestamp, utcnow
+from common.http import service_token
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--count', type=int, default=120)
+    p.add_argument('--seed', type=int, default=42)
+    p.add_argument('--interval', type=float, default=10)
+    p.add_argument('--start', default='2026-11-14T15:00:00-03:00')
+    p.add_argument('--realtime', action='store_true')
+    p.add_argument('--vase', choices=['01', '02'])
+    args = p.parse_args()
+    import os
+    base = os.getenv('MEASUREMENTS_URL', 'http://measurements:8000')
+    rng, start = random.Random(args.seed), timestamp(args.start)
+    token = service_token('simulator', 'measurements:write')
+    for n in range(args.count):
+        vase = args.vase or ('01' if n % 2 == 0 else '02')
+        at = utcnow() if args.realtime else start+timedelta(seconds=(n if args.vase else n//2)*args.interval)
+        capture = str(uuid.uuid5(uuid.NAMESPACE_URL, f'{args.seed}/{vase}/{at.isoformat()}'))
+        body = {'vase_id': vase, 'sensor_id': 'simulator-01', 'captured_at': at.isoformat(), 'capture_id': capture, 'source': 'simulated' if args.realtime else 'simulated_scenario', 'temperature_c': round(rng.uniform(20, 30), 2), 'humidity_pct': round(rng.uniform(40, 80), 2)}
+        for attempt in range(3):
+            try:
+                response = requests.post(base+'/readings', json=body, headers={'Authorization': 'Bearer '+token, 'Idempotency-Key': capture}, timeout=10)
+                if response.status_code == 401:
+                    token = service_token('simulator', 'measurements:write')
+                    continue
+                response.raise_for_status()
+                break
+            except requests.RequestException:
+                if attempt == 2: raise
+                time.sleep(attempt+1)
+        else: raise RuntimeError('Authentication failed repeatedly')
+        print(f'{n+1}/{args.count}: {vase} {at.isoformat()}', flush=True)
+        if args.realtime: time.sleep(args.interval)
+
+if __name__ == '__main__': main()
