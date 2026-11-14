@@ -1,0 +1,53 @@
+import os
+import uuid
+import requests
+from flask import request
+from pymongo.errors import DuplicateKeyError
+from common.domain import utcnow
+from common.http import APIError, app_base, clean, database, page, protect
+
+def create_app():
+    app, db = app_base('analysis'), database('analysis')
+    @app.cli.command('seed')
+    def seed():
+        db.jobs.create_index([('image_id', 1), ('pipeline_version', 1)], unique=True)
+        db.jobs.create_index('job_id', unique=True)
+        db.jobs.create_index([('status', 1), ('lease_until', 1)])
+    @app.get('/health/ready')
+    def ready():
+        db.command('ping')
+        return {'status': 'ready'}
+    @app.post('/jobs')
+    @protect('analysis', 'analysis:write')
+    def submit():
+        body = request.get_json()
+        image_id = str(uuid.UUID(body['image_id']))
+        version = body.get('pipeline_version', os.getenv('PIPELINE_VERSION', 'yolo11n-ocr-v1'))
+        if version != os.getenv('PIPELINE_VERSION', 'yolo11n-ocr-v1'): raise ValueError('Versão de pipeline não disponível')
+        response = requests.get(os.getenv('MEDIA_URL', 'http://media:8000')+'/images/'+image_id, headers={'Authorization': request.headers['Authorization']}, timeout=5)
+        if response.status_code != 200: raise APIError(response.status_code, 'image_access_failed', 'Não foi possível acessar a foto')
+        image = response.json()
+        if image['status'] != 'ready': raise APIError(409, 'image_not_ready', 'Foto ainda não está pronta')
+        job = {'job_id': str(uuid.uuid4()), 'image_id': image_id, 'vase_id': image['vase_id'], 'pipeline_version': version, 'status': 'queued', 'attempts': 0, 'lease_until': utcnow(), 'created_at': utcnow(), 'updated_at': utcnow(), 'error_code': None}
+        try: db.jobs.insert_one(job)
+        except DuplicateKeyError: return clean(db.jobs.find_one({'image_id': image_id, 'pipeline_version': version})), 200
+        return clean(job), 202
+    @app.get('/jobs')
+    @protect('analysis', 'analysis:read')
+    def jobs():
+        limit, offset = page()
+        query = {'image_id': request.args['image_id']} if request.args.get('image_id') else {}
+        counts = {state: db.jobs.count_documents({**query, 'status': state}) for state in ('queued', 'running', 'succeeded', 'failed')}
+        return {'items': [clean(j) for j in db.jobs.find(query, {'result': 0}).sort('created_at', -1).skip(offset).limit(limit)], 'counts': counts, 'total': sum(counts.values()), 'limit': limit, 'offset': offset}
+    @app.get('/jobs/<job_id>')
+    @protect('analysis', 'analysis:read')
+    def job(job_id): return clean(db.jobs.find_one({'job_id': job_id}))
+    @app.post('/jobs/<job_id>/retry')
+    @protect('analysis', 'analysis:write')
+    def retry(job_id):
+        found = clean(db.jobs.find_one({'job_id': job_id}))
+        if found['status'] != 'failed': return found, 200
+        if found['attempts'] >= 3: raise APIError(409, 'attempts_exhausted', 'Limite de três tentativas; corrija a causa e prepare nova versão de pipeline')
+        db.jobs.update_one({'job_id': job_id, 'status': 'failed'}, {'$set': {'status': 'queued', 'lease_until': utcnow(), 'updated_at': utcnow(), 'error_code': None}})
+        return clean(db.jobs.find_one({'job_id': job_id})), 202
+    return app
