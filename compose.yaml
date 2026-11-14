@@ -94,7 +94,12 @@ services:
     image: sd-vasos-worker:0.1.0
     build: {context: ., target: vision}
     command: [python, -m, services.analysis.worker]
-    healthcheck: {disable: true}
+    healthcheck:
+      test: [CMD, python, -c, "import os; from common.http import database; assert b'services.analysis.worker' in open('/proc/1/cmdline','rb').read(); assert os.path.isfile('/models/yolo11n.pt'); database('analysis').command('ping')"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     environment:
       <<: *auth-url
       WORKER_SECRET: ${WORKER_SECRET}
