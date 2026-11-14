@@ -1,0 +1,120 @@
+import base64
+import hashlib
+import hmac
+import os
+import secrets
+import time
+import uuid
+from pathlib import Path
+from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+import requests
+from flask import g, redirect, render_template, request, session, Response, flash
+from common.domain import timestamp
+from common.http import APIError, app_base
+from common.sessions import SQLiteSessions
+
+READ = 'measurements:read media:read analysis:read'
+
+def create_app():
+    app = app_base('web')
+    app.template_folder = str(Path(__file__).parent/'templates')
+    app.config.update(SECRET_KEY=os.environ['WEB_SECRET'], SESSION_COOKIE_NAME='sd_web')
+    app.session_interface = SQLiteSessions(os.getenv('WEB_DB', '/data/web.sqlite'))
+    public = os.getenv('PUBLIC_URL', 'http://127.0.0.1:8080')
+    auth = os.getenv('AUTH_URL', 'http://auth:8000')
+    def call(service, path, method='GET', **kwargs):
+        if session.get('expires', 0) <= time.time():
+            session.clear()
+            raise APIError(401, 'session_expired', 'Sessão expirada. Entre novamente.')
+        response = requests.request(method, f'http://{service}:8000'+path, headers={'Authorization': 'Bearer '+session['token'], 'X-Request-ID': g.request_id, **kwargs.pop('headers', {})}, timeout=20, **kwargs)
+        if response.status_code == 401:
+            session.clear()
+            raise APIError(401, 'session_expired', 'Sessão expirada. Entre novamente.')
+        if not response.ok:
+            raise APIError(response.status_code, 'api_error', 'Não foi possível concluir a operação. '+response.json().get('message', ''))
+        return response
+    @app.before_request
+    def csrf():
+        session.setdefault('csrf', secrets.token_urlsafe(32))
+        if request.method == 'POST' and not hmac.compare_digest(session['csrf'], request.form.get('csrf', '')):
+            raise APIError(400, 'csrf_invalid', 'Formulário expirado. Recarregue a página.')
+    @app.context_processor
+    def context():
+        return {'csrf': session.get('csrf'), 'logged_in': session.get('expires', 0) > time.time(), 'writer': 'media:write' in session.get('scope', '').split()}
+    @app.template_filter('localtime')
+    def localtime(value):
+        if not value: return '—'
+        return timestamp(value).astimezone(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S %z')
+    @app.errorhandler(APIError)
+    def friendly(exc): return render_template('error.html', message=exc.message, request_id=g.request_id), exc.status
+    @app.errorhandler(requests.RequestException)
+    def unavailable(exc): return render_template('error.html', message='Serviço temporariamente indisponível. Tente novamente.', request_id=g.request_id), 503
+    @app.get('/health/ready')
+    def ready(): return {'status': 'ready'}
+    @app.get('/login')
+    def login():
+        state, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(48)
+        scope = READ if request.args.get('profile') == 'reader' else READ+' measurements:write media:write analysis:write'
+        session.update(state=state, verifier=verifier)
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
+        return redirect(public+'/auth/oauth/authorize?'+urlencode({'response_type': 'code', 'client_id': 'web', 'redirect_uri': public+'/callback', 'scope': scope, 'state': state, 'code_challenge': challenge, 'code_challenge_method': 'S256'}))
+    @app.get('/callback')
+    def callback():
+        expected = session.pop('state', None)
+        if not expected or not hmac.compare_digest(expected, request.args.get('state', '')): raise APIError(400, 'state_invalid', 'Retorno de login inválido')
+        verifier = session.pop('verifier', None)
+        if request.args.get('error'): raise APIError(400, 'authorization_denied', 'Acesso não autorizado')
+        response = requests.post(auth+'/oauth/token', auth=('web', os.environ['WEB_CLIENT_SECRET']), data={'grant_type': 'authorization_code', 'code': request.args.get('code'), 'redirect_uri': public+'/callback', 'code_verifier': verifier}, timeout=10)
+        if not response.ok: raise APIError(401, 'login_failed', 'Não foi possível concluir o login')
+        token = response.json()
+        app.session_interface.regenerate(session)
+        session.update(token=token['access_token'], scope=token['scope'], expires=time.time()+token['expires_in'])
+        return redirect('/')
+    @app.post('/logout')
+    def logout():
+        if session.get('token'):
+            response = requests.post(auth+'/oauth/revoke', auth=('web', os.environ['WEB_CLIENT_SECRET']), data={'token': session['token']}, timeout=5)
+            if not response.ok: raise APIError(503, 'logout_failed', 'Não foi possível revogar a sessão; tente novamente')
+        session.clear()
+        return redirect('/auth/logout')
+    @app.get('/')
+    def dashboard():
+        if session.get('expires', 0) <= time.time(): return render_template('welcome.html')
+        readings = call('measurements', '/readings?limit=5').json()
+        images = call('media', '/images?limit=5').json()
+        jobs = call('analysis', '/jobs?limit=5').json()
+        return render_template('dashboard.html', readings=readings, images=images, jobs=jobs)
+    @app.get('/readings')
+    def readings():
+        filters = {k: v for k, v in request.args.items() if k in ('vase_id', 'from', 'to', 'offset') and v}
+        data = call('measurements', '/readings', params=filters).json()
+        return render_template('readings.html', data=data, filters=filters)
+    @app.route('/images', methods=['GET', 'POST'])
+    def images():
+        if request.method == 'POST':
+            upload = request.files['image']
+            response = call('media', '/images', method='POST', headers={'Idempotency-Key': request.form['upload_key']}, data={k: request.form[k] for k in ('vase_id', 'captured_at', 'source', 'capture_id')}, files={'image': (upload.filename, upload.stream, upload.mimetype)})
+            image_id = response.json()['image_id']
+            try: call('analysis', '/jobs', method='POST', json={'image_id': image_id})
+            except (APIError, requests.RequestException): flash('Foto salva. A análise não foi iniciada; use “Solicitar análise” no detalhe.')
+            return redirect('/images/'+image_id)
+        data = call('media', '/images', params={'offset': request.args.get('offset', 0)}).json()
+        return render_template('images.html', data=data, upload_key=str(uuid.uuid4()))
+    @app.get('/images/<image_id>')
+    def detail(image_id):
+        photo = call('media', '/images/'+image_id).json()
+        match = call('measurements', '/nearest', params={k: photo[k] for k in ('vase_id', 'captured_at', 'capture_id') if photo.get(k)}).json()
+        jobs = call('analysis', '/jobs', params={'image_id': image_id}).json()['items']
+        results = [call('analysis', '/jobs/'+j['job_id']).json() for j in jobs]
+        return render_template('detail.html', photo=photo, match=match, jobs=results)
+    @app.get('/images/<image_id>/content')
+    def content(image_id):
+        response = call('media', '/images/'+image_id+'/content')
+        return Response(response.content, content_type=response.headers['Content-Type'])
+    @app.post('/images/<image_id>/analyze')
+    def analyze(image_id):
+        job_id = request.form.get('job_id')
+        call('analysis', '/jobs/'+job_id+'/retry' if job_id else '/jobs', method='POST', json={'image_id': image_id})
+        return redirect('/images/'+image_id)
+    return app
