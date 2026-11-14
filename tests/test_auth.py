@@ -1,0 +1,71 @@
+import base64
+import hashlib
+import re
+import sqlite3
+from urllib.parse import parse_qs, urlencode, urlsplit
+import pytest
+from services.auth.app import create_app
+
+@pytest.fixture
+def auth(tmp_path, monkeypatch):
+    monkeypatch.setenv('AUTHLIB_INSECURE_TRANSPORT', '1')
+    for name in ['AUTH_SECRET', 'WEB_CLIENT_SECRET', 'SIMULATOR_SECRET', 'WORKER_SECRET', 'MEASUREMENTS_SECRET', 'MEDIA_SECRET', 'ANALYSIS_SECRET', 'OPERATOR_PASSWORD', 'READER_PASSWORD']:
+        monkeypatch.setenv(name, 'test-only-secret')
+    app = create_app({'TESTING': True, 'SECRET_KEY': 'test', 'DB_PATH': str(tmp_path/'auth.sqlite')})
+    app.seed()
+    return app, app.test_client()
+
+def csrf(response): return re.search(r'name="csrf" value="([^"]+)"', response.text).group(1)
+
+def code(client, user='operador', scope='measurements:read', **changes):
+    verifier = 'a'*48
+    args = {'client_id': 'web', 'response_type': 'code', 'redirect_uri': 'http://127.0.0.1:8080/callback', 'scope': scope, 'state': 'test-state', 'code_challenge_method': 'S256', 'code_challenge': base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')}
+    args.update(changes)
+    url = '/oauth/authorize?'+urlencode(args)
+    client.get(url)
+    response = client.get('/login')
+    client.post('/login', data={'csrf': csrf(response), 'username': user, 'password': 'test-only-secret'})
+    response = client.get(url)
+    if response.status_code != 200: return response, verifier
+    response = client.post(url, data={'csrf': csrf(response), 'approve': 'yes'})
+    return response, verifier
+
+def exchange(client, response, verifier):
+    value = parse_qs(urlsplit(response.location).query)['code'][0]
+    return client.post('/oauth/token', auth=('web', 'test-only-secret'), data={'grant_type': 'authorization_code', 'code': value, 'redirect_uri': 'http://127.0.0.1:8080/callback', 'code_verifier': verifier})
+
+def test_pkce_and_reuse(auth):
+    app, client = auth
+    response, verifier = code(client)
+    assert response.status_code == 302, response.text
+    token = exchange(client, response, verifier)
+    assert token.status_code == 200, token.text
+    assert exchange(client, response, verifier).status_code == 400
+    value = token.json['access_token']
+    info = client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': value})
+    assert info.json['active'] and info.json['principal_type'] == 'user'
+    client.post('/oauth/revoke', auth=('web', 'test-only-secret'), data={'token': value})
+    assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': value}).json['active']
+
+def test_bad_pkce_and_redirect(auth):
+    _, client = auth
+    response, verifier = code(client)
+    assert exchange(client, response, 'b'*48).status_code == 400
+    response, _ = code(client, redirect_uri='https://invalid.example/callback')
+    assert response.status_code == 400
+
+def test_machine_and_reader(auth):
+    _, client = auth
+    result = client.post('/oauth/token', auth=('simulator', 'test-only-secret'), data={'grant_type': 'client_credentials', 'scope': 'measurements:write'})
+    assert result.status_code == 200, result.text
+    info = client.post('/oauth/introspect', auth=('media', 'test-only-secret'), data={'token': result.json['access_token']}).json
+    assert info['resources'] == ['measurements'] and info['principal_type'] == 'client'
+    response, _ = code(client, user='leitor', scope='media:write')
+    assert response.status_code == 403
+
+def test_expiry_and_csrf(auth):
+    app, client = auth
+    assert client.post('/login', data={}).status_code == 400
+    response, verifier = code(client)
+    with sqlite3.connect(app.config['DB_PATH']) as db: db.execute('UPDATE codes SET created=0')
+    assert exchange(client, response, verifier).status_code == 400
