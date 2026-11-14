@@ -1,0 +1,119 @@
+import hashlib
+import io
+import os
+import threading
+import uuid
+import warnings
+import boto3
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
+from flask import g, request, send_file
+from PIL import Image, UnidentifiedImageError
+from common.domain import timestamp, utcnow
+from common.http import APIError, app_base, clean, database, page, protect
+
+Image.MAX_IMAGE_PIXELS = 20_000_000
+
+def storage():
+    return boto3.client('s3', endpoint_url=os.getenv('S3_ENDPOINT', 'http://seaweedfs:8333'), aws_access_key_id=os.environ['S3_ACCESS_KEY'], aws_secret_access_key=os.environ['S3_SECRET_KEY'], region_name='us-east-1', config=Config(signature_version='s3v4', connect_timeout=3, read_timeout=10, retries={'max_attempts': 2}, s3={'addressing_style': 'path'}))
+
+def validate_image(data):
+    if len(data) > 10*1024*1024: raise APIError(413, 'image_too_large', 'Máximo de 10 MiB')
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(data)) as img:
+                if img.format not in ('JPEG', 'PNG') or img.width*img.height > 20_000_000: raise ValueError('Formato ou dimensões inválidas')
+                mime = Image.MIME[img.format]
+                img.verify()
+        return mime
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError, Image.DecompressionBombWarning):
+        raise ValueError('JPEG/PNG inválido')
+
+def create_app():
+    app = app_base('media')
+    db, s3, bucket = database('media'), storage(), os.getenv('S3_BUCKET', 'photos')
+    lock = threading.Lock()
+    @app.errorhandler(ClientError)
+    @app.errorhandler(BotoCoreError)
+    def s3_error(exc):
+        return {'code': 'storage_unavailable', 'message': 'Armazenamento indisponível', 'request_id': g.request_id}, 503
+    @app.cli.command('seed')
+    def seed():
+        try: s3.head_bucket(Bucket=bucket)
+        except ClientError as exc:
+            if str(exc.response['Error']['Code']) not in ('404', 'NoSuchBucket'): raise
+            s3.create_bucket(Bucket=bucket)
+        db.images.create_index('image_id', unique=True)
+    @app.get('/health/ready')
+    def ready():
+        db.command('ping')
+        s3.head_bucket(Bucket=bucket)
+        return {'status': 'ready'}
+    @app.post('/images')
+    @protect('media', 'media:write')
+    def upload():
+        key = request.headers.get('Idempotency-Key', '')
+        if not key or len(key) > 128: raise ValueError('Idempotency-Key obrigatório')
+        data = request.files['image'].read(10*1024*1024+1)
+        mime = validate_image(data)
+        vase = request.form['vase_id']
+        if vase not in ('01', '02'): raise ValueError('Vaso desconhecido')
+        source = request.form['source']
+        if source not in ('own_photo', 'authorized_photo', 'reused_demo', 'synthetic_fixture'): raise ValueError('Origem inválida')
+        captured = timestamp(request.form['captured_at'])
+        sha = hashlib.sha256(data).hexdigest()
+        capture = request.form.get('capture_id') or None
+        fingerprint = hashlib.sha256(repr((sha, vase, captured.isoformat(), source, capture)).encode()).hexdigest()
+        control = hashlib.sha256((g.identity['client_id']+'\0'+key).encode()).hexdigest()
+        with lock:
+            doc = db.images.find_one({'_id': control})
+            if doc and doc['fingerprint'] != fingerprint: raise APIError(409, 'idempotency_conflict', 'Chave já usada com outros dados')
+            if doc and doc['status'] == 'ready': return clean(doc), 200
+            if not doc:
+                image_id = str(uuid.uuid4())
+                doc = {'_id': control, 'image_id': image_id, 'vase_id': vase, 'capture_id': capture, 'captured_at': captured, 'uploaded_at': utcnow(), 'source': source, 'object_key': 'images/'+image_id, 'sha256': sha, 'size_bytes': len(data), 'content_type': mime, 'status': 'uploading', 'fingerprint': fingerprint}
+                db.images.insert_one(doc)
+            try:
+                s3.put_object(Bucket=bucket, Key=doc['object_key'], Body=data, ContentType=mime, Metadata={'sha256': sha})
+                db.images.update_one({'_id': control}, {'$set': {'status': 'ready'}})
+            except (BotoCoreError, ClientError):
+                db.images.update_one({'_id': control}, {'$set': {'status': 'failed'}})
+                raise
+        doc['status'] = 'ready'
+        return clean(doc), 201
+    @app.get('/images')
+    @protect('media', 'media:read')
+    def images():
+        limit, offset = page()
+        return {'items': [clean(r) for r in db.images.find().sort('uploaded_at', -1).skip(offset).limit(limit)], 'total': db.images.count_documents({}), 'offset': offset, 'limit': limit}
+    @app.get('/images/<image_id>')
+    @protect('media', 'media:read')
+    def image(image_id): return clean(db.images.find_one({'image_id': image_id}))
+    @app.get('/images/<image_id>/content')
+    @protect('media', 'media:read')
+    def content(image_id):
+        doc = clean(db.images.find_one({'image_id': image_id}))
+        if doc['status'] != 'ready': raise APIError(409, 'image_not_ready', 'Foto ainda não está pronta')
+        obj = s3.get_object(Bucket=bucket, Key=doc['object_key'])
+        data = obj['Body'].read()
+        if hashlib.sha256(data).hexdigest() != doc['sha256']: raise APIError(503, 'integrity_failure', 'Falha de integridade da imagem')
+        return send_file(io.BytesIO(data), mimetype=doc['content_type'])
+    @app.cli.command('reconcile')
+    def reconcile():
+        import click
+        # Repairs only metadata after full hash validation; never deletes original bytes.
+        known = set()
+        for doc in db.images.find():
+            known.add(doc['object_key'])
+            if doc['status'] != 'ready':
+                try:
+                    data = s3.get_object(Bucket=bucket, Key=doc['object_key'])['Body'].read()
+                    valid = hashlib.sha256(data).hexdigest() == doc['sha256']
+                    if valid: db.images.update_one({'_id': doc['_id']}, {'$set': {'status': 'ready'}})
+                    click.echo(f"{doc['image_id']}: {'recovered' if valid else 'hash mismatch'}")
+                except ClientError: click.echo(f"{doc['image_id']}: object missing; retry upload with same key")
+        for batch in s3.get_paginator('list_objects_v2').paginate(Bucket=bucket):
+            for item in batch.get('Contents', []):
+                if item['Key'] not in known: click.echo('orphan retained: '+item['Key'])
+    return app
