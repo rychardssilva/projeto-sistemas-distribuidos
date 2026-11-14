@@ -1,0 +1,18 @@
+"""Unique workspace test directory avoids Windows sandbox/user cache ownership conflicts."""
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    local = root/'.local'
+    local.mkdir(exist_ok=True)
+    temporary = tempfile.mkdtemp(prefix='pytest-', dir=local)
+    result = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '--basetemp', temporary], cwd=root, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    output = result.stdout + result.stderr
+    (root/'docs/evidencias/pytest.txt').write_text(output, encoding='utf-8')
+    print(output.encode('ascii', 'backslashreplace').decode())
+    raise SystemExit(result.returncode)
+
+if __name__ == '__main__': main()

@@ -39,7 +39,8 @@ def app_base(name):
         response.headers['X-Request-ID'] = g.request_id
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Cache-Control'] = 'no-store'
-        print(json.dumps({'service': name, 'request_id': g.request_id, 'method': request.method, 'status': response.status_code, 'duration_ms': round((time.monotonic()-g.started)*1000)}), flush=True)
+        if not request.path.startswith('/health/'):
+            print(json.dumps({'service': name, 'request_id': g.request_id, 'operation': request.url_rule.rule if request.url_rule else 'unknown', 'method': request.method, 'status': response.status_code, 'duration_ms': round((time.monotonic()-g.started)*1000)}), flush=True)
         return response
     @app.errorhandler(Exception)
     def error(exc):

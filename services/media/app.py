@@ -15,7 +15,7 @@ from common.http import APIError, app_base, clean, database, page, protect
 Image.MAX_IMAGE_PIXELS = 20_000_000
 
 def storage():
-    return boto3.client('s3', endpoint_url=os.getenv('S3_ENDPOINT', 'http://seaweedfs:8333'), aws_access_key_id=os.environ['S3_ACCESS_KEY'], aws_secret_access_key=os.environ['S3_SECRET_KEY'], region_name='us-east-1', config=Config(signature_version='s3v4', connect_timeout=3, read_timeout=10, retries={'max_attempts': 2}, s3={'addressing_style': 'path'}))
+    return boto3.client('s3', endpoint_url=os.getenv('S3_ENDPOINT', 'http://seaweedfs:8333'), aws_access_key_id=os.environ['S3_ACCESS_KEY'], aws_secret_access_key=os.environ['S3_SECRET_KEY'], region_name='us-east-1', config=Config(signature_version='s3v4', connect_timeout=3, read_timeout=10, retries={'max_attempts': 2}, request_checksum_calculation='when_required', response_checksum_validation='when_required', s3={'addressing_style': 'path'}))
 
 def validate_image(data):
     if len(data) > 10*1024*1024: raise APIError(413, 'image_too_large', 'Máximo de 10 MiB')
@@ -37,6 +37,7 @@ def create_app():
     @app.errorhandler(ClientError)
     @app.errorhandler(BotoCoreError)
     def s3_error(exc):
+        print({'storage_error': exc.response.get('Error', {}).get('Code') if isinstance(exc, ClientError) else type(exc).__name__, 'request_id': g.request_id}, flush=True)
         return {'code': 'storage_unavailable', 'message': 'Armazenamento indisponível', 'request_id': g.request_id}, 503
     @app.cli.command('seed')
     def seed():

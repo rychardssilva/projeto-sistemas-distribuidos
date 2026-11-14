@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "recovery between time-series write and confirmation",
+    "reconciliation after object write before metadata confirmation",
+    "worker interrupted during actual running task",
+    "expired lease recovered after worker death",
+    "stale worker cannot overwrite new result"
+  ],
+  "job_id": "d36ea4c6-1650-41da-bf30-70576eee7d19",
+  "attempts": 2
+}

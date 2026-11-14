@@ -1,0 +1,781 @@
+{
+  "dataset_type": "synthetic fixtures, not photographic accuracy",
+  "correct": 12,
+  "total": 12,
+  "results": [
+    {
+      "file": "fixture-01.png",
+      "expected": "corresponde",
+      "image_id": "11cfb7a7-d5c7-46ea-9390-458fd2c2f1b1",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:49:46.116000+00:00",
+        "error_code": null,
+        "image_id": "11cfb7a7-d5c7-46ea-9390-458fd2c2f1b1",
+        "job_id": "5bf16a5a-203e-4348-affc-abe6b07a1de7",
+        "lease_owner": "d29ea8ea52984d9987e199521714710e",
+        "lease_until": "2026-11-14T15:50:31.154000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 1.202,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 01"
+            ],
+            "normalized": "VASO 01",
+            "raw": "VASO 01",
+            "state": "corresponde"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.5,
+                296.0,
+                286.0,
+                344.0
+              ],
+              "confidence": 95.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                310.0,
+                297.0,
+                367.0,
+                344.0
+              ],
+              "confidence": 94.0,
+              "text": "01"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:49:47.818000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-02.png",
+      "expected": "diverge",
+      "image_id": "1fbc9635-681d-449e-b977-91a0ab4604dc",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:49:48.897000+00:00",
+        "error_code": null,
+        "image_id": "1fbc9635-681d-449e-b977-91a0ab4604dc",
+        "job_id": "ea2d6846-3fe4-43ef-a1a0-3f9136d5c5d3",
+        "lease_owner": "14362df789404da697740d71503c1f9a",
+        "lease_until": "2026-11-14T15:50:34.825000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.349,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 02"
+            ],
+            "normalized": "VASO 02",
+            "raw": "VASO 02",
+            "state": "diverge"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.5,
+                296.0,
+                286.0,
+                344.0
+              ],
+              "confidence": 95.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                310.0,
+                297.0,
+                375.0,
+                344.0
+              ],
+              "confidence": 95.0,
+              "text": "02"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:49:50.416000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-03.png",
+      "expected": "ilegível",
+      "image_id": "e1b8c2b5-446a-4885-8a33-ad5d92a9f409",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:49:51.429000+00:00",
+        "error_code": null,
+        "image_id": "e1b8c2b5-446a-4885-8a33-ad5d92a9f409",
+        "job_id": "fd6f7024-7a78-48c1-b2bc-c003989c06cf",
+        "lease_owner": "79147223dc734f30b7cc3a4dcfdf7cd2",
+        "lease_until": "2026-11-14T15:50:37.420000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.301,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [],
+            "normalized": "",
+            "raw": "",
+            "state": "ilegível"
+          },
+          "ocr_words": [],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:49:52.926000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-04.png",
+      "expected": "ambíguo",
+      "image_id": "c20725e1-beab-414a-9a0f-ead00023e56e",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:49:53.914000+00:00",
+        "error_code": null,
+        "image_id": "c20725e1-beab-414a-9a0f-ead00023e56e",
+        "job_id": "6aa9c2d9-5c21-42d0-8b87-436b52b69846",
+        "lease_owner": "aa940e02dcbf4369834626c5f832f2dd",
+        "lease_until": "2026-11-14T15:50:39.929000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.358,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 01",
+              "VASO 02"
+            ],
+            "normalized": "VASO 01 VASO 02",
+            "raw": "VASO 01 VASO 02",
+            "state": "ambíguo"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.5,
+                296.0,
+                286.0,
+                344.0
+              ],
+              "confidence": 96.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                310.0,
+                297.0,
+                367.0,
+                344.0
+              ],
+              "confidence": 96.0,
+              "text": "01"
+            },
+            {
+              "box": [
+                415.5,
+                296.0,
+                591.0,
+                344.0
+              ],
+              "confidence": 95.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                615.0,
+                297.0,
+                680.0,
+                344.0
+              ],
+              "confidence": 96.0,
+              "text": "02"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:49:55.490000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-05.png",
+      "expected": "corresponde",
+      "image_id": "c01cac9f-0b53-437e-9498-872ae9d96351",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:49:56.423000+00:00",
+        "error_code": null,
+        "image_id": "c01cac9f-0b53-437e-9498-872ae9d96351",
+        "job_id": "859dda13-ea82-445f-840c-5502990247b2",
+        "lease_owner": "a3f0042f1cb14e9eb9e94665bc5d92ca",
+        "lease_until": "2026-11-14T15:50:42.494000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.354,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 01"
+            ],
+            "normalized": "VASO 01",
+            "raw": "VASO 01",
+            "state": "corresponde"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.5,
+                296.0,
+                286.0,
+                344.0
+              ],
+              "confidence": 95.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                310.0,
+                297.0,
+                367.0,
+                344.0
+              ],
+              "confidence": 94.0,
+              "text": "01"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:49:58.046000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-06.png",
+      "expected": "diverge",
+      "image_id": "f796d258-cd02-4baf-b151-db4be11701cf",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:49:59.017000+00:00",
+        "error_code": null,
+        "image_id": "f796d258-cd02-4baf-b151-db4be11701cf",
+        "job_id": "9c32da38-5dbe-4129-9040-3cc3b2d31ab7",
+        "lease_owner": "e52c7c25314e43199457860112947a3e",
+        "lease_until": "2026-11-14T15:50:45.050000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.325,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 02"
+            ],
+            "normalized": "VASO 02",
+            "raw": "VASO 02",
+            "state": "diverge"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.5,
+                296.0,
+                286.0,
+                344.0
+              ],
+              "confidence": 95.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                310.0,
+                297.0,
+                375.0,
+                344.0
+              ],
+              "confidence": 95.0,
+              "text": "02"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:50:00.568000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-07.png",
+      "expected": "ilegível",
+      "image_id": "2ed8911f-9a00-41d2-bc06-cc42ff6bf16a",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:50:01.538000+00:00",
+        "error_code": null,
+        "image_id": "2ed8911f-9a00-41d2-bc06-cc42ff6bf16a",
+        "job_id": "a28336b6-933a-49eb-a6c3-0977856a73e5",
+        "lease_owner": "7bfb9ad819b84cdcb5232fca5b06e974",
+        "lease_until": "2026-11-14T15:50:47.572000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.37,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [],
+            "normalized": "",
+            "raw": "",
+            "state": "ilegível"
+          },
+          "ocr_words": [],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:50:03.169000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-08.png",
+      "expected": "ambíguo",
+      "image_id": "c4f4dcd0-15d2-473a-a02a-7119d76bc0d3",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:50:04.061000+00:00",
+        "error_code": null,
+        "image_id": "c4f4dcd0-15d2-473a-a02a-7119d76bc0d3",
+        "job_id": "c1d6c12a-b6ca-43c1-920c-823cf28d18d3",
+        "lease_owner": "b1be22a2b4fd40d38c6b528337be1fc0",
+        "lease_until": "2026-11-14T15:50:50.174000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.293,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 01",
+              "VASO 02"
+            ],
+            "normalized": "VASO 01 VASO 02",
+            "raw": "VASO 01 VASO 02",
+            "state": "ambíguo"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.5,
+                296.0,
+                286.0,
+                344.0
+              ],
+              "confidence": 96.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                310.0,
+                297.0,
+                367.0,
+                344.0
+              ],
+              "confidence": 96.0,
+              "text": "01"
+            },
+            {
+              "box": [
+                415.5,
+                296.0,
+                591.0,
+                344.0
+              ],
+              "confidence": 95.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                615.0,
+                297.0,
+                680.0,
+                344.0
+              ],
+              "confidence": 96.0,
+              "text": "02"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:50:05.652000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-09.png",
+      "expected": "corresponde",
+      "image_id": "fd56ea7e-2918-4ea5-8623-542de0996ea4",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:50:06.547000+00:00",
+        "error_code": null,
+        "image_id": "fd56ea7e-2918-4ea5-8623-542de0996ea4",
+        "job_id": "e74d87f9-5936-4580-88b3-6e299296aac2",
+        "lease_owner": "fb144ed012204a3792130ee29396b4e9",
+        "lease_until": "2026-11-14T15:50:52.655000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.354,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 01"
+            ],
+            "normalized": "VASO 01",
+            "raw": "VASO 01",
+            "state": "corresponde"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.0,
+                293.5,
+                288.5,
+                346.5
+              ],
+              "confidence": 95.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                307.0,
+                295.0,
+                370.0,
+                346.5
+              ],
+              "confidence": 96.0,
+              "text": "01"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:50:08.190000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-10.png",
+      "expected": "diverge",
+      "image_id": "4013f22d-cca0-42a5-b593-861558c06436",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:50:09.071000+00:00",
+        "error_code": null,
+        "image_id": "4013f22d-cca0-42a5-b593-861558c06436",
+        "job_id": "62667d5f-e61c-414f-9299-ee3bd761bf89",
+        "lease_owner": "eeefa7af26714a5b81c45b8af629c0db",
+        "lease_until": "2026-11-14T15:50:55.195000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.374,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 02"
+            ],
+            "normalized": "VASO 02",
+            "raw": "VASO 02",
+            "state": "diverge"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.0,
+                293.5,
+                288.5,
+                346.5
+              ],
+              "confidence": 95.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                307.0,
+                294.5,
+                377.5,
+                346.5
+              ],
+              "confidence": 96.0,
+              "text": "02"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:50:10.761000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-11.png",
+      "expected": "ilegível",
+      "image_id": "95aaff16-0a76-43e2-9045-da1a42f7c037",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:50:11.578000+00:00",
+        "error_code": null,
+        "image_id": "95aaff16-0a76-43e2-9045-da1a42f7c037",
+        "job_id": "43f06821-d75d-485a-967a-c36796c1cbd4",
+        "lease_owner": "3837036e2fa0450285440988397770fc",
+        "lease_until": "2026-11-14T15:50:57.766000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.291,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [],
+            "normalized": "",
+            "raw": "",
+            "state": "ilegível"
+          },
+          "ocr_words": [],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:50:13.263000+00:00",
+        "vase_id": "01"
+      }
+    },
+    {
+      "file": "fixture-12.png",
+      "expected": "ambíguo",
+      "image_id": "c82fedf9-cdb3-4465-ae82-71af0ca26e70",
+      "job": {
+        "attempts": 1,
+        "created_at": "2026-11-14T15:50:14.055000+00:00",
+        "error_code": null,
+        "image_id": "c82fedf9-cdb3-4465-ae82-71af0ca26e70",
+        "job_id": "1c886ac4-0b54-4381-95d8-02fc260be620",
+        "lease_owner": "f7f9f4a6fe464f34960a6ec020aa4da5",
+        "lease_until": "2026-11-14T15:51:00.266000+00:00",
+        "pipeline_version": "yolo11n-ocr-v1",
+        "result": {
+          "confidence_threshold": 0.25,
+          "detections": [],
+          "duration_seconds": 0.338,
+          "image_size": [
+            1000,
+            650
+          ],
+          "ocr": {
+            "expected": "VASO 01",
+            "labels": [
+              "VASO 01",
+              "VASO 02"
+            ],
+            "normalized": "VASO 01 VASO 02",
+            "raw": "VASO 01 VASO 02",
+            "state": "ambíguo"
+          },
+          "ocr_words": [
+            {
+              "box": [
+                110.0,
+                293.5,
+                288.5,
+                346.5
+              ],
+              "confidence": 96.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                307.0,
+                295.0,
+                370.0,
+                346.5
+              ],
+              "confidence": 95.0,
+              "text": "01"
+            },
+            {
+              "box": [
+                415.0,
+                293.5,
+                593.5,
+                346.5
+              ],
+              "confidence": 96.0,
+              "text": "VASO"
+            },
+            {
+              "box": [
+                612.0,
+                294.5,
+                682.5,
+                346.5
+              ],
+              "confidence": 96.0,
+              "text": "02"
+            }
+          ],
+          "versions": {
+            "ocr_languages": "por+eng",
+            "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+            "tesseract": "5.3.0",
+            "ultralytics": "8.3.228",
+            "weights": "yolo11n.pt"
+          }
+        },
+        "status": "succeeded",
+        "updated_at": "2026-11-14T15:50:15.800000+00:00",
+        "vase_id": "01"
+      }
+    }
+  ]
+}

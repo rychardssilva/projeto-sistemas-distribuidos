@@ -1,0 +1,1 @@
+PASS: Edge headless, OAuth login, dashboard, photo detail and mobile readings; no horizontal document overflow.

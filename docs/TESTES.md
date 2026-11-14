@@ -1,0 +1,25 @@
+# Testes e evidências
+
+Executados em 14/11/2026, Windows 11/Python 3.12.10 e contêineres Linux Docker Desktop. Não foram usadas respostas fixas para OAuth, persistência, S3 ou inferência.
+
+| Comando | Resultado observado | Evidência |
+|---|---|---|
+| `.venv\Scripts\python scripts/test_local.py` | 18 testes aprovados; quatro avisos de depreciação da API de hooks da Authlib 1.6.5 | evidencias/pytest.txt |
+| `.venv\Scripts\python -X utf8 -m scripts.smoke` | 19 verificações HTTP pelo Nginx aprovadas | evidencias/smoke.json |
+| `.venv\Scripts\python -X utf8 -m scripts.evaluate` | 12/12 conferências esperadas nas fixtures sintéticas; inferência e OCR reais | evidencias/evaluation.json |
+| `.venv\Scripts\python -X utf8 -m scripts.real_photo_test` | Foto CC0 processada; nenhuma detecção YOLO acima de 0,25; duração observada 4,449 s | evidencias/real-photo.json |
+| `.venv\Scripts\python -X utf8 -m scripts.failure_tests` | 10 verificações de falha/reinício aprovadas | evidencias/failures.json |
+| `.venv\Scripts\python -X utf8 -m scripts.recovery_tests` | 5 verificações aprovadas, inclusive SIGKILL durante execução e recuperação na segunda tentativa | evidencias/recovery.json |
+| `.venv\Scripts\python -X utf8 -m scripts.internal_checks` | S3 anônimo 403; hash correto; time series real; 120 leituras do simulador e zero IDs duplicados | evidencias/internal.json |
+| `.venv\Scripts\python -X utf8 -m scripts.browser_test` | Edge headless: login, painel, detalhe, tabela em 390 px sem overflow horizontal do documento | evidencias/browser.txt e screenshots PNG |
+| `python -m scripts.backup backup` e `restore ... --project sd-restore-validation2` | Backup consistente restaurado; contagens coincidem e hashes dos 15 objetos conferidos | evidencias/restore.json |
+
+Os testes locais de OAuth usam Authlib e SQLite reais com cliente Flask em processo; não substituem o teste HTTP separado, que também passou. Testes do domínio são unitários determinísticos; a avaliação de OCR usa o mecanismo e pesos reais. Screenshot não é prova de autorização: a recusa também foi testada por requisição HTTP.
+
+O cenário contém 120 leituras do simulador; testes adicionais criam registros identificados por sensores de teste. No backup validado havia 124 leituras, 124 controles de ingestão, 2 vasos, 18 metadados de mídia e 15 tarefas. Três metadados failed correspondem às falhas S3 observadas durante desenvolvimento; não foram apagados nem apresentados como prontos. Novos ensaios podem aumentar essas contagens.
+
+Falhas encontradas e corrigidas: número incorreto de placeholders SQLite na emissão de código; tratamento de erros OAuth; alocação inicial do SeaweedFS maior que volume.max; atualização DNS do Nginx após recriação; diretório persistente explícito do filer; espera autenticada na restauração MongoDB. A troca do usuário do sandbox para o host causou sete erros de permissão nos temporários pytest; o executor agora usa diretório exclusivo, sem apagar caches antigos, e os 18 testes passaram.
+
+Limites de validação: a concordância 12/12 é apenas das imagens sintéticas, não precisão em fotos físicas. Há uma fotografia real autorizada, sem etiqueta VASO e com falso negativo YOLO. Não houve ensaio humano com a máquina/equipe final de apresentação. Repetições simultâneas de upload e todos os limites extremos de tamanho não têm a mesma cobertura dos testes de ingestão concorrente. O manifesto de 12 fotos físicas e a revisão humana acadêmica continuam pendentes.
+
+A reprodução offline e a situação final do Git são consolidadas no relatório de cumprimento após a execução correspondente; não presumir aprovação por existir um script.

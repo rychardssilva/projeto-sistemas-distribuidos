@@ -1,0 +1,19 @@
+{
+  "project": "sd-restore-validation2",
+  "counts_match": true,
+  "counts": {
+    "measurements": {
+      "vases": 2,
+      "readings": 124,
+      "ingestions": 124
+    },
+    "media": {
+      "images": 18
+    },
+    "analysis": {
+      "jobs": 15
+    }
+  },
+  "objects_hash_verified": true,
+  "source_volumes_preserved": true
+}

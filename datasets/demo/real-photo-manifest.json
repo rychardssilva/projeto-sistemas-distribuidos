@@ -1,0 +1,14 @@
+{
+  "file": "real-plant-cc0.jpg",
+  "kind": "authorized_photo",
+  "author": "Iswaryadhamodharan2001",
+  "license": "CC0-1.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Plant_at_pot.jpg",
+  "download_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Plant_at_pot.jpg",
+  "modifications": "none",
+  "sha256": "1dd31ab2b06af3b332c8ea7d8c5ae7ca4654ed651a961e9e1971aaedf8f628d2",
+  "scenario_time": "2026-11-14T15:00:00-03:00",
+  "timestamp_note": "Reused scenario, not original capture time",
+  "expected_vase_present": true,
+  "expected_label": null
+}

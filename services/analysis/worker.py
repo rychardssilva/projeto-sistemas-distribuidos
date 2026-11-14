@@ -42,6 +42,8 @@ def main():
             print(json.dumps({'job_id': job['job_id'], 'status': 'succeeded', 'duration_seconds': result['duration_seconds']}), flush=True)
         except Exception as exc:
             transient = isinstance(exc, (requests.RequestException, TimeoutError))
+            if isinstance(exc, requests.HTTPError) and exc.response is not None:
+                transient = exc.response.status_code >= 500 or exc.response.status_code == 429
             retry = transient and job['attempts'] < 3
             db.jobs.update_one(guard, {'$set': {'status': 'queued' if retry else 'failed', 'error_code': type(exc).__name__, 'updated_at': utcnow(), 'lease_until': utcnow()+timedelta(seconds=5*job['attempts'])}})
             print(json.dumps({'job_id': job['job_id'], 'error_code': type(exc).__name__, 'retry': retry}), flush=True)

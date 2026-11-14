@@ -1,0 +1,9 @@
+﻿sd-vasos-seaweedfs-1 CPU=0.05% RAM=177.7MiB / 3.659GiB
+sd-vasos-media-1 CPU=0.06% RAM=98.3MiB / 3.659GiB
+sd-vasos-analysis-worker-1 CPU=0.23% RAM=455.9MiB / 3.659GiB
+sd-vasos-nginx-1 CPU=0.00% RAM=11.24MiB / 3.659GiB
+sd-vasos-measurements-1 CPU=0.06% RAM=55.38MiB / 3.659GiB
+sd-vasos-analysis-1 CPU=0.08% RAM=53.41MiB / 3.659GiB
+sd-vasos-auth-1 CPU=0.03% RAM=79.93MiB / 3.659GiB
+sd-vasos-web-1 CPU=0.03% RAM=67.66MiB / 3.659GiB
+sd-vasos-mongodb-1 CPU=0.51% RAM=115.2MiB / 3.659GiB

@@ -1,0 +1,4 @@
+# Use only in a separate project. All services lose external network access.
+networks:
+  backend:
+    internal: true

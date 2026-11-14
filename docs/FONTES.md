@@ -34,3 +34,15 @@ Registro de implementação em 14/11/2026. Nenhum código externo é apresentado
 Dependências transitivas (NumPy, OpenCV, SciPy, matplotlib, cryptography, botocore e outras): versões, URLs e declarações de licença coletadas diretamente dos metadados em `evidencias/auth-packages.json` e `evidencias/analysis-worker-packages.json`; arquivos freeze registram a resolução completa. Pacotes Debian em `evidencias/worker-debian-packages.txt`. As licenças completas permanecem nas distribuições instaladas; campos de metadados ausentes não significam ausência de licença.
 
 Referências de projeto: [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), [PKCE RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html), [modelo YOLO11](https://docs.ultralytics.com/models/yolo11/), [licença Ultralytics](https://www.ultralytics.com/license). Citação acadêmica não substitui cumprimento das licenças.
+
+### Fotografia real de ensaio
+
+- Autor: Iswaryadhamodharan2001; origem: https://commons.wikimedia.org/wiki/File:Plant_at_pot.jpg.
+- Licença: CC0-1.0, conferida na página de origem; acesso em 14/11/2026.
+- Arquivo inalterado: datasets/demo/real-plant-cc0.jpg; URL e SHA-256 no real-photo-manifest.json.
+- Finalidade: executar ambas as ferramentas em uma foto real autorizada. Horário de cenário explicitamente distinto da captura original. Não é foto própria do grupo.
+
+### Ferramentas de interface
+
+- Playwright Python 1.56.0, Microsoft, Apache-2.0: https://github.com/microsoft/playwright-python. Usado por scripts/browser_test.py, sem modificação da biblioteca; transitivas pyee/greenlet registradas no inventário host.
+- Microsoft Edge instalado no host, Microsoft, termos próprios: https://www.microsoft.com/edge. Usado somente para teste headless, não redistribuído.

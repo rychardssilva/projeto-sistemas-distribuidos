@@ -15,6 +15,8 @@ def main():
         temporary.write_bytes(response.content)
         temporary.replace(path)
     manifest = {'file': path.name, 'url': url, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'bytes': path.stat().st_size}
+    if manifest['sha256'] != '0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1':
+        raise RuntimeError('Weight hash differs from validated release; inspect source before use')
     path.with_suffix('.json').write_text(json.dumps(manifest, indent=2))
     print(json.dumps(manifest))
 

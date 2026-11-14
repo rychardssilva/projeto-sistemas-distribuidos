@@ -69,3 +69,13 @@ def test_expiry_and_csrf(auth):
     response, verifier = code(client)
     with sqlite3.connect(app.config['DB_PATH']) as db: db.execute('UPDATE codes SET created=0')
     assert exchange(client, response, verifier).status_code == 400
+
+def test_wrong_password_and_token_expiry(auth):
+    app, client = auth
+    page = client.get('/login')
+    bad = client.post('/login', data={'csrf': csrf(page), 'username': 'operador', 'password': 'wrong'})
+    assert 'Usuário ou senha inválidos' in bad.text
+    response, verifier = code(client)
+    token = exchange(client, response, verifier).json['access_token']
+    with sqlite3.connect(app.config['DB_PATH']) as db: db.execute('UPDATE tokens SET expires=0')
+    assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': token}).json['active']
