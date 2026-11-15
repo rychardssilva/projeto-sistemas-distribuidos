@@ -7,3 +7,5 @@ Código próprio disponibilizado sob GNU AGPL versão 3 ou posterior, conforme L
 Consulte docs/FONTES.md e docs/evidencias/*-packages.json para autoria, finalidade, versões e metadados. MongoDB Community é SSPL; SeaweedFS e Tesseract são Apache-2.0. Não reivindicar autoria de bibliotecas ou modelos prontos.
 
 As imagens fixture-*.png são sintéticas, geradas pelo script do projeto para ensaio funcional. Não representam fotografias de vasos reais, nem validam precisão de detecção YOLO no cenário final.
+
+O conjunto datasets/photos contém imagens de terceiros com licenças individuais: CC0 e CC BY-SA 4.0. Autor, fonte, licença e alterações estão no README e manifesto desse diretório, que acompanham a distribuição. A licença do código não substitui a dessas imagens. Quatro versões edited-*.png são adaptações por OpenAI image_gen de fontes CC0; a inserção das etiquetas é artificial e não foi realizada pelos fotógrafos originais. Não foram usadas para alegar precisão em etiquetas físicas.

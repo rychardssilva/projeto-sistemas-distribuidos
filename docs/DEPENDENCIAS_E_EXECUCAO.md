@@ -1,5 +1,18 @@
 # Dependências e execução
 
+## Fotografias autorizadas e montagens de teste
+
+O conjunto `datasets/photos` já acompanha o projeto: 12 fotos autorizadas e 4 adaptações por IA, com atribuições/licenças/hash/prompts. Não é necessário acesso à internet para usá-lo após a preparação do ambiente. `source=digitally_edited` mostra a origem artificial das etiquetas na interface. Dependências existentes (Requests, Pillow, Playwright, Ultralytics/Tesseract) foram reutilizadas; não foram adicionados pacotes.
+
+```powershell
+.venv\Scripts\python -X utf8 -m scripts.evaluate_photos
+.venv\Scripts\python -X utf8 -m scripts.photo_thresholds
+.venv\Scripts\python -X utf8 -m scripts.photo_report
+.venv\Scripts\python -X utf8 -m scripts.photo_demo_test
+```
+
+A avaliação cria novas tarefas reais e reporta erros de reconhecimento; não exige 100% de acerto em fotografias. Falha técnica retorna erro. A comparação de limiares usa os pesos já existentes no worker, sem download ou mudança da configuração de produção. Guia humano e etiquetas imprimíveis: COLETA_E_ENSAIO_DO_GRUPO.md. Resultados e limites: AVALIACAO_FOTOGRAFICA.md.
+
 Para guardar uma nova rodada sem sobrescrever a anterior: `.venv\Scripts\python -X utf8 -m scripts.review_suite --output docs/evidencias/revisao-02`. A avaliação nessa revisão usa `--fresh`, criando 12 novas fotos/tarefas sintéticas e executando inferência novamente; resultados antigos são preservados. Retorno diferente de zero indica falha da suíte ou divergência das fixtures esperadas.
 
 Revisão técnica adicional: [REVISAO_E_CORRECOES.md](REVISAO_E_CORRECOES.md). Com o sistema preparado e iniciado, `.venv\Scripts\python -X utf8 -m scripts.review_suite` executa as suítes locais, HTTP, navegador e interrupção/recuperação de serviços em sequência. Os testes de falha causam indisponibilidade temporária somente neste projeto; evidências ficam em `docs/evidencias/revisao/`. Nenhuma dependência nova foi acrescentada pelas correções.

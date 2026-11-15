@@ -65,7 +65,7 @@ def create_app():
         vase = request.form['vase_id']
         if vase not in ('01', '02'): raise ValueError('Vaso desconhecido')
         source = request.form['source']
-        if source not in ('own_photo', 'authorized_photo', 'reused_demo', 'synthetic_fixture'): raise ValueError('Origem inválida')
+        if source not in ('own_photo', 'authorized_photo', 'reused_demo', 'synthetic_fixture', 'digitally_edited'): raise ValueError('Origem inválida')
         captured = timestamp(request.form['captured_at'])
         sha = hashlib.sha256(data).hexdigest()
         capture = request.form.get('capture_id') or None

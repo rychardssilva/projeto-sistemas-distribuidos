@@ -48,7 +48,7 @@ def create_app():
         return timestamp(value).astimezone(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S %z')
     @app.template_filter('status_label')
     def status_label(value):
-        return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado'}.get(value, value)
+        return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado'}.get(value, value)
     @app.errorhandler(APIError)
     def friendly(exc): return render_template('error.html', message=exc.message, request_id=g.request_id), exc.status
     @app.errorhandler(requests.RequestException)

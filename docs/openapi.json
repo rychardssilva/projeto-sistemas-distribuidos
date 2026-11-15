@@ -1533,7 +1533,8 @@
               "own_photo",
               "authorized_photo",
               "reused_demo",
-              "synthetic_fixture"
+              "synthetic_fixture",
+              "digitally_edited"
             ]
           }
         }

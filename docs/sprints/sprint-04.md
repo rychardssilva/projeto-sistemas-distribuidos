@@ -1,6 +1,6 @@
 # Sprint 4 — Análise YOLO e Tesseract
 
-Estado: **bloqueada**. Registro consolidado em 14/11/2026 a partir dos arquivos, histórico e evidências reais.
+Estado: **em andamento (aceitação física parcial)**. Atualizado em 15/11/2026: 12 fotos autorizadas e 4 adaptações por IA reunidas, anotadas e processadas. A falta de material autorizado para ensaio foi resolvida; validação de etiquetas físicas e ensaio humano continuam pendentes. Registro original consolidado em 14/11/2026 preservado abaixo.
 
 ## Etapas e implementação
 
@@ -11,6 +11,8 @@ Arquivos: services/analysis/; scripts/prepare_model.py; datasets/demo/; scripts/
 Cada tarefa individual está transcrita e classificada em [MATRIZ_TAREFAS.md](../MATRIZ_TAREFAS.md). O plano original foi preservado. “Em andamento” indica aceitação parcial, não ausência de implementação.
 
 ## Validação
+
+Nova evidência: AVALIACAO_FOTOGRAFICA.md, photo-evaluation.json e photo-thresholds.json. 16/16 execuções técnicas, 3/4 estados nas montagens, 5/7 positivos e 4/4 negativos nas fotos originais anotadas; erro OCR e falsos negativos preservados. Quatro limiares comparados; mantido 0,25. Fontes, licenças, prompts e hashes em datasets/photos. Origem editada exibida na interface.
 
 evaluation.json: 12/12 fixtures; real-photo.json: inferência real com falso negativo; recovery.json: SIGKILL, retomada e escritor antigo bloqueado.
 

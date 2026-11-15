@@ -37,6 +37,10 @@ Referências de projeto: [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html)
 
 ### Fotografia real de ensaio
 
+Atualização 15/11/2026: 12 fotografias do Wikimedia Commons e 4 adaptações por IA em [datasets/photos/README.md](../datasets/photos/README.md), com uma entrada por recurso. O [manifesto](../datasets/photos/manifest.json) registra autor, licença individual (CC0 ou CC BY-SA 4.0), URL original, URL do download/miniatura, SHA-256, data de acesso e alterações. API oficial consultada: https://commons.wikimedia.org/w/api.php. Scripts prepare_photo_dataset/finalize_photo_dataset são próprios. Nenhuma fotografia foi atribuída ao grupo.
+
+As quatro etiquetas digitais foram criadas com a ferramenta integrada OpenAI image_gen, usando a skill imagegen, a partir de fontes CC0. Prompts completos e vínculo ao original estão no manifesto; imagens salvas no repositório, sem edição raster por Python. Outros pixels podem ter sido reconstruídos pela IA, por isso elas são classificadas como adaptações digitais, não fotografias físicas com etiqueta. O nome/versão interna do modelo de geração não foi exposto pela ferramenta e não foi inventado.
+
 - Autor: Iswaryadhamodharan2001; origem: https://commons.wikimedia.org/wiki/File:Plant_at_pot.jpg.
 - Licença: CC0-1.0, conferida na página de origem; acesso em 14/11/2026.
 - Arquivo inalterado: datasets/demo/real-plant-cc0.jpg; URL e SHA-256 no real-photo-manifest.json.

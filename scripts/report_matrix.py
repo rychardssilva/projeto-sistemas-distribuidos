@@ -75,6 +75,15 @@ def main():
             status, note = 'não aplicável com justificativa', 'Implantação autorizada é somente HTTP em loopback. Cookies HttpOnly/SameSite e CSRF testados; HTTPS remoto exige configuração específica e não foi implantado.'
         if 'sem apagar dados já exibidos' in task:
             status, note = 'parcial', 'Detalhe preserva foto e seções disponíveis durante queda de measurements/analysis; scripts/ui_failures.py. Não há cache de páginas anteriores para todas as telas e dependências.'
+        if Path('docs/evidencias/photo-evaluation.json').exists():
+            if (step == '4.1' and number in (1, 3, 4, 5)) or 'autoria/permissão de cada foto' in task:
+                status, note = 'cumprido e validado', 'datasets/photos/manifest.json e README.md: 12 fotografias autorizadas + 4 adaptações IA; autoria/licença/hash e expectativas; docs/AVALIACAO_FOTOGRAFICA.md. Capturas do grupo não foram inventadas.'
+            if step == '4.1' and number == 2:
+                status, note = 'parcial', 'Cenários com etiquetas legíveis/divergentes/múltiplas/encobertas entregues em montagens digitais; negativos reais incluídos. Etiquetas físicas fotografadas ainda dependem de coleta humana.'
+            if 'limiar configurável' in task:
+                status, note = 'cumprido e validado', 'photo-thresholds.json: 0,10/0,25/0,40/0,60 comparados, detecções preservadas; mantido 0,25. Ensaio exploratório, não calibração independente de campo.'
+            if 'Medir acerto da etiqueta' in task:
+                status, note = 'cumprido e validado', 'photo-evaluation.json e AVALIACAO_FOTOGRAFICA.md: estados 3/4 nas montagens; 12/12 ausência de padrão nas originais, sem alegar leitura de etiquetas físicas. Durações individuais e erros registrados.'
         rows.append(f'| {sprint} | {step}.{number} | {task} | {status} | {note} |')
     heading = '# Checklist detalhado de todas as tarefas das sprints\n\nItens transcritos do plano v4 sem alterar o original. Estados conservadores: quando não há ensaio individual, consta implementado sem validação, mesmo que um fluxo mais amplo tenha passado. Isso evita declarar cobertura inexistente. Evidências agrupadas por etapa não equivalem a certificação de todas as condições possíveis.\n\n'
     Path('docs/MATRIZ_TAREFAS.md').write_text(heading+'| Sprint | Item | Tarefa original | Estado | Evidência / limite |\n|---|---|---|---|---|\n'+'\n'.join(rows)+'\n', encoding='utf-8')

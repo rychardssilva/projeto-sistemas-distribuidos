@@ -18,6 +18,8 @@ Comandos reproduzíveis em [TESTES.md](../TESTES.md) e [DEPENDENCIAS_E_EXECUCAO.
 
 ## Versionamento, decisões e continuidade
 
+15/11/2026: conjunto fotográfico autorizado e montagens IA entregues; relatório de avaliação/limiares, 16 detalhes ensaiados no Edge, etiquetas imprimíveis e guia de coleta/ensaio do grupo. A falta de 12 fotografias autorizadas está resolvida; o ensaio humano e etiquetas físicas continuam explicitamente pendentes. Commit posterior identificado pelo histórico.
+
 Segunda revisão após `28e17ad`: [REVISAO_02.md](../REVISAO_02.md). Corrigidos estouros de inteiros/paginação e o executor da avaliação; ampliados testes OAuth e avaliação com tarefas novas. Evidências desta rodada em `docs/evidencias/revisao-02/`, preservando as anteriores.
 
 Revisão adicional após `63b9adf`: [REVISAO_E_CORRECOES.md](../REVISAO_E_CORRECOES.md). Validação ampliada de entradas e imagens, preservação parcial do detalhe durante falhas e repetição das suítes de recuperação. Saídas reais e códigos de retorno em `docs/evidencias/revisao/summary.json`. Alterações versionadas em commit posterior, sem substituir os checkpoints históricos.

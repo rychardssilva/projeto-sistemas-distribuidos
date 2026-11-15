@@ -1,0 +1,1095 @@
+{
+  "weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "thresholds": {
+    "0.1": {
+      "groups": {
+        "authorized_photo": {
+          "TP": 5,
+          "TN": 4,
+          "FP": 0,
+          "FN": 2,
+          "excluded": 1
+        },
+        "digitally_edited": {
+          "TP": 2,
+          "TN": 0,
+          "FP": 0,
+          "FN": 2,
+          "excluded": 0
+        }
+      },
+      "details": [
+        {
+          "file": "photo-01.jpg",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-02.jpg",
+          "expected": true,
+          "detected": false,
+          "detections": [
+            {
+              "class": "bird",
+              "confidence": 0.4407690763473511,
+              "box": [
+                509.92767333984375,
+                1157.2119140625,
+                687.8543701171875,
+                1262.37109375
+              ]
+            },
+            {
+              "class": "clock",
+              "confidence": 0.3605421185493469,
+              "box": [
+                42.736053466796875,
+                760.30322265625,
+                1229.5018310546875,
+                1698.449951171875
+              ]
+            },
+            {
+              "class": "cake",
+              "confidence": 0.33567073941230774,
+              "box": [
+                56.04802322387695,
+                761.1654052734375,
+                1233.2962646484375,
+                1698.467529296875
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-03.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.8850159049034119,
+              "box": [
+                76.41221618652344,
+                260.5871887207031,
+                958.5852661132812,
+                1682.93017578125
+              ]
+            },
+            {
+              "class": "vase",
+              "confidence": 0.10382214188575745,
+              "box": [
+                110.22757720947266,
+                925.3828735351562,
+                874.8284301757812,
+                1705.036376953125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-04.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9363508224487305,
+              "box": [
+                475.8369140625,
+                939.8778076171875,
+                815.9815673828125,
+                1814.8487548828125
+              ]
+            },
+            {
+              "class": "dining table",
+              "confidence": 0.11372323334217072,
+              "box": [
+                2.703094482421875,
+                1642.9761962890625,
+                1272.0050048828125,
+                1918.2313232421875
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-05.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "potted plant",
+              "confidence": 0.8357627987861633,
+              "box": [
+                213.6138916015625,
+                55.90625,
+                549.5882568359375,
+                576.8829345703125
+              ]
+            },
+            {
+              "class": "vase",
+              "confidence": 0.38191428780555725,
+              "box": [
+                217.11390686035156,
+                259.79315185546875,
+                549.282958984375,
+                574.2180786132812
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-06.jpg",
+          "expected": null,
+          "detected": false,
+          "detections": [
+            {
+              "class": "car",
+              "confidence": 0.1398388147354126,
+              "box": [
+                512.695556640625,
+                115.59913635253906,
+                564.742431640625,
+                216.54112243652344
+              ]
+            },
+            {
+              "class": "car",
+              "confidence": 0.10328704118728638,
+              "box": [
+                748.7021484375,
+                113.86001586914062,
+                784.6580810546875,
+                163.7293701171875
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-07.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "potted plant",
+              "confidence": 0.7117375135421753,
+              "box": [
+                0.7959317564964294,
+                664.2903442382812,
+                336.2254333496094,
+                1704.4200439453125
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.571581244468689,
+              "box": [
+                941.7625122070312,
+                953.3803100585938,
+                1279.5247802734375,
+                1427.63623046875
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.5453940629959106,
+              "box": [
+                921.3165893554688,
+                429.4572448730469,
+                1280.0,
+                1110.48828125
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.4514807462692261,
+              "box": [
+                249.6707000732422,
+                293.14300537109375,
+                1137.1033935546875,
+                1707.0
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.32050812244415283,
+              "box": [
+                930.2864990234375,
+                713.2450561523438,
+                1279.7977294921875,
+                1430.180419921875
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.2626253068447113,
+              "box": [
+                310.4916076660156,
+                810.22314453125,
+                1046.89111328125,
+                1704.42626953125
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.19686807692050934,
+              "box": [
+                953.8999633789062,
+                773.6701049804688,
+                1279.212158203125,
+                1110.4251708984375
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-08.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9184851050376892,
+              "box": [
+                281.66357421875,
+                356.01470947265625,
+                990.554931640625,
+                1259.2451171875
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-09.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": [
+            {
+              "class": "apple",
+              "confidence": 0.34247738122940063,
+              "box": [
+                349.24603271484375,
+                0.16900634765625,
+                791.3999633789062,
+                317.25811767578125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-10.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-11.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-12.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-01.png",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-02.png",
+          "expected": true,
+          "detected": false,
+          "detections": [
+            {
+              "class": "cake",
+              "confidence": 0.24630944430828094,
+              "box": [
+                35.18791961669922,
+                647.1973266601562,
+                1045.7308349609375,
+                1435.380859375
+              ]
+            },
+            {
+              "class": "clock",
+              "confidence": 0.13265277445316315,
+              "box": [
+                34.94510269165039,
+                645.350830078125,
+                1046.6619873046875,
+                1441.7054443359375
+              ]
+            }
+          ]
+        },
+        {
+          "file": "edited-03.png",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9391717910766602,
+              "box": [
+                379.91119384765625,
+                751.8049926757812,
+                651.2950439453125,
+                1452.7491455078125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "edited-04.png",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.7920936942100525,
+              "box": [
+                64.59766387939453,
+                220.07273864746094,
+                808.3385009765625,
+                1430.9918212890625
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0.25": {
+      "groups": {
+        "authorized_photo": {
+          "TP": 5,
+          "TN": 4,
+          "FP": 0,
+          "FN": 2,
+          "excluded": 1
+        },
+        "digitally_edited": {
+          "TP": 2,
+          "TN": 0,
+          "FP": 0,
+          "FN": 2,
+          "excluded": 0
+        }
+      },
+      "details": [
+        {
+          "file": "photo-01.jpg",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-02.jpg",
+          "expected": true,
+          "detected": false,
+          "detections": [
+            {
+              "class": "bird",
+              "confidence": 0.4407690763473511,
+              "box": [
+                509.92767333984375,
+                1157.2119140625,
+                687.8543701171875,
+                1262.37109375
+              ]
+            },
+            {
+              "class": "clock",
+              "confidence": 0.3605421185493469,
+              "box": [
+                42.736053466796875,
+                760.30322265625,
+                1229.5018310546875,
+                1698.449951171875
+              ]
+            },
+            {
+              "class": "cake",
+              "confidence": 0.33567073941230774,
+              "box": [
+                56.04802322387695,
+                761.1654052734375,
+                1233.2962646484375,
+                1698.467529296875
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-03.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.8850159049034119,
+              "box": [
+                76.41221618652344,
+                260.5871887207031,
+                958.5852661132812,
+                1682.93017578125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-04.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9363508224487305,
+              "box": [
+                475.8369140625,
+                939.8778076171875,
+                815.9815673828125,
+                1814.8487548828125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-05.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "potted plant",
+              "confidence": 0.8357627987861633,
+              "box": [
+                213.6138916015625,
+                55.90625,
+                549.5882568359375,
+                576.8829345703125
+              ]
+            },
+            {
+              "class": "vase",
+              "confidence": 0.38191428780555725,
+              "box": [
+                217.11390686035156,
+                259.79315185546875,
+                549.282958984375,
+                574.2180786132812
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-06.jpg",
+          "expected": null,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-07.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "potted plant",
+              "confidence": 0.7117375135421753,
+              "box": [
+                0.7959317564964294,
+                664.2903442382812,
+                336.2254333496094,
+                1704.4200439453125
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.571581244468689,
+              "box": [
+                941.7625122070312,
+                953.3803100585938,
+                1279.5247802734375,
+                1427.63623046875
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.5453940629959106,
+              "box": [
+                921.3165893554688,
+                429.4572448730469,
+                1280.0,
+                1110.48828125
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.4514807462692261,
+              "box": [
+                249.6707000732422,
+                293.14300537109375,
+                1137.1033935546875,
+                1707.0
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.32050812244415283,
+              "box": [
+                930.2864990234375,
+                713.2450561523438,
+                1279.7977294921875,
+                1430.180419921875
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.2626253068447113,
+              "box": [
+                310.4916076660156,
+                810.22314453125,
+                1046.89111328125,
+                1704.42626953125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-08.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9184851050376892,
+              "box": [
+                281.66357421875,
+                356.01470947265625,
+                990.554931640625,
+                1259.2451171875
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-09.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": [
+            {
+              "class": "apple",
+              "confidence": 0.34247738122940063,
+              "box": [
+                349.24603271484375,
+                0.16900634765625,
+                791.3999633789062,
+                317.25811767578125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-10.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-11.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-12.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-01.png",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-02.png",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-03.png",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9391717910766602,
+              "box": [
+                379.91119384765625,
+                751.8049926757812,
+                651.2950439453125,
+                1452.7491455078125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "edited-04.png",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.7920936942100525,
+              "box": [
+                64.59766387939453,
+                220.07273864746094,
+                808.3385009765625,
+                1430.9918212890625
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0.4": {
+      "groups": {
+        "authorized_photo": {
+          "TP": 5,
+          "TN": 4,
+          "FP": 0,
+          "FN": 2,
+          "excluded": 1
+        },
+        "digitally_edited": {
+          "TP": 2,
+          "TN": 0,
+          "FP": 0,
+          "FN": 2,
+          "excluded": 0
+        }
+      },
+      "details": [
+        {
+          "file": "photo-01.jpg",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-02.jpg",
+          "expected": true,
+          "detected": false,
+          "detections": [
+            {
+              "class": "bird",
+              "confidence": 0.4407690763473511,
+              "box": [
+                509.92767333984375,
+                1157.2119140625,
+                687.8543701171875,
+                1262.37109375
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-03.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.8850159049034119,
+              "box": [
+                76.41221618652344,
+                260.5871887207031,
+                958.5852661132812,
+                1682.93017578125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-04.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9363508224487305,
+              "box": [
+                475.8369140625,
+                939.8778076171875,
+                815.9815673828125,
+                1814.8487548828125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-05.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "potted plant",
+              "confidence": 0.8357627987861633,
+              "box": [
+                213.6138916015625,
+                55.90625,
+                549.5882568359375,
+                576.8829345703125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-06.jpg",
+          "expected": null,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-07.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "potted plant",
+              "confidence": 0.7117375135421753,
+              "box": [
+                0.7959317564964294,
+                664.2903442382812,
+                336.2254333496094,
+                1704.4200439453125
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.571581244468689,
+              "box": [
+                941.7625122070312,
+                953.3803100585938,
+                1279.5247802734375,
+                1427.63623046875
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.5453940629959106,
+              "box": [
+                921.3165893554688,
+                429.4572448730469,
+                1280.0,
+                1110.48828125
+              ]
+            },
+            {
+              "class": "potted plant",
+              "confidence": 0.4514807462692261,
+              "box": [
+                249.6707000732422,
+                293.14300537109375,
+                1137.1033935546875,
+                1707.0
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-08.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9184851050376892,
+              "box": [
+                281.66357421875,
+                356.01470947265625,
+                990.554931640625,
+                1259.2451171875
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-09.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-10.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-11.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-12.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-01.png",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-02.png",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-03.png",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9391717910766602,
+              "box": [
+                379.91119384765625,
+                751.8049926757812,
+                651.2950439453125,
+                1452.7491455078125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "edited-04.png",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.7920936942100525,
+              "box": [
+                64.59766387939453,
+                220.07273864746094,
+                808.3385009765625,
+                1430.9918212890625
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "0.6": {
+      "groups": {
+        "authorized_photo": {
+          "TP": 5,
+          "TN": 4,
+          "FP": 0,
+          "FN": 2,
+          "excluded": 1
+        },
+        "digitally_edited": {
+          "TP": 2,
+          "TN": 0,
+          "FP": 0,
+          "FN": 2,
+          "excluded": 0
+        }
+      },
+      "details": [
+        {
+          "file": "photo-01.jpg",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-02.jpg",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-03.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.8850159049034119,
+              "box": [
+                76.41221618652344,
+                260.5871887207031,
+                958.5852661132812,
+                1682.93017578125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-04.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9363508224487305,
+              "box": [
+                475.8369140625,
+                939.8778076171875,
+                815.9815673828125,
+                1814.8487548828125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-05.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "potted plant",
+              "confidence": 0.8357627987861633,
+              "box": [
+                213.6138916015625,
+                55.90625,
+                549.5882568359375,
+                576.8829345703125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-06.jpg",
+          "expected": null,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-07.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "potted plant",
+              "confidence": 0.7117375135421753,
+              "box": [
+                0.7959317564964294,
+                664.2903442382812,
+                336.2254333496094,
+                1704.4200439453125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-08.jpg",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9184851050376892,
+              "box": [
+                281.66357421875,
+                356.01470947265625,
+                990.554931640625,
+                1259.2451171875
+              ]
+            }
+          ]
+        },
+        {
+          "file": "photo-09.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-10.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-11.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "photo-12.jpg",
+          "expected": false,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-01.png",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-02.png",
+          "expected": true,
+          "detected": false,
+          "detections": []
+        },
+        {
+          "file": "edited-03.png",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.9391717910766602,
+              "box": [
+                379.91119384765625,
+                751.8049926757812,
+                651.2950439453125,
+                1452.7491455078125
+              ]
+            }
+          ]
+        },
+        {
+          "file": "edited-04.png",
+          "expected": true,
+          "detected": true,
+          "detections": [
+            {
+              "class": "vase",
+              "confidence": 0.7920936942100525,
+              "box": [
+                64.59766387939453,
+                220.07273864746094,
+                808.3385009765625,
+                1430.9918212890625
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "note": "Exploratory same-sample comparison, not independent calibration or mAP. Current production threshold remains 0.25."
+}

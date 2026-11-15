@@ -1,0 +1,26 @@
+{
+  "visited": [
+    "photo-01.jpg",
+    "photo-02.jpg",
+    "photo-03.jpg",
+    "photo-04.jpg",
+    "photo-05.jpg",
+    "photo-06.jpg",
+    "photo-07.jpg",
+    "photo-08.jpg",
+    "photo-09.jpg",
+    "photo-10.jpg",
+    "photo-11.jpg",
+    "photo-12.jpg",
+    "edited-01.png",
+    "edited-02.png",
+    "edited-03.png",
+    "edited-04.png"
+  ],
+  "count": 16,
+  "edited_origin_visible": true,
+  "real_model_errors_preserved": true,
+  "mobile_no_document_overflow": true,
+  "only_nginx_origin_requested": true,
+  "human_rehearsal": false
+}

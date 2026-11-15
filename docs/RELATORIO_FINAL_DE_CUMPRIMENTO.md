@@ -2,6 +2,8 @@
 
 ## Identificação e resultado geral
 
+**Estado atual em 15/11/2026:** conjunto de **12 fotografias autorizadas + 4 adaptações por IA** entregue e processado, com fontes, licenças, expectativas, resultados e comparação de limiares em [AVALIACAO_FOTOGRAFICA.md](AVALIACAO_FOTOGRAFICA.md). Isso encerra a falta de 12 fotos autorizadas para ensaio, mas não substitui etiquetas físicas fotografadas nem revisão/ensaio humano. As contagens e descrições da entrega inicial abaixo são históricas; a matriz de tarefas foi atualizada. As montagens tiveram 3/4 estados OCR corretos; o erro permaneceu registrado.
+
 **Segunda revisão:** [REVISAO_02.md](REVISAO_02.md) registra limites numéricos/paginação corrigidos e validação do próprio executor de avaliação. Evidências desta rodada ficam em `evidencias/revisao-02/`; as rodadas anteriores permanecem registradas separadamente.
 
 **Atualização após revisão solicitada pelo usuário:** [REVISAO_E_CORRECOES.md](REVISAO_E_CORRECOES.md) detalha defeitos reproduzidos, correções e nova rodada de testes. As contagens abaixo descrevem a entrega inicial; os resultados mais recentes estão em `evidencias/revisao/summary.json` e TESTES.md. O requisito de preservar dados exibidos durante indisponibilidade é parcial: o detalhe preserva seções disponíveis, mas não há cache geral das páginas.
