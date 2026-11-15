@@ -39,3 +39,8 @@ def test_truncated_jpeg_rejected():
     Image.new('RGB', (100, 100)).save(data, format='JPEG')
     assert validate_image(data.getvalue()) == 'image/jpeg'
     with pytest.raises(ValueError): validate_image(data.getvalue()[:-10])
+
+@pytest.mark.parametrize('value', [10**400, -(10**400)])
+def test_large_integer_out_of_sensor_range(value):
+    with pytest.raises(ValueError):
+        finite(value, -50, 100)

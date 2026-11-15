@@ -26,7 +26,7 @@ def main():
         for key in ('measurement_id', 'image_id', 'job_id'):
             if '{'+key+'}' in path: operation['parameters'].append({'in': 'path', 'name': key, 'required': True, 'schema': {'type': 'string', 'format': 'uuid'}})
         if path.endswith(('/readings', '/images', '/jobs')) and method == 'get':
-            for name, schema in [('limit', {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 20}), ('offset', {'type': 'integer', 'minimum': 0, 'default': 0})]:
+            for name, schema in [('limit', {'type': 'integer', 'minimum': 1, 'maximum': 100, 'default': 20}), ('offset', {'type': 'integer', 'minimum': 0, 'maximum': 2**63-1, 'default': 0})]:
                 operation['parameters'].append({'in': 'query', 'name': name, 'schema': schema})
         if path.endswith('/readings') and method == 'get':
             for name in ['vase_id', 'from', 'to']: operation['parameters'].append({'in': 'query', 'name': name, 'schema': {'type': 'string'}})

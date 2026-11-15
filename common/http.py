@@ -90,7 +90,7 @@ def protect(resource, scope):
 def page():
     limit = int(request.args.get('limit', 20))
     offset = int(request.args.get('offset', 0))
-    if not 1 <= limit <= 100 or offset < 0:
+    if not 1 <= limit <= 100 or not 0 <= offset <= 2**63-1:
         raise ValueError('Paginação inválida')
     return limit, offset
 

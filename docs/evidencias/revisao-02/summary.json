@@ -1,0 +1,62 @@
+[
+  {
+    "suite": "api_edges",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:37:09.415212+00:00",
+    "seconds": 10.48
+  },
+  {
+    "suite": "browser_test",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:37:24.593318+00:00",
+    "seconds": 8.7
+  },
+  {
+    "suite": "failure_tests",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:38:51.425568+00:00",
+    "seconds": 86.83
+  },
+  {
+    "suite": "recovery_tests",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:39:56.941330+00:00",
+    "seconds": 65.52
+  },
+  {
+    "suite": "pipeline_lifecycle",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:40:43.475528+00:00",
+    "seconds": 46.53
+  },
+  {
+    "suite": "internal_checks",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:40:47.397444+00:00",
+    "seconds": 3.92
+  },
+  {
+    "suite": "ui_failures",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:41:09.549395+00:00",
+    "seconds": 22.14
+  },
+  {
+    "suite": "test_local",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:42:09.975032+00:00",
+    "seconds": 18.98
+  },
+  {
+    "suite": "evaluate",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:42:48.524681+00:00",
+    "seconds": 38.56
+  },
+  {
+    "suite": "smoke",
+    "exit_code": 0,
+    "finished_at_utc": "2026-11-15T01:44:54.976573+00:00",
+    "seconds": 8.02
+  }
+]

@@ -88,3 +88,31 @@ def test_login_rate_limit_and_unsupported_grant(auth):
     assert client.post('/login', data={'csrf': token, 'username': 'operador', 'password': 'wrong'}).status_code == 429
     result = client.post('/oauth/token', auth=('web', 'test-only-secret'), data={'grant_type': 'password', 'username': 'operador', 'password': 'test-only-secret'})
     assert result.status_code == 400 and result.json['error'] == 'unsupported_grant_type'
+
+def test_plain_pkce_rejected(auth):
+    _, client = auth
+    response, _ = code(client, code_challenge_method='plain')
+    assert response.status_code == 400
+
+def test_service_token_cannot_gain_other_scopes(auth):
+    _, client = auth
+    response = client.post('/oauth/token', auth=('simulator', 'test-only-secret'),
+                           data={'grant_type': 'client_credentials', 'scope': 'media:write'})
+    # The server deliberately intersects requested and allowed scopes.
+    assert response.status_code == 200
+    assert response.json.get('scope', '') == ''
+    info = client.post('/oauth/introspect', auth=('media', 'test-only-secret'),
+                       data={'token': response.json['access_token']}).json
+    assert info['resources'] == [] and info['scope'] == ''
+
+def test_introspection_clients_and_revocation_ownership(auth):
+    _, client = auth
+    response = client.post('/oauth/token', auth=('simulator', 'test-only-secret'),
+                           data={'grant_type': 'client_credentials', 'scope': 'measurements:write'})
+    token = response.json['access_token']
+    assert client.post('/oauth/introspect', auth=('web', 'test-only-secret'), data={'token': token}).status_code == 403
+    assert client.post('/oauth/introspect', auth=('media', 'wrong'), data={'token': token}).status_code == 401
+    assert client.post('/oauth/revoke', auth=('worker', 'test-only-secret'), data={'token': token}).status_code == 200
+    assert client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': token}).json['active']
+    client.post('/oauth/revoke', auth=('simulator', 'test-only-secret'), data={'token': token})
+    assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': token}).json['active']

@@ -1,4 +1,4 @@
-....................                                                     [100%]
+.........................                                                [100%]
 ============================== warnings summary ===============================
 tests/test_auth.py::test_pkce_and_reuse
 tests/test_auth.py::test_bad_pkce_and_redirect
@@ -9,4 +9,4 @@ tests/test_auth.py::test_wrong_password_and_token_expiry
     result = func(self, *args, **kwargs)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-20 passed, 4 warnings in 14.90s
+25 passed, 4 warnings in 18.21s

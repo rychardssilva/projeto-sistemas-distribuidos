@@ -23,6 +23,13 @@ def main():
     def reading(data, key=None): return requests.post(base+'/api/medicoes/readings', json=data, headers={**headers, 'Idempotency-Key': key or uuid.uuid4().hex}, timeout=15)
     check('timezone required by HTTP API', reading({**body, 'captured_at': '2026-01-01T00:00:00'}).status_code == 400)
     check('humidity bounded', reading({**body, 'humidity_pct': 101}).status_code == 400)
+    for field in ('temperature_c', 'humidity_pct'):
+        for sign in (1, -1):
+            response = reading({**body, field: sign*10**400})
+            check('huge integer rejected '+field+' '+str(sign), response.status_code == 400 and response.json()['code'] == 'invalid_request' and response.json()['request_id'] == response.headers.get('X-Request-ID'))
+    for route in ('/api/medicoes/readings', '/api/midia/images', '/api/analises/jobs'):
+        response = requests.get(base+route, params={'offset': 10**100}, headers=headers, timeout=15)
+        check('huge pagination offset rejected '+route, response.status_code == 400 and response.json()['code'] == 'invalid_request')
     for value in (None, [], 123, {'$ne': None}):
         check('vase type rejected '+repr(value), reading({**body, 'vase_id': value}).status_code == 400)
     for value in ([], 'invalid', 123):

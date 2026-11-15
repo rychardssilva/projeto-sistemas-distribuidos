@@ -1,5 +1,6 @@
 """Upload the declared dataset and record actual inference metrics via OAuth APIs."""
 import base64
+import argparse
 import hashlib
 import json
 import secrets
@@ -24,6 +25,10 @@ def api_token(env):
     return result.json()['access_token']
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--fresh', action='store_true', help='Create new images/jobs instead of reusing the evaluation IDs')
+    args = parser.parse_args()
+    run_key = 'evaluation-'+secrets.token_hex(8) if args.fresh else 'evaluation-v1'
     env = config()
     base = env['PUBLIC_URL']
     session = requests.Session()
@@ -32,7 +37,7 @@ def main():
     results = []
     for item in rows:
         with open(Path('datasets/demo')/item['file'], 'rb') as file:
-            response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': 'evaluation-v1-'+item['file']}, data={'vase_id': item['vase_id'], 'captured_at': item['captured_at'], 'source': 'synthetic_fixture'}, files={'image': (item['file'], file, 'image/png')}, timeout=30)
+            response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': run_key+'-'+item['file']}, data={'vase_id': item['vase_id'], 'captured_at': item['captured_at'], 'source': 'synthetic_fixture'}, files={'image': (item['file'], file, 'image/png')}, timeout=30)
         response.raise_for_status()
         photo = response.json()
         job = session.post(base+'/api/analises/jobs', json={'image_id': photo['image_id']}, timeout=15)
@@ -48,8 +53,10 @@ def main():
         results.append(record)
         print(item['file'], state['status'], state.get('result', {}).get('ocr', {}).get('state', ''), flush=True)
     correct = sum(r['job'].get('result', {}).get('ocr', {}).get('state') == r['expected'] for r in results)
-    output = {'dataset_type': 'synthetic fixtures, not photographic accuracy', 'correct': correct, 'total': len(results), 'results': results}
+    output = {'dataset_type': 'synthetic fixtures, not photographic accuracy', 'fresh_jobs': args.fresh, 'run_key': run_key, 'correct': correct, 'total': len(results), 'results': results}
     Path('docs/evidencias/evaluation.json').write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding='utf-8')
     print(f'Label agreement on synthetic fixtures: {correct}/{len(results)}')
+    if not results or correct != len(results) or any(r['job']['status'] != 'succeeded' for r in results):
+        raise SystemExit('Evaluation failed: inspect persisted results and expected labels')
 
 if __name__ == '__main__': main()

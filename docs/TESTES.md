@@ -1,5 +1,7 @@
 # Testes e evidências
 
+**Segunda revisão:** [REVISAO_02.md](REVISAO_02.md), com saídas em `evidencias/revisao-02/`: 25 testes locais, 19 smoke, 42 casos de API, 12/12 fixtures com inferência nova, 10 falhas/reinícios, 5 recuperações, 5 verificações do pipeline e 4 da interface aprovados; Edge e verificações internas também aprovados. O controle negativo confirmou retorno de falha da avaliação diante de expectativa errada. As contagens seguintes são das rodadas anteriores.
+
 Revisão adicional: [REVISAO_E_CORRECOES.md](REVISAO_E_CORRECOES.md). Executor: `.venv\Scripts\python -X utf8 -m scripts.review_suite`; saídas e códigos de retorno em `evidencias/revisao/`. A tabela abaixo registra a rodada original; a revisão acrescentou rejeição de identificadores de tipos incorretos, datas extremas, JPEG truncado e capture_id longo, além de falhas reais de dependências na tela de detalhe.
 
 Resultado mais recente: **20 locais, 19 smoke, 35 casos de API, 12/12 fixtures, 10 falhas/reinícios, 5 recuperações, 5 verificações do pipeline e 4 da interface**, todos aprovados. Edge e verificações internas também aprovados; dez suítes com retorno zero. Backup/restauração e clone offline não foram repetidos nesta rodada.

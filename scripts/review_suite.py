@@ -4,29 +4,32 @@ import argparse
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    output = root / 'docs/evidencias/revisao'
-    output.mkdir(exist_ok=True)
     suites = ['test_local', 'smoke', 'api_edges', 'evaluate', 'browser_test',
               'failure_tests', 'recovery_tests', 'pipeline_lifecycle', 'internal_checks', 'ui_failures']
     parser = argparse.ArgumentParser()
     parser.add_argument('--suites', nargs='+', choices=suites)
+    parser.add_argument('--output', default='docs/evidencias/revisao', help='Evidence directory relative to the repository')
     args = parser.parse_args()
+    output = root / args.output
+    output.mkdir(parents=True, exist_ok=True)
     summary = output / 'summary.json'
     results = json.loads(summary.read_text(encoding='utf-8')) if args.suites and summary.exists() else []
     for name in args.suites or suites:
         print('RUN '+name, flush=True)
         start = time.monotonic()
-        result = subprocess.run([sys.executable, '-u', '-X', 'utf8', '-m', 'scripts.'+name],
+        extra = ['--fresh'] if name == 'evaluate' else []
+        result = subprocess.run([sys.executable, '-u', '-X', 'utf8', '-m', 'scripts.'+name, *extra],
                                 cwd=root, capture_output=True, text=True, encoding='utf-8', errors='replace')
         log = '\n'.join(line.rstrip() for line in (result.stdout + result.stderr).splitlines()).rstrip()+'\n'
         (output / (name+'.txt')).write_text(log, encoding='utf-8')
         results = [item for item in results if item['suite'] != name]
-        results.append({'suite': name, 'exit_code': result.returncode,
+        results.append({'suite': name, 'exit_code': result.returncode, 'finished_at_utc': datetime.now(timezone.utc).isoformat(),
                         'seconds': round(time.monotonic()-start, 2)})
         (output / 'summary.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
         print(f'{name}: exit={result.returncode}', flush=True)

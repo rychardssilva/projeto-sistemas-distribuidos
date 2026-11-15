@@ -18,6 +18,8 @@ Comandos reproduzíveis em [TESTES.md](../TESTES.md) e [DEPENDENCIAS_E_EXECUCAO.
 
 ## Versionamento, decisões e continuidade
 
+Segunda revisão após `28e17ad`: [REVISAO_02.md](../REVISAO_02.md). Corrigidos estouros de inteiros/paginação e o executor da avaliação; ampliados testes OAuth e avaliação com tarefas novas. Evidências desta rodada em `docs/evidencias/revisao-02/`, preservando as anteriores.
+
 Revisão adicional após `63b9adf`: [REVISAO_E_CORRECOES.md](../REVISAO_E_CORRECOES.md). Validação ampliada de entradas e imagens, preservação parcial do detalhe durante falhas e repetição das suítes de recuperação. Saídas reais e códigos de retorno em `docs/evidencias/revisao/summary.json`. Alterações versionadas em commit posterior, sem substituir os checkpoints históricos.
 
 Checkpoint: d3e9b25; f77170f. Branch: sprint/06-entrega, integrada em main. Enviado ao repositório privado https://github.com/rychardssilva/projeto-sistemas-distribuidos, com integração linear na main. As correções e evidências finais aparecem em commits posteriores aos checkpoints; o checkpoint sozinho não comprova todos os testes posteriores.

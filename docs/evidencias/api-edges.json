@@ -2,6 +2,13 @@
   "checks": [
     "timezone required by HTTP API",
     "humidity bounded",
+    "huge integer rejected temperature_c 1",
+    "huge integer rejected temperature_c -1",
+    "huge integer rejected humidity_pct 1",
+    "huge integer rejected humidity_pct -1",
+    "huge pagination offset rejected /api/medicoes/readings",
+    "huge pagination offset rejected /api/midia/images",
+    "huge pagination offset rejected /api/analises/jobs",
     "vase type rejected None",
     "vase type rejected []",
     "vase type rejected 123",
@@ -36,5 +43,5 @@
     "analysis refuses missing photo",
     "analysis refuses unavailable pipeline version"
   ],
-  "count": 35
+  "count": 42
 }

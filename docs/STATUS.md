@@ -3,7 +3,7 @@
 14/11/2026. **Sistema funcional localmente; aceitação acadêmica parcial.** Plano v4 preservado. Não declarar cumprimento integral enquanto faltarem as fotografias físicas e a revisão/ensaio humano.
 
 - OAuth real, APIs Flask, MongoDB temporal, S3 privado, simulador, YOLO11n/Tesseract, interface e Nginx executados.
-- 19 testes locais; 19 verificações HTTP principais; 19 casos de API; 10 falhas/reinícios; 5 recuperações; 5 verificações do ciclo de vida do pipeline.
+- Rodadas de testes e contagens atuais: TESTES.md, REVISAO_02.md e `evidencias/revisao-02/summary.json`. A entrega inicial tinha 19 testes locais e 19 casos de API; as revisões ampliaram a cobertura.
 - 120 leituras do cenário, idempotência e concorrência verificadas; testes adicionais têm sensores/chaves próprios.
 - 12 fixtures sintéticas: 12/12 estados OCR esperados. Uma foto real CC0: processamento real, sem detecção YOLO acima do limiar. Não é precisão fotográfica de campo.
 - Backup consistente restaurado em novos volumes; contagens e hashes conferidos. Volumes originais preservados.
@@ -11,6 +11,8 @@
 - Repositório privado: https://github.com/rychardssilva/projeto-sistemas-distribuidos. main e branches de sprint enviadas; sem force push ou publicação externa.
 
 ## Retomada exata
+
+Segunda revisão: [REVISAO_02.md](REVISAO_02.md). APIs corrigidas para inteiros e paginação extremos; revisão completa repetida e avaliação forçada em tarefas novas. As pendências humanas/fotográficas abaixo não foram substituídas por testes sintéticos.
 
 Revisão adicional: consulte [REVISAO_E_CORRECOES.md](REVISAO_E_CORRECOES.md) e `evidencias/revisao/summary.json`. Foram corrigidas validações de identificadores/datas, JPEG truncado, limite de capture_id e disponibilidade parcial no detalhe da foto. As pendências de aceitação abaixo continuam válidas.
 

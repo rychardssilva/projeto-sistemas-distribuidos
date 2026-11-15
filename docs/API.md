@@ -22,7 +22,7 @@ Todas as rotas de domínio exigem `Authorization: Bearer <token opaco>`. Escopos
 | GET /api/analises/jobs/{id} | Estado, tentativas, erro técnico estruturado e resultado quando disponível |
 | POST /api/analises/jobs/{id}/retry | Reenfileira failed com menos de três tentativas; 409 se limite esgotado; repetição não cria registro |
 
-Temperatura sintética: −50 a 100 °C; umidade relativa: 0 a 100 %. NaN, infinito, booleanos numéricos e timestamps sem fuso são rejeitados. Valores são limites de ensaio, não especificação de sensor físico.
+Temperatura sintética: −50 a 100 °C; umidade relativa: 0 a 100 %. NaN, infinito, booleanos numéricos, inteiros fora desses limites (inclusive com centenas de dígitos) e timestamps sem fuso são rejeitados com 400. Valores são limites de ensaio, não especificação de sensor físico. `offset` aceita de 0 a 9223372036854775807, intervalo do inteiro BSON usado pelo banco; valores maiores retornam 400 antes da consulta.
 
 Os corpos de medições e tarefas devem ser objetos JSON. `vase_id` deve ser string cadastrada e `image_id` uma string UUID; objetos de consulta MongoDB não são aceitos como identificadores. `capture_id` tem limite de 128 caracteres também no upload. Datas cuja conversão UTC ou janela temporal ultrapasse o intervalo suportado retornam 400. JPEG/PNG devem permitir decodificação dos pixels; cabeçalho válido não basta.
 

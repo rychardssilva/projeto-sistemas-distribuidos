@@ -6,6 +6,6 @@
     "expired lease recovered after worker death",
     "stale worker cannot overwrite new result"
   ],
-  "job_id": "8534fae9-f11d-4840-9bd2-a9e06baae35e",
+  "job_id": "249fcc3b-1239-4d4d-9689-558139eb1e30",
   "attempts": 2
 }

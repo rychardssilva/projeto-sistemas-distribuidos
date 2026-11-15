@@ -1,0 +1,34 @@
+PASS auth unavailable denies access with 503
+PASS S3 failure never reports ready
+PASS failed upload resumes with same key
+PASS upload replay keeps image ID
+PASS worker stopped: task durably queued
+PASS job idempotency
+PASS worker resumes and persists real result
+PASS measurements persist after database restart
+PASS S3 bytes persist after restart
+PASS analysis persists after restart
+ Container sd-vasos-auth-1 Stopping
+ Container sd-vasos-auth-1 Stopped
+ Container sd-vasos-auth-1 Starting
+ Container sd-vasos-auth-1 Started
+ Container sd-vasos-seaweedfs-1 Stopping
+ Container sd-vasos-seaweedfs-1 Stopped
+ Container sd-vasos-seaweedfs-1 Starting
+ Container sd-vasos-seaweedfs-1 Started
+ Container sd-vasos-analysis-worker-1 Stopping
+ Container sd-vasos-analysis-worker-1 Stopped
+ Container sd-vasos-mongodb-1 Waiting
+ Container sd-vasos-mongodb-1 Healthy
+ Container sd-vasos-analysis-worker-1 Starting
+ Container sd-vasos-analysis-worker-1 Started
+ Container sd-vasos-seaweedfs-1 Restarting
+ Container sd-vasos-analysis-1 Restarting
+ Container sd-vasos-measurements-1 Restarting
+ Container sd-vasos-mongodb-1 Restarting
+ Container sd-vasos-media-1 Restarting
+ Container sd-vasos-mongodb-1 Started
+ Container sd-vasos-analysis-1 Started
+ Container sd-vasos-seaweedfs-1 Started
+ Container sd-vasos-measurements-1 Started
+ Container sd-vasos-media-1 Started

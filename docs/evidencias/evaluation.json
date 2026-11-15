@@ -1,25 +1,27 @@
 {
   "dataset_type": "synthetic fixtures, not photographic accuracy",
+  "fresh_jobs": true,
+  "run_key": "evaluation-3c2b33b56fb6a80d",
   "correct": 12,
   "total": 12,
   "results": [
     {
       "file": "fixture-01.png",
       "expected": "corresponde",
-      "image_id": "11cfb7a7-d5c7-46ea-9390-458fd2c2f1b1",
+      "image_id": "24fe6a09-5868-4c92-af15-fbfeb8c35cba",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:49:46.116000+00:00",
+        "created_at": "2026-11-15T01:42:11.128000+00:00",
         "error_code": null,
-        "image_id": "11cfb7a7-d5c7-46ea-9390-458fd2c2f1b1",
-        "job_id": "5bf16a5a-203e-4348-affc-abe6b07a1de7",
-        "lease_owner": "d29ea8ea52984d9987e199521714710e",
-        "lease_until": "2026-11-14T15:50:31.154000+00:00",
+        "image_id": "24fe6a09-5868-4c92-af15-fbfeb8c35cba",
+        "job_id": "05af8bc2-24c4-45f4-b28f-e3f5cea4ea03",
+        "lease_owner": "e0182a855fcf4d70900b899dfa90e34c",
+        "lease_until": "2026-11-15T01:42:57.277000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 1.202,
+          "duration_seconds": 0.618,
           "image_size": [
             1000,
             650
@@ -64,27 +66,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:49:47.818000+00:00",
+        "updated_at": "2026-11-15T01:42:13.130000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-02.png",
       "expected": "diverge",
-      "image_id": "1fbc9635-681d-449e-b977-91a0ab4604dc",
+      "image_id": "59bb6a91-8249-4a4c-ae2e-357bfce7e1b3",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:49:48.897000+00:00",
+        "created_at": "2026-11-15T01:42:13.668000+00:00",
         "error_code": null,
-        "image_id": "1fbc9635-681d-449e-b977-91a0ab4604dc",
-        "job_id": "ea2d6846-3fe4-43ef-a1a0-3f9136d5c5d3",
-        "lease_owner": "14362df789404da697740d71503c1f9a",
-        "lease_until": "2026-11-14T15:50:34.825000+00:00",
+        "image_id": "59bb6a91-8249-4a4c-ae2e-357bfce7e1b3",
+        "job_id": "4c132c57-0332-4344-bb28-df1318ed89d9",
+        "lease_owner": "9550889ef540457ba329860863877746",
+        "lease_until": "2026-11-15T01:43:00.136000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.349,
+          "duration_seconds": 0.392,
           "image_size": [
             1000,
             650
@@ -129,27 +131,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:49:50.416000+00:00",
+        "updated_at": "2026-11-15T01:42:15.774000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-03.png",
       "expected": "ilegível",
-      "image_id": "e1b8c2b5-446a-4885-8a33-ad5d92a9f409",
+      "image_id": "74553f3d-5500-4cbe-9d7b-cb0d6cd26754",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:49:51.429000+00:00",
+        "created_at": "2026-11-15T01:42:16.188000+00:00",
         "error_code": null,
-        "image_id": "e1b8c2b5-446a-4885-8a33-ad5d92a9f409",
-        "job_id": "fd6f7024-7a78-48c1-b2bc-c003989c06cf",
-        "lease_owner": "79147223dc734f30b7cc3a4dcfdf7cd2",
-        "lease_until": "2026-11-14T15:50:37.420000+00:00",
+        "image_id": "74553f3d-5500-4cbe-9d7b-cb0d6cd26754",
+        "job_id": "844cb982-2350-4282-9f13-9fb967e927d2",
+        "lease_owner": "9752611241eb40fa9e219b94133c6b66",
+        "lease_until": "2026-11-15T01:43:02.780000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.301,
+          "duration_seconds": 0.366,
           "image_size": [
             1000,
             650
@@ -171,27 +173,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:49:52.926000+00:00",
+        "updated_at": "2026-11-15T01:42:18.429000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-04.png",
       "expected": "ambíguo",
-      "image_id": "c20725e1-beab-414a-9a0f-ead00023e56e",
+      "image_id": "ab2319a6-c780-4de3-9b6a-59b803df16eb",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:49:53.914000+00:00",
+        "created_at": "2026-11-15T01:42:21.157000+00:00",
         "error_code": null,
-        "image_id": "c20725e1-beab-414a-9a0f-ead00023e56e",
-        "job_id": "6aa9c2d9-5c21-42d0-8b87-436b52b69846",
-        "lease_owner": "aa940e02dcbf4369834626c5f832f2dd",
-        "lease_until": "2026-11-14T15:50:39.929000+00:00",
+        "image_id": "ab2319a6-c780-4de3-9b6a-59b803df16eb",
+        "job_id": "f78d2290-1a41-4c69-af60-8ebdd6f4218d",
+        "lease_owner": "8c9293f654d041ad8027c0fbff00d327",
+        "lease_until": "2026-11-15T01:43:08.157000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.358,
+          "duration_seconds": 0.554,
           "image_size": [
             1000,
             650
@@ -257,27 +259,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:49:55.490000+00:00",
+        "updated_at": "2026-11-15T01:42:23.956000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-05.png",
       "expected": "corresponde",
-      "image_id": "c01cac9f-0b53-437e-9498-872ae9d96351",
+      "image_id": "0675f84a-2b21-4602-b7c9-38e2bac20608",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:49:56.423000+00:00",
+        "created_at": "2026-11-15T01:42:25.989000+00:00",
         "error_code": null,
-        "image_id": "c01cac9f-0b53-437e-9498-872ae9d96351",
-        "job_id": "859dda13-ea82-445f-840c-5502990247b2",
-        "lease_owner": "a3f0042f1cb14e9eb9e94665bc5d92ca",
-        "lease_until": "2026-11-14T15:50:42.494000+00:00",
+        "image_id": "0675f84a-2b21-4602-b7c9-38e2bac20608",
+        "job_id": "401a0b41-000b-4c8f-b782-db0f09ac7ecc",
+        "lease_owner": "134dce92276148dbb3266e3dc8bb89ca",
+        "lease_until": "2026-11-15T01:43:12.964000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.354,
+          "duration_seconds": 0.658,
           "image_size": [
             1000,
             650
@@ -322,27 +324,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:49:58.046000+00:00",
+        "updated_at": "2026-11-15T01:42:28.863000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-06.png",
       "expected": "diverge",
-      "image_id": "f796d258-cd02-4baf-b151-db4be11701cf",
+      "image_id": "efd9380c-f913-40f5-bd36-194049e7ffaa",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:49:59.017000+00:00",
+        "created_at": "2026-11-15T01:42:30.768000+00:00",
         "error_code": null,
-        "image_id": "f796d258-cd02-4baf-b151-db4be11701cf",
-        "job_id": "9c32da38-5dbe-4129-9040-3cc3b2d31ab7",
-        "lease_owner": "e52c7c25314e43199457860112947a3e",
-        "lease_until": "2026-11-14T15:50:45.050000+00:00",
+        "image_id": "efd9380c-f913-40f5-bd36-194049e7ffaa",
+        "job_id": "6b3fffdd-233a-48b4-82bd-d5baeb534461",
+        "lease_owner": "c3972b49f7e54b0388984e68c74fddae",
+        "lease_until": "2026-11-15T01:43:15.867000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.325,
+          "duration_seconds": 0.423,
           "image_size": [
             1000,
             650
@@ -387,27 +389,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:50:00.568000+00:00",
+        "updated_at": "2026-11-15T01:42:31.529000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-07.png",
       "expected": "ilegível",
-      "image_id": "2ed8911f-9a00-41d2-bc06-cc42ff6bf16a",
+      "image_id": "2c326ba3-3a8b-4117-b499-b45e7cc3e631",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:50:01.538000+00:00",
+        "created_at": "2026-11-15T01:42:33.343000+00:00",
         "error_code": null,
-        "image_id": "2ed8911f-9a00-41d2-bc06-cc42ff6bf16a",
-        "job_id": "a28336b6-933a-49eb-a6c3-0977856a73e5",
-        "lease_owner": "7bfb9ad819b84cdcb5232fca5b06e974",
-        "lease_until": "2026-11-14T15:50:47.572000+00:00",
+        "image_id": "2c326ba3-3a8b-4117-b499-b45e7cc3e631",
+        "job_id": "cd17a5c0-264c-4c15-8e0d-3ff8593fae34",
+        "lease_owner": "5ef0402a5cc645fe989a9abfee821a76",
+        "lease_until": "2026-11-15T01:43:18.533000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.37,
+          "duration_seconds": 0.838,
           "image_size": [
             1000,
             650
@@ -429,27 +431,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:50:03.169000+00:00",
+        "updated_at": "2026-11-15T01:42:34.606000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-08.png",
       "expected": "ambíguo",
-      "image_id": "c4f4dcd0-15d2-473a-a02a-7119d76bc0d3",
+      "image_id": "adef9207-845d-40d5-aa52-fbef43700895",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:50:04.061000+00:00",
+        "created_at": "2026-11-15T01:42:35.913000+00:00",
         "error_code": null,
-        "image_id": "c4f4dcd0-15d2-473a-a02a-7119d76bc0d3",
-        "job_id": "c1d6c12a-b6ca-43c1-920c-823cf28d18d3",
-        "lease_owner": "b1be22a2b4fd40d38c6b528337be1fc0",
-        "lease_until": "2026-11-14T15:50:50.174000+00:00",
+        "image_id": "adef9207-845d-40d5-aa52-fbef43700895",
+        "job_id": "93eeb86c-531c-4ef6-a466-1cd99647f9c4",
+        "lease_owner": "30ccda8ac2ac42628c1a0e1d058c1de0",
+        "lease_until": "2026-11-15T01:43:21.608000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.293,
+          "duration_seconds": 0.378,
           "image_size": [
             1000,
             650
@@ -515,27 +517,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:50:05.652000+00:00",
+        "updated_at": "2026-11-15T01:42:37.233000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-09.png",
       "expected": "corresponde",
-      "image_id": "fd56ea7e-2918-4ea5-8623-542de0996ea4",
+      "image_id": "c9d33630-53e9-4256-8e9b-c8ced27f2a25",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:50:06.547000+00:00",
+        "created_at": "2026-11-15T01:42:38.523000+00:00",
         "error_code": null,
-        "image_id": "fd56ea7e-2918-4ea5-8623-542de0996ea4",
-        "job_id": "e74d87f9-5936-4580-88b3-6e299296aac2",
-        "lease_owner": "fb144ed012204a3792130ee29396b4e9",
-        "lease_until": "2026-11-14T15:50:52.655000+00:00",
+        "image_id": "c9d33630-53e9-4256-8e9b-c8ced27f2a25",
+        "job_id": "305932da-70a4-40d2-b0d8-77f79d290321",
+        "lease_owner": "ace96613fc6f474394a527afa4d0d9e4",
+        "lease_until": "2026-11-15T01:43:24.237000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.354,
+          "duration_seconds": 0.747,
           "image_size": [
             1000,
             650
@@ -580,27 +582,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:50:08.190000+00:00",
+        "updated_at": "2026-11-15T01:42:40.242000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-10.png",
       "expected": "diverge",
-      "image_id": "4013f22d-cca0-42a5-b593-861558c06436",
+      "image_id": "dc99f74a-5417-4851-b3e4-9fd79d9adf64",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:50:09.071000+00:00",
+        "created_at": "2026-11-15T01:42:41.109000+00:00",
         "error_code": null,
-        "image_id": "4013f22d-cca0-42a5-b593-861558c06436",
-        "job_id": "62667d5f-e61c-414f-9299-ee3bd761bf89",
-        "lease_owner": "eeefa7af26714a5b81c45b8af629c0db",
-        "lease_until": "2026-11-14T15:50:55.195000+00:00",
+        "image_id": "dc99f74a-5417-4851-b3e4-9fd79d9adf64",
+        "job_id": "12e4c3c1-f27b-4258-8072-a8570d8453e0",
+        "lease_owner": "c1ab03623a69413d9d63c240fb4ff490",
+        "lease_until": "2026-11-15T01:43:27.246000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.374,
+          "duration_seconds": 0.36,
           "image_size": [
             1000,
             650
@@ -645,27 +647,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:50:10.761000+00:00",
+        "updated_at": "2026-11-15T01:42:42.871000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-11.png",
       "expected": "ilegível",
-      "image_id": "95aaff16-0a76-43e2-9045-da1a42f7c037",
+      "image_id": "c05b95e0-3c3a-4378-8486-28591445316d",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:50:11.578000+00:00",
+        "created_at": "2026-11-15T01:42:43.699000+00:00",
         "error_code": null,
-        "image_id": "95aaff16-0a76-43e2-9045-da1a42f7c037",
-        "job_id": "43f06821-d75d-485a-967a-c36796c1cbd4",
-        "lease_owner": "3837036e2fa0450285440988397770fc",
-        "lease_until": "2026-11-14T15:50:57.766000+00:00",
+        "image_id": "c05b95e0-3c3a-4378-8486-28591445316d",
+        "job_id": "481215cf-443c-4f1d-93ff-4ed04944b3fd",
+        "lease_owner": "4630c187cc674abaae876bc97e7baab5",
+        "lease_until": "2026-11-15T01:43:29.874000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.291,
+          "duration_seconds": 0.617,
           "image_size": [
             1000,
             650
@@ -687,27 +689,27 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:50:13.263000+00:00",
+        "updated_at": "2026-11-15T01:42:45.744000+00:00",
         "vase_id": "01"
       }
     },
     {
       "file": "fixture-12.png",
       "expected": "ambíguo",
-      "image_id": "c82fedf9-cdb3-4465-ae82-71af0ca26e70",
+      "image_id": "76e27b7d-8153-48d7-959f-10ed3b93692e",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-14T15:50:14.055000+00:00",
+        "created_at": "2026-11-15T01:42:46.277000+00:00",
         "error_code": null,
-        "image_id": "c82fedf9-cdb3-4465-ae82-71af0ca26e70",
-        "job_id": "1c886ac4-0b54-4381-95d8-02fc260be620",
-        "lease_owner": "f7f9f4a6fe464f34960a6ec020aa4da5",
-        "lease_until": "2026-11-14T15:51:00.266000+00:00",
+        "image_id": "76e27b7d-8153-48d7-959f-10ed3b93692e",
+        "job_id": "583d839b-3a23-43aa-be39-ca7abf599deb",
+        "lease_owner": "5a67528a8c204d84b05f2669df13052a",
+        "lease_until": "2026-11-15T01:43:32.747000+00:00",
         "pipeline_version": "yolo11n-ocr-v1",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.338,
+          "duration_seconds": 0.405,
           "image_size": [
             1000,
             650
@@ -773,7 +775,7 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-14T15:50:15.800000+00:00",
+        "updated_at": "2026-11-15T01:42:48.409000+00:00",
         "vase_id": "01"
       }
     }
