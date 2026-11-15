@@ -12,7 +12,7 @@ from common.http import APIError, app_base, clean, database, page, protect
 def create_app():
     app = app_base('measurements')
     db = database('measurements')
-    # Exactly one gunicorn process; serialized ingestion avoids the time-series unique-index limitation.
+    # Um único processo Gunicorn; a ingestão serializada contorna a limitação de índice único nas séries temporais.
     lock = threading.Lock()
     def seed():
         try: db.create_collection('readings', timeseries={'timeField': 'captured_at', 'metaField': 'meta', 'granularity': 'seconds'})

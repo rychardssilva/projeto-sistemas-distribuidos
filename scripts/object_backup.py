@@ -1,4 +1,4 @@
-"""Run inside media image. S3 export/import with SHA256 manifest; no deletes."""
+"""Executa na imagem de mídia. Exporta e importa S3 com manifesto SHA256, sem exclusões."""
 import hashlib
 import json
 import sys

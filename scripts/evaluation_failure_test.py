@@ -1,4 +1,4 @@
-"""Prove the evaluation command fails on an intentionally wrong expectation."""
+"""Comprova que o comando de avaliação falha diante de uma expectativa propositalmente incorreta."""
 import json
 import os
 import shutil

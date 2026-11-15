@@ -1,4 +1,4 @@
-"""Exploratory threshold comparison using the installed YOLO weights, no retraining."""
+"""Compara limiares de forma exploratória com os pesos YOLO instalados, sem novo treinamento."""
 import json
 import subprocess
 import uuid

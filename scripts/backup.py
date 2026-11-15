@@ -1,4 +1,4 @@
-"""Consistent backup with writers stopped. Restore ONLY into an unused Compose project."""
+"""Backup consistente com escritores parados. Restaure APENAS em um projeto Compose ainda não usado."""
 import argparse
 import hashlib
 import json
@@ -61,7 +61,7 @@ def main():
             assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, 'Corrupted backup: '+filename
         existing = run(['docker', 'volume', 'ls', '--format', '{{.Name}}'], capture=True).splitlines()
         if any(v.startswith(args.project+'_') for v in existing): raise RuntimeError('Restore project already has volumes; choose another name')
-        # Match local config before starting: credentials must correspond to the backup.
+        # Confira a configuração local antes de iniciar: as credenciais devem corresponder ao backup.
         if (ROOT/'.env').read_bytes() != (folder/'private/.env').read_bytes(): raise RuntimeError('Use configuration from backup in a separate checkout before restore')
         compose += ['-p', args.project]
         run(compose+['up', '-d', 'mongodb', 'seaweedfs'])

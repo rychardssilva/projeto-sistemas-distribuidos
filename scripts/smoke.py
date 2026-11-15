@@ -1,4 +1,4 @@
-"""Real HTTP integration through Nginx. Secrets are read locally, never printed."""
+"""Integração HTTP real pelo Nginx. Segredos são lidos localmente, nunca exibidos."""
 import concurrent.futures
 import hashlib
 import io

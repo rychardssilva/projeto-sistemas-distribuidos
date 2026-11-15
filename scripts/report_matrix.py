@@ -1,4 +1,4 @@
-"""Preserve every sprint checklist item and attach conservative evidence statuses."""
+"""Preserva cada item das sprints e associa estados de evidência sem exagerar o cumprimento."""
 import re
 from pathlib import Path
 
@@ -27,7 +27,7 @@ def main():
         task = line[6:].replace('|', '\\|')
         status = 'implementado sem validação'
         note = EVIDENCE[sprint]+' — evidência de etapa; não implica ensaio específico de todas as combinações desta tarefa.'
-        # Administrative setup and formal local OAuth/domain tests have direct evidence.
+        # A preparação administrativa e os testes locais de OAuth e domínio têm evidências diretas.
         if sprint in (0, 1, 2):
             status = 'cumprido e validado'
             note = EVIDENCE[sprint]

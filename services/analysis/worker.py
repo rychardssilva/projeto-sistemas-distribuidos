@@ -16,7 +16,7 @@ def main():
     version = os.getenv('PIPELINE_VERSION', 'yolo11n-ocr-v1')
     while True:
         now = utcnow()
-        # A crash on the final attempt must become a visible terminal failure.
+        # Uma queda na última tentativa deve se tornar uma falha final visível.
         db.jobs.update_many({'status': 'running', 'lease_until': {'$lt': now}, 'attempts': {'$gte': 3}}, {'$set': {'status': 'failed', 'error_code': 'lease_expired_attempts_exhausted', 'updated_at': now}})
         owner = uuid.uuid4().hex
         job = db.jobs.find_one_and_update({'pipeline_version': version, 'status': {'$in': ['queued', 'running']}, 'lease_until': {'$lte': now}, 'attempts': {'$lt': 3}}, {'$set': {'status': 'running', 'lease_owner': owner, 'lease_until': now+timedelta(seconds=45), 'updated_at': now}, '$inc': {'attempts': 1}}, sort=[('created_at', 1)], return_document=ReturnDocument.AFTER)

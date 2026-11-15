@@ -1,4 +1,4 @@
-"""Fetch licensed Wikimedia photographs; preserve bytes and attribution metadata."""
+"""Obtém fotos licenciadas do Wikimedia, preservando os bytes e os metadados de atribuição."""
 import hashlib
 import html
 import json

@@ -27,7 +27,7 @@ def validate_image(data):
                 if img.format not in ('JPEG', 'PNG') or img.width*img.height > 20_000_000: raise ValueError('Formato ou dimensões inválidas')
                 mime = Image.MIME[img.format]
                 img.verify()
-            # JPEG verify() checks headers only; decode pixels before accepting bytes.
+            # Para JPEG, verify() verifica apenas os cabeçalhos; decodifique os pixels antes de aceitar os bytes.
             with Image.open(io.BytesIO(data)) as decoded:
                 decoded.load()
         return mime
@@ -108,7 +108,7 @@ def create_app():
     @app.cli.command('reconcile')
     @click.option('--dry-run', is_flag=True, help='Only diagnose; do not modify metadata.')
     def reconcile(dry_run):
-        # Repairs only metadata after full hash validation; never deletes original bytes.
+        # Repara apenas metadados após validar o hash completo; nunca exclui os bytes originais.
         known = set()
         for doc in db.images.find():
             known.add(doc['object_key'])

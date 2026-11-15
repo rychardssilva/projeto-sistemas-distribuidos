@@ -1,4 +1,4 @@
-"""Back up current data and verify restore in new volumes without deleting any."""
+"""Faz backup dos dados atuais e verifica a restauração em novos volumes sem excluir os existentes."""
 import json
 import subprocess
 import sys
@@ -24,7 +24,7 @@ def main():
     folder = created.pop()
     project = 'sd-restore-review-'+uuid.uuid4().hex[:8]
     try:
-        # Release RAM while testing isolated volumes. Other projects untouched.
+        # Libera RAM durante os testes em volumes isolados. Preserva os outros projetos.
         run(['docker', 'compose', 'stop'], 'original-stop')
         run([sys.executable, '-X', 'utf8', '-m', 'scripts.backup', 'restore',
              '--directory', str(folder), '--project', project], 'restore')

@@ -1,5 +1,7 @@
 # Plano geral do projeto de Sistemas Distribuídos
 
+> Atualização de escopo posterior à entrega inicial: o usuário solicitou cadastro pelo site. A implementação e as regras de contas de leitura estão em [decisions/002-cadastro.md](decisions/002-cadastro.md). As restrições de cadastro nas seções originais abaixo são históricas e foram substituídas por essa solicitação.
+
 Monitoramento de vasos com sensores simulados e análise de imagens
 
 Versão 4 em Markdown • 14 de novembro de 2026 • Linguagem do grupo Python

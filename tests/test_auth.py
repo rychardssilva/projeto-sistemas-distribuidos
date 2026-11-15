@@ -5,6 +5,7 @@ import sqlite3
 from urllib.parse import parse_qs, urlencode, urlsplit
 import pytest
 from services.auth.app import create_app
+from werkzeug.security import check_password_hash
 
 @pytest.fixture
 def auth(tmp_path, monkeypatch):
@@ -16,6 +17,66 @@ def auth(tmp_path, monkeypatch):
     return app, app.test_client()
 
 def csrf(response): return re.search(r'name="csrf" value="([^"]+)"', response.text).group(1)
+
+
+def register(client, username='nova.conta', **changes):
+    fields = {'csrf': csrf(client.get('/register')), 'username': username,
+              'password': 'test-only-secret', 'password_confirm': 'test-only-secret'}
+    fields.update(changes)
+    return client.post('/register', data=fields)
+
+
+def test_registration_persists_hash_and_reader_permissions(auth):
+    app, client = auth
+    response = register(client, ' Nova.Conta ', scope='media:write', role='operador')
+    assert response.status_code == 303
+    assert response.location == '/login?profile=reader'
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        name, password, scope = db.execute('SELECT * FROM users WHERE username=?', ('nova.conta',)).fetchone()
+    assert check_password_hash(password, 'test-only-secret')
+    assert password != 'test-only-secret' and ':write' not in scope
+    response, verifier = code(client, user=name)
+    assert exchange(client, response, verifier).status_code == 200
+    response, _ = code(client, user=name, scope='media:write')
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize('changes', [
+    {'username': 'a'}, {'username': '<script>'}, {'username': 'a'*33},
+    {'password': 'curta'}, {'password': 'x'*129}, {'password_confirm': 'diferente'},
+])
+def test_registration_validation(auth, changes):
+    app, client = auth
+    assert register(client, **changes).status_code == 400
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        assert db.execute('SELECT count(*) FROM users').fetchone()[0] == 2
+
+
+def test_registration_duplicate_and_csrf(auth):
+    app, client = auth
+    assert client.post('/register', data={'username': 'sem.csrf'}).status_code == 400
+    assert register(client).status_code == 303
+    assert register(client, 'NOVA.CONTA').status_code == 409
+    assert register(client, 'operador').status_code == 409
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        assert db.execute('SELECT count(*) FROM users').fetchone()[0] == 3
+
+
+def test_registration_rate_limit(auth):
+    _, client = auth
+    for _ in range(5):
+        assert register(client, 'x').status_code == 400
+    response = register(client)
+    assert response.status_code == 429
+    assert 'Aguarde um minuto' in response.text
+
+
+def test_registration_concurrent_duplicate(auth):
+    app, _ = auth
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: register(app.test_client()).status_code, range(2)))
+    assert sorted(results) == [303, 409]
 
 def code(client, user='operador', scope='measurements:read', **changes):
     verifier = 'a'*48
@@ -98,7 +159,7 @@ def test_service_token_cannot_gain_other_scopes(auth):
     _, client = auth
     response = client.post('/oauth/token', auth=('simulator', 'test-only-secret'),
                            data={'grant_type': 'client_credentials', 'scope': 'media:write'})
-    # The server deliberately intersects requested and allowed scopes.
+    # O servidor calcula intencionalmente a interseção entre permissões solicitadas e permitidas.
     assert response.status_code == 200
     assert response.json.get('scope', '') == ''
     info = client.post('/oauth/introspect', auth=('media', 'test-only-secret'),

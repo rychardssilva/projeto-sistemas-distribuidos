@@ -1,7 +1,7 @@
-"""Clone the private repository; run clean volumes on an internal Docker network.
+"""Clona o repositório privado e executa volumes novos em uma rede Docker interna.
 
-Uses already prepared local Docker images and read-only access to cached model
-weights. Does not download during the demonstration. Original volumes untouched.
+Usa imagens Docker locais já preparadas e acesso somente de leitura aos pesos
+do modelo em cache. Não baixa arquivos durante a demonstração. Preserva os volumes originais.
 """
 import json
 import os
@@ -30,7 +30,7 @@ def main():
     command = ['docker', 'compose', '-p', project, '-f', 'compose.yaml', '-f', 'compose.offline.yaml', '-f', str(override)]
     def run(args, **kwargs): return subprocess.run(args, cwd=checkout, check=True, **kwargs)
     services = ['mongodb', 'seaweedfs', 'auth', 'measurements', 'media', 'analysis', 'web', 'nginx']
-    # Release host RAM without deleting any data. Other projects are untouched.
+    # Libera RAM do computador sem excluir dados. Preserva os demais projetos.
     subprocess.run(['docker', 'compose', 'stop'], cwd=ROOT, check=True)
     try:
         run(command+['up', '-d', '--no-build', *services])

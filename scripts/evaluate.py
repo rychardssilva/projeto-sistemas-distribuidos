@@ -1,4 +1,4 @@
-"""Upload the declared dataset and record actual inference metrics via OAuth APIs."""
+"""Envia o conjunto declarado e registra métricas reais de inferência pelas APIs OAuth."""
 import base64
 import argparse
 import hashlib

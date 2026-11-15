@@ -1,4 +1,4 @@
-"""Persist annotations made by visual inspection, before running the models."""
+"""Persiste as anotações da inspeção visual realizada antes de executar os modelos."""
 import hashlib
 import json
 from pathlib import Path

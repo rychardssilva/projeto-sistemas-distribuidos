@@ -1,4 +1,4 @@
-"""Rehearse all photo results in the real browser, including known model errors."""
+"""Verifica todos os resultados das fotos no navegador real, incluindo erros conhecidos do modelo."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright

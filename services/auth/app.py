@@ -1,8 +1,9 @@
-"""Authlib authorization server. Model hooks follow Authlib OAuth2 contracts."""
+"""Servidor de autorização Authlib. Os métodos dos modelos seguem os contratos OAuth2 da biblioteca."""
 import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import time
@@ -13,7 +14,7 @@ from authlib.integrations.flask_oauth2 import AuthorizationServer
 from authlib.oauth2.rfc6749 import grants
 from authlib.oauth2.rfc6749.errors import OAuth2Error
 from authlib.oauth2.rfc7636 import CodeChallenge
-from flask import redirect, render_template_string, request, session
+from flask import redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from common.http import APIError, app_base
@@ -48,10 +49,10 @@ class Code(Record):
     def get_scope(self): return self.scope
     def get_auth_time(self): return self.created
 
-FORM = '''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Vasos • Autorização</title><style>body{font:18px system-ui;max-width:600px;margin:8vh auto;padding:24px;background:#edf4ef;color:#173d2c}input,button{padding:12px;margin:8px}label{display:block}</style><h1>{{ title }}</h1><p>{{ message }}</p><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}">{% if login %}<label>Usuário <input name="username" required autocomplete="username"></label><label>Senha <input name="password" type="password" required autocomplete="current-password"></label>{% endif %}<button name="approve" value="yes">{{ button }}</button>{% if consent %}<button name="approve" value="no">Recusar</button>{% endif %}</form></html>'''
 
 def create_app(test_config=None):
     app = app_base('auth')
+    app.template_folder = str(Path(__file__).parent/'templates')
     app.config.update(SECRET_KEY=os.environ.get('AUTH_SECRET'), SESSION_COOKIE_NAME='sd_auth', OAUTH2_TOKEN_EXPIRES_IN={'authorization_code': 900, 'client_credentials': 900})
     if test_config: app.config.update(test_config)
     path = app.config.get('DB_PATH', os.getenv('AUTH_DB', '/data/auth.sqlite'))
@@ -86,7 +87,7 @@ def create_app(test_config=None):
             with db() as conn:
                 conn.execute('INSERT INTO codes VALUES(?,?,?,?,?,?,?,?)', (digest(code), req.client.client_id, req.user.username, req.payload.redirect_uri, req.payload.scope, time.time(), req.payload.data.get('code_challenge'), req.payload.data.get('code_challenge_method')))
         def query_authorization_code(self, code, client):
-            # Atomically consume once even if token exchange subsequently fails.
+            # Consome o código uma única vez, atomicamente, mesmo se a troca pelo token falhar depois.
             with db() as conn:
                 row = conn.execute('DELETE FROM codes WHERE code=? AND client_id=? AND created>? RETURNING *', (digest(code), client.client_id, time.time()-60)).fetchone()
             return Code(dict(row)) if row else None
@@ -99,24 +100,57 @@ def create_app(test_config=None):
         if request.method == 'POST' and not hmac.compare_digest(session['csrf'], request.form.get('csrf', '')):
             raise APIError(400, 'csrf_invalid', 'Formulário expirado')
         return session['csrf']
+    def limit_attempts(action, maximum):
+        key = digest(action+':'+(request.remote_addr or 'local'))
+        with db() as conn:
+            conn.execute('DELETE FROM attempts WHERE reset<?', (time.time(),))
+            conn.execute('INSERT INTO attempts VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1', (key, time.time()+60))
+            count = conn.execute('SELECT count FROM attempts WHERE key=?', (key,)).fetchone()[0]
+        return count <= maximum
+
+    @app.route('/register', methods=['GET', 'POST'])
+    def register():
+        token = csrf()
+        message, status, username = '', 200, ''
+        if request.method == 'POST':
+            username = request.form.get('username', '').strip().lower()
+            password = request.form.get('password', '')
+            if not limit_attempts('register', 5):
+                message, status = 'Muitas tentativas. Aguarde um minuto e tente novamente.', 429
+            elif not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{2,31}', username):
+                message, status = 'Use de 3 a 32 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.', 400
+            elif not 12 <= len(password) <= 128:
+                message, status = 'A senha deve ter entre 12 e 128 caracteres.', 400
+            elif password != request.form.get('password_confirm', ''):
+                message, status = 'As senhas não coincidem.', 400
+            else:
+                try:
+                    with db() as conn:
+                        conn.execute('INSERT INTO users VALUES(?,?,?)', (username, generate_password_hash(password, method='scrypt'), READ))
+                except sqlite3.IntegrityError:
+                    message, status = 'Esse nome de usuário já está em uso. Escolha outro.', 409
+                else:
+                    session['registered'] = True
+                    session.pop('authorize_query', None)
+                    return redirect('/login?profile=reader', code=303)
+        return render_template('access.html', title='Crie sua conta', register=True, csrf=token, message=message, username=username, button='Criar conta'), status
+
     @app.route('/login', methods=['GET', 'POST'])
     def login():
         token = csrf()
         message = ''
+        success = session.pop('registered', False)
         if request.method == 'POST':
-            key = digest(request.remote_addr or 'local')
-            with db() as conn:
-                conn.execute('DELETE FROM attempts WHERE reset<?', (time.time(),))
-                conn.execute('INSERT INTO attempts VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1', (key, time.time()+60))
-                count = conn.execute('SELECT count FROM attempts WHERE key=?', (key,)).fetchone()[0]
-            if count > 10: raise APIError(429, 'rate_limited', 'Aguarde um minuto')
-            found = user(request.form.get('username'))
+            if not limit_attempts('login', 10):
+                return render_template('access.html', title='Bem-vindo de volta', login=True, csrf=token, message='Muitas tentativas. Aguarde um minuto.', button='Entrar'), 429
+            found = user(request.form.get('username', '').strip().lower())
             if found and check_password_hash(found.password, request.form.get('password', '')):
                 app.session_interface.regenerate(session)
                 session['username'] = found.username
-                return redirect('/auth/oauth/authorize?' + session.pop('authorize_query', ''))
+                query = session.pop('authorize_query', '')
+                return redirect('/auth/oauth/authorize?' + query if query else '/login?profile=reader')
             message = 'Usuário ou senha inválidos'
-        return render_template_string(FORM, title='Entrar', login=True, csrf=token, message=message, button='Entrar')
+        return render_template('access.html', title='Bem-vindo de volta', login=True, csrf=token, message=message, success=success, button='Entrar')
     @app.route('/oauth/authorize', methods=['GET', 'POST'])
     def authorize():
         token = csrf()
@@ -128,13 +162,14 @@ def create_app(test_config=None):
             raise APIError(400, 'invalid_request', 'PKCE S256 obrigatório')
         grant = server.get_consent_grant(end_user=current)
         allowed = set(current.scope.split())
-        # Authlib reads request.scope from the payload. Narrow the consented grant before response.
+        # Authlib lê request.scope do conteúdo enviado. Valide as permissões antes de responder.
         requested = grant.request.payload.scope or ''
         if any(s not in allowed for s in requested.split()):
             raise APIError(403, 'invalid_scope', 'Escopo não permitido para este usuário')
         if request.method == 'POST':
             return server.create_authorization_response(grant_user=current if request.form.get('approve') == 'yes' else None)
-        return render_template_string(FORM, title='Autorizar acesso', message='Permissões solicitadas: '+requested, consent=True, csrf=token, button='Autorizar')
+        permissions = [('Consultar medições, fotos e resultados', True), ('Enviar dados e solicitar análises', any(s.endswith(':write') for s in requested.split()))]
+        return render_template('access.html', title='Autorizar acesso', consent=True, permissions=permissions, csrf=token, button='Autorizar')
     @app.post('/oauth/token')
     def token(): return server.create_token_response()
     def authenticate_client():
@@ -164,7 +199,7 @@ def create_app(test_config=None):
         if request.method == 'POST':
             session.clear()
             return redirect('/')
-        return render_template_string(FORM, title='Encerrar login central', csrf=token, button='Confirmar saída')
+        return render_template('access.html', title='Encerrar sua sessão', csrf=token, button='Confirmar saída')
     @app.get('/health/ready')
     def ready():
         with db() as conn: conn.execute('SELECT 1')

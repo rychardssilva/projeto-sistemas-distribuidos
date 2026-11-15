@@ -1,4 +1,4 @@
-"""Synthetic fixtures for deterministic OCR tests, NOT photographs or a YOLO benchmark."""
+"""Imagens sintéticas para testes determinísticos de OCR; não são fotografias nem avaliação do YOLO."""
 import json
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter

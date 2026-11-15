@@ -1,4 +1,4 @@
-"""Evaluate real and AI-edited images separately through the actual OAuth APIs."""
+"""Avalia separadamente fotos reais e imagens editadas por IA pelas APIs OAuth reais."""
 import hashlib
 import argparse
 import json

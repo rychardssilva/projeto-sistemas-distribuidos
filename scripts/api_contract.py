@@ -1,4 +1,4 @@
-"""Emit the documented OpenAPI contract for all public domain endpoints."""
+"""Gera o contrato OpenAPI documentado para todas as rotas públicas de domínio."""
 import json
 from pathlib import Path
 

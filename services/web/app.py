@@ -122,7 +122,7 @@ def create_app():
                 results.append(call('analysis', '/jobs/'+job['job_id']).json())
         except (APIError, requests.RequestException) as exc:
             partial_error(exc, 'Análises temporariamente indisponíveis. Os resultados salvos serão consultados ao atualizar.')
-            # Distinguish an unavailable history from a genuinely empty one.
+            # Diferencie um histórico indisponível de um histórico vazio.
             if not results: results = None
         return render_template('detail.html', photo=photo, match=match, jobs=results)
     @app.get('/images/<image_id>/content')

@@ -1,4 +1,4 @@
-"""Real outages must not hide an otherwise readable photograph."""
+"""Indisponibilidades reais não devem ocultar uma fotografia que ainda possa ser consultada."""
 import json
 import subprocess
 import time

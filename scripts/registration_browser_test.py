@@ -1,0 +1,51 @@
+"""Verifica cadastro, login e visual responsivo no navegador com uma conta de teste."""
+import json
+import secrets
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from scripts.smoke import config
+
+
+def main():
+    base = config()['PUBLIC_URL']
+    folder = Path('docs/evidencias/cadastro')
+    folder.mkdir(parents=True, exist_ok=True)
+    username = 'teste.cadastro.'+secrets.token_hex(4)
+    password = secrets.token_urlsafe(24)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel='msedge', headless=True)
+        page = browser.new_page(viewport={'width': 1365, 'height': 900})
+        page.goto(base+'/login?profile=reader')
+        page.get_by_label('Usuário').wait_for()
+        page.screenshot(path=str(folder/'login-desktop.png'), full_page=True)
+        page.get_by_role('link', name='Criar conta', exact=True).click()
+        page.screenshot(path=str(folder/'cadastro-desktop.png'), full_page=True)
+        page.set_viewport_size({'width': 390, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.screenshot(path=str(folder/'cadastro-mobile.png'), full_page=True)
+        page.get_by_label('Usuário', exact=True).fill(username)
+        page.get_by_label('Senha', exact=True).fill(password)
+        page.get_by_label('Confirmar senha', exact=True).fill(password+'x')
+        page.get_by_role('button', name='Criar conta', exact=True).click()
+        page.get_by_role('alert').filter(has_text='As senhas não coincidem').wait_for()
+        page.get_by_label('Senha', exact=True).fill(password)
+        page.get_by_label('Confirmar senha', exact=True).fill(password)
+        page.get_by_role('button', name='Criar conta', exact=True).click()
+        page.get_by_role('status').filter(has_text='Conta criada').wait_for()
+        page.get_by_label('Usuário', exact=True).fill(username)
+        page.get_by_label('Senha', exact=True).fill(password)
+        page.get_by_role('button', name='Entrar', exact=True).click()
+        page.get_by_role('button', name='Autorizar', exact=True).click()
+        page.get_by_role('heading', name='O ambiente, em registros.').wait_for()
+        page.goto(base+'/images')
+        assert page.locator('input[type=file]').count() == 0
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        browser.close()
+    (folder/'browser.json').write_text(json.dumps({'cadastro': True, 'confirmacao_senha': True,
+        'login_oauth_nova_conta': True, 'acesso_somente_leitura': True,
+        'mobile_sem_rolagem_horizontal': True, 'conta_teste_preservada': username}, indent=2), encoding='utf-8')
+    print('PASS: cadastro, confirmação, login OAuth, perfil de leitura e visual móvel.')
+
+
+if __name__ == '__main__':
+    main()

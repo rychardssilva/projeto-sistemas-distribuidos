@@ -1,4 +1,4 @@
-"""Create local configuration once, never print secrets or overwrite credentials."""
+"""Cria a configuração local uma vez, sem exibir segredos nem sobrescrever credenciais."""
 import json
 import secrets
 from pathlib import Path

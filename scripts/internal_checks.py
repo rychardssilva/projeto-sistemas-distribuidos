@@ -1,4 +1,4 @@
-"""Administrative integration checks; each service inspects only its own datastore."""
+"""Verificações administrativas de integração; cada serviço inspeciona apenas seu armazenamento."""
 import json
 import subprocess
 from pathlib import Path

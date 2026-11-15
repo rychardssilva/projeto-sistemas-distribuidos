@@ -1,4 +1,4 @@
-"""Download a documented CC0 photograph, unchanged, for real inference proof."""
+"""Baixa uma fotografia CC0 documentada, sem alterações, para comprovar a inferência real."""
 import hashlib
 import json
 from pathlib import Path

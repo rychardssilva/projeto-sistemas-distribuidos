@@ -1,4 +1,4 @@
-"""Prepare services with bounded readiness retries; never reset existing data."""
+"""Prepara os serviços com tentativas limitadas de prontidão; preserva os dados existentes."""
 import subprocess
 import time
 

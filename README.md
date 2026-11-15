@@ -6,6 +6,8 @@ Aplicação acadêmica local com cinco serviços Python/Flask, OAuth 2.0/Authlib
 
 Repositório privado: https://github.com/rychardssilva/projeto-sistemas-distribuidos. Sem implantação na internet.
 
+**Cadastro disponível:** use “Criar conta” na página inicial ou no login. Novas contas recebem acesso de leitura aos dados compartilhados do grupo; use “Acesso de leitura” para entrar. Nomes têm 3–32 caracteres e senhas 12–128 caracteres, com confirmação. A conta `operador` existente mantém as operações de escrita. Veja a [decisão de cadastro e telas de acesso](docs/decisions/002-cadastro.md).
+
 ## Iniciar
 
 Pré-requisitos: Docker Desktop em modo Linux com Compose; Python 3.12 para os scripts do host. Git e GitHub CLI são necessários apenas para versionamento. Mecanismo OCR, idiomas e bibliotecas dos serviços são instalados nos contêineres.

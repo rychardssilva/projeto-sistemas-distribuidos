@@ -1,4 +1,4 @@
-"""Disrupt only this project's containers; always restart them in finally blocks."""
+"""Interrompe apenas os contêineres deste projeto; sempre os reinicia nos blocos finally."""
 import hashlib
 import json
 import subprocess

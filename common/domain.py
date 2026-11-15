@@ -17,8 +17,8 @@ def timestamp(value):
         raise ValueError('Timestamp fora do intervalo UTC suportado')
 
 def finite(value, minimum=None, maximum=None):
-    # Python integers are finite; converting an arbitrarily large integer to
-    # float for isfinite() can itself overflow before range validation.
+    # Inteiros em Python são finitos; converter um inteiro arbitrariamente grande para
+    # float em isfinite() pode causar estouro antes da validação do intervalo.
     if isinstance(value, bool) or not isinstance(value, (int, float)) or (isinstance(value, float) and not math.isfinite(value)):
         raise ValueError('Valor deve ser numérico e finito')
     if minimum is not None and value < minimum or maximum is not None and value > maximum:

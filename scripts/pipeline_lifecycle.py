@@ -1,4 +1,4 @@
-"""Real transient media outage and versioned pipeline history checks."""
+"""Verifica indisponibilidade temporária real da mídia e histórico de versões do processamento."""
 import json
 import os
 import subprocess

@@ -1,4 +1,4 @@
-"""Real API edge cases, concurrent uploads/jobs and temporal boundaries."""
+"""Testa casos extremos reais da API, envios e tarefas concorrentes e limites temporais."""
 import concurrent.futures
 import io
 import json

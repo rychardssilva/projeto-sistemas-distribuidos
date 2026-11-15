@@ -1,4 +1,4 @@
-"""UI test using locally installed Microsoft Edge; credentials never appear in output."""
+"""Testa a interface no Microsoft Edge local; as credenciais não aparecem na saída."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from scripts.smoke import config

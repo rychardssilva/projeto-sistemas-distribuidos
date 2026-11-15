@@ -1,4 +1,4 @@
-"""Generate a reviewable photographic report from actual persisted outputs."""
+"""Gera um relatório fotográfico para revisão a partir dos resultados reais persistidos."""
 import json
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""Check tracked content against generated secrets and forbidden artifacts."""
+"""Verifica se o conteúdo versionado contém segredos gerados ou artefatos proibidos."""
 import re
 import subprocess
 from pathlib import Path

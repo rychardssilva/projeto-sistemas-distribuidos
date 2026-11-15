@@ -1,4 +1,4 @@
-"""Run integration suites sequentially: failure tests interrupt shared services."""
+"""Executa as suítes de integração em sequência: os testes de falha interrompem serviços compartilhados."""
 import json
 import argparse
 import subprocess

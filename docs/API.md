@@ -1,5 +1,7 @@
 # Contratos HTTP
 
+Cadastro de contas: `GET /auth/register` apresenta o formulário; `POST /auth/register` recebe `username`, `password`, `password_confirm` e `csrf`. Sucesso redireciona com 303 para o fluxo de login de leitura; validação retorna 400, nome já usado 409 e limite de tentativas 429. A resposta é HTML. Permissões são fixadas no servidor em leitura, independentemente de campos adicionais enviados. Regras completas em `decisions/002-cadastro.md`.
+
 Contrato legível por máquina: [openapi.json](openapi.json), gerado por `python -m scripts.api_contract`.
 
 Entrada pública: `http://127.0.0.1:8080`. Prefixos `/api/medicoes/`, `/api/midia/`, `/api/analises/` removidos pelo Nginx; serviços internos escutam em 8000. Nginx resolve DNS Docker periodicamente, inclusive após recriação de contêiner.

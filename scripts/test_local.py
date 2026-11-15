@@ -1,4 +1,4 @@
-"""Unique workspace test directory avoids Windows sandbox/user cache ownership conflicts."""
+"""Diretório exclusivo de testes evita conflitos de propriedade do cache entre usuários no Windows."""
 import subprocess
 import sys
 import tempfile

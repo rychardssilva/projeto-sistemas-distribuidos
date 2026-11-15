@@ -1,4 +1,4 @@
-"""Exercise interrupted confirmations and actual worker death on isolated test records."""
+"""Testa confirmações interrompidas e encerramento real do worker em registros isolados de teste."""
 import hashlib
 import json
 import subprocess

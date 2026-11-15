@@ -1,4 +1,4 @@
-"""Opaque session IDs, with JSON state stored exclusively in private SQLite."""
+"""Identificadores opacos de sessão, com estado JSON armazenado apenas no SQLite privado."""
 import json
 import secrets
 import sqlite3

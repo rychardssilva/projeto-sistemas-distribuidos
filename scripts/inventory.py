@@ -1,4 +1,4 @@
-"""Capture installed versions and license metadata without environment variables."""
+"""Registra versões instaladas e metadados de licença sem expor variáveis de ambiente."""
 import json
 import subprocess
 from pathlib import Path
