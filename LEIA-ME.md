@@ -189,13 +189,13 @@ notepad .local\credentials.txt
 |---|---|---|
 | Botão “Entrar como operador” | `operador` | Consulta, envio de fotos e solicitação de análises. |
 | Botão “Acesso de leitura” | `leitor` | Consulta dos dados. |
-| Botão “Criar conta” | Você escolhe | Nova conta com acesso de leitura. Depois, entre por “Acesso de leitura”. |
+| Botão “Criar conta” | Você escolhe | Escolha operador ou leitor e entre pelo botão correspondente. |
 
 As senhas das contas de demonstração são geradas na instalação; não existe uma senha universal para todos os computadores.
 
 O cadastro aceita nomes de 3 a 32 caracteres e senhas de 12 a 128 caracteres, com confirmação. Use letras sem acento, números, ponto, hífen ou sublinhado no nome; comece com letra ou número. Nomes são convertidos para minúsculas.
 
-As novas contas consultam os dados compartilhados do grupo. Elas não ganham permissão de operador nem uma área privada separada. Há limite de tentativas de login e cadastro; se aparecer a mensagem para aguardar, espere um minuto.
+No cadastro você escolhe operador (consulta, envio de fotos e análises) ou leitor (somente consulta). Ambos acessam os dados compartilhados do grupo; não há área privada separada. Há limite de tentativas de login e cadastro; se aparecer a mensagem para aguardar, espere um minuto.
 
 Após entrar, o sistema pode pedir autorização para acessar os dados. Confira as permissões e clique em “Autorizar”. Quando a sessão expirar, entre novamente.
 
@@ -320,7 +320,7 @@ Para transferir dados existentes, siga a seção de backup e restauração do [g
 | `python` não é reconhecido ou abre a loja | Tente `py -3.12`; confira a instalação e o PATH do Python. |
 | O site não abre | Confira `docker compose ps`, aguarde os serviços e use exatamente `http://127.0.0.1:8080`. |
 | Porta 8080 ocupada | Verifique se outro projeto já usa essa porta. Não pare programas desconhecidos. Alterar a porta do Vasos exige ajustar também `PUBLIC_URL` e o callback OAuth; consulte o guia técnico. |
-| Não consegue entrar com uma conta nova | Use “Acesso de leitura”. Novas contas não recebem escopos de operador. |
+| Não consegue entrar com uma conta nova | Use “Entrar como operador” para contas cadastradas como operador, ou “Acesso de leitura” para contas de leitor. |
 | Senha de demonstração desconhecida | Consulte `.local/credentials.txt`. Rodar `configure.py` novamente não redefine a senha. |
 | “Aguarde um minuto” | O limite de tentativas foi atingido; espere antes de tentar novamente. |
 | Modelo não encontrado ou worker reiniciando | Confira a etapa 6.5 e os logs do `analysis-worker`. |

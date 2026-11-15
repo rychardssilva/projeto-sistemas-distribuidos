@@ -1,5 +1,11 @@
 # Cadastro de usuários e telas de acesso
 
+## Atualização: escolha de perfil
+
+Por solicitação explícita posterior do usuário, o cadastro agora permite escolher `operador` ou `leitor`. O servidor valida essa lista e atribui os escopos predefinidos; não aceita escopos arbitrários. O redirecionamento segue o perfil escolhido. Qualquer pessoa com acesso ao cadastro local pode escolher operador e obter escrita nos dados compartilhados. As contas existentes não são alteradas. Esta decisão substitui a regra inicial de cadastro apenas para leitores descrita abaixo.
+
+## Implementação inicial (histórico)
+
 Alteração solicitada pelo usuário após a entrega inicial: disponibilizar cadastro pelo site, melhorar o login e traduzir comentários do código. Esta decisão substitui a restrição de cadastro público do plano original, preservado como documento histórico.
 
 O serviço auth oferece GET/POST `/auth/register` pelo Nginx. O cadastro grava usuário normalizado em minúsculas, senha com hash scrypt e apenas os escopos de leitura. Não aceita permissões informadas pelo navegador. Dados do grupo continuam compartilhados; cadastro não cria uma área privada por usuário. As contas de operador existentes são preservadas; promoção de contas não faz parte desta tela.

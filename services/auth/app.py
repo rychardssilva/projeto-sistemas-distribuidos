@@ -112,11 +112,15 @@ def create_app(test_config=None):
     def register():
         token = csrf()
         message, status, username = '', 200, ''
+        role = 'leitor'
         if request.method == 'POST':
+            role = request.form.get('role', '')
             username = request.form.get('username', '').strip().lower()
             password = request.form.get('password', '')
             if not limit_attempts('register', 5):
                 message, status = 'Muitas tentativas. Aguarde um minuto e tente novamente.', 429
+            elif role not in ('leitor', 'operador'):
+                message, status = 'Escolha um perfil válido: operador ou leitor.', 400
             elif not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{2,31}', username):
                 message, status = 'Use de 3 a 32 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.', 400
             elif not 12 <= len(password) <= 128:
@@ -126,14 +130,15 @@ def create_app(test_config=None):
             else:
                 try:
                     with db() as conn:
-                        conn.execute('INSERT INTO users VALUES(?,?,?)', (username, generate_password_hash(password, method='scrypt'), READ))
+                        conn.execute('INSERT INTO users VALUES(?,?,?)', (username, generate_password_hash(password, method='scrypt'), ALL if role == 'operador' else READ))
                 except sqlite3.IntegrityError:
                     message, status = 'Esse nome de usuário já está em uso. Escolha outro.', 409
                 else:
                     session['registered'] = True
                     session.pop('authorize_query', None)
-                    return redirect('/login?profile=reader', code=303)
-        return render_template('access.html', title='Crie sua conta', register=True, csrf=token, message=message, username=username, button='Criar conta'), status
+                    session.pop('username', None)
+                    return redirect('/login' if role == 'operador' else '/login?profile=reader', code=303)
+        return render_template('access.html', title='Crie sua conta', register=True, csrf=token, message=message, username=username, role=role, button='Criar conta'), status
 
     @app.route('/login', methods=['GET', 'POST'])
     def login():

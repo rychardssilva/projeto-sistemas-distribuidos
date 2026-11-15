@@ -21,14 +21,14 @@ def csrf(response): return re.search(r'name="csrf" value="([^"]+)"', response.te
 
 def register(client, username='nova.conta', **changes):
     fields = {'csrf': csrf(client.get('/register')), 'username': username,
-              'password': 'test-only-secret', 'password_confirm': 'test-only-secret'}
+              'password': 'test-only-secret', 'password_confirm': 'test-only-secret', 'role': 'leitor'}
     fields.update(changes)
     return client.post('/register', data=fields)
 
 
 def test_registration_persists_hash_and_reader_permissions(auth):
     app, client = auth
-    response = register(client, ' Nova.Conta ', scope='media:write', role='operador')
+    response = register(client, ' Nova.Conta ', scope='media:write', role='leitor')
     assert response.status_code == 303
     assert response.location == '/login?profile=reader'
     with sqlite3.connect(app.config['DB_PATH']) as db:
@@ -41,9 +41,22 @@ def test_registration_persists_hash_and_reader_permissions(auth):
     assert response.status_code == 403
 
 
+def test_registration_operator_permissions(auth):
+    app, client = auth
+    response = register(client, role='operador', scope='admin:all')
+    assert response.status_code == 303 and response.location == '/login'
+    response, verifier = code(client, user='nova.conta', scope='media:write analysis:write')
+    token = exchange(client, response, verifier)
+    assert token.status_code == 200
+    assert set(token.json['scope'].split()) == {'media:write', 'analysis:write'}
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        assert 'admin' not in db.execute('SELECT scope FROM users WHERE username=?', ('nova.conta',)).fetchone()[0]
+
+
 @pytest.mark.parametrize('changes', [
     {'username': 'a'}, {'username': '<script>'}, {'username': 'a'*33},
     {'password': 'curta'}, {'password': 'x'*129}, {'password_confirm': 'diferente'},
+    {'role': 'admin'}, {'role': ''},
 ])
 def test_registration_validation(auth, changes):
     app, client = auth

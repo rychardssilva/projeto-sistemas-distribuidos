@@ -1,0 +1,9 @@
+{
+  "cadastro": true,
+  "confirmacao_senha": true,
+  "login_oauth_nova_conta": true,
+  "perfil": "leitor",
+  "permissoes_conferidas": true,
+  "mobile_sem_rolagem_horizontal": true,
+  "conta_teste_preservada": "teste.cadastro.47a26f57"
+}

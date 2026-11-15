@@ -1,5 +1,6 @@
 """Verifica cadastro, login e visual responsivo no navegador com uma conta de teste."""
 import json
+import argparse
 import secrets
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -7,8 +8,11 @@ from scripts.smoke import config
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--role', choices=['operador', 'leitor'], default='leitor')
+    role = parser.parse_args().role
     base = config()['PUBLIC_URL']
-    folder = Path('docs/evidencias/cadastro')
+    folder = Path('docs/evidencias/cadastro-perfis') / role
     folder.mkdir(parents=True, exist_ok=True)
     username = 'teste.cadastro.'+secrets.token_hex(4)
     password = secrets.token_urlsafe(24)
@@ -19,6 +23,7 @@ def main():
         page.get_by_label('Usuário').wait_for()
         page.screenshot(path=str(folder/'login-desktop.png'), full_page=True)
         page.get_by_role('link', name='Criar conta', exact=True).click()
+        page.get_by_label('Como deseja usar o sistema?').select_option(role)
         page.screenshot(path=str(folder/'cadastro-desktop.png'), full_page=True)
         page.set_viewport_size({'width': 390, 'height': 844})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -28,6 +33,7 @@ def main():
         page.get_by_label('Confirmar senha', exact=True).fill(password+'x')
         page.get_by_role('button', name='Criar conta', exact=True).click()
         page.get_by_role('alert').filter(has_text='As senhas não coincidem').wait_for()
+        assert page.get_by_label('Como deseja usar o sistema?').input_value() == role
         page.get_by_label('Senha', exact=True).fill(password)
         page.get_by_label('Confirmar senha', exact=True).fill(password)
         page.get_by_role('button', name='Criar conta', exact=True).click()
@@ -38,13 +44,13 @@ def main():
         page.get_by_role('button', name='Autorizar', exact=True).click()
         page.get_by_role('heading', name='O ambiente, em registros.').wait_for()
         page.goto(base+'/images')
-        assert page.locator('input[type=file]').count() == 0
+        assert page.locator('input[type=file]').count() == (1 if role == 'operador' else 0)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         browser.close()
     (folder/'browser.json').write_text(json.dumps({'cadastro': True, 'confirmacao_senha': True,
-        'login_oauth_nova_conta': True, 'acesso_somente_leitura': True,
+        'login_oauth_nova_conta': True, 'perfil': role, 'permissoes_conferidas': True,
         'mobile_sem_rolagem_horizontal': True, 'conta_teste_preservada': username}, indent=2), encoding='utf-8')
-    print('PASS: cadastro, confirmação, login OAuth, perfil de leitura e visual móvel.')
+    print('PASS: cadastro, confirmação, login OAuth, permissões de '+role+' e visual móvel.')
 
 
 if __name__ == '__main__':
