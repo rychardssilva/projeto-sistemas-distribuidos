@@ -27,7 +27,6 @@ Eles não precisam ser executados em cada acesso ao site, mas não são inúteis
 
 | Arquivos | Finalidade | Efeito de não executar |
 |---|---|---|
-| `scripts/api_contract.py` | Gera `docs/openapi.json`. | O site funciona, mas a documentação da API deixa de ser regenerada. |
 | `scripts/report_matrix.py` | Gera a matriz de cumprimento das tarefas. | Não afeta login, fotos ou análises. |
 | `scripts/inventory.py` | Registra versões e licenças instaladas. | Não afeta a operação; perde-se atualização do inventário. |
 | `scripts/photo_report.py` | Gera relatório a partir de resultados existentes. | Não afeta as análises já gravadas. |

@@ -2,7 +2,7 @@
 
 Cadastro de contas: `GET /auth/register` apresenta o formulário; `POST /auth/register` recebe `username`, `password`, `password_confirm`, `role` (operador ou leitor) e `csrf`. Sucesso redireciona com 303 para o fluxo de login do perfil escolhido; validação retorna 400, nome já usado 409 e limite de tentativas 429. A resposta é HTML. O servidor converte o perfil escolhido nas permissões predefinidas. Perfis desconhecidos são rejeitados e escopos arbitrários enviados são ignorados. Regras completas em `decisions/002-cadastro.md`.
 
-Contrato legível por máquina: [openapi.json](openapi.json), gerado por `python -m scripts.api_contract`.
+Contrato legível por máquina: [openapi.json](openapi.json). O arquivo gerado foi preservado; alterações futuras no contrato devem ser atualizadas diretamente nele.
 
 Entrada pública: `http://127.0.0.1:8080`. Prefixos `/api/medicoes/`, `/api/midia/`, `/api/analises/` removidos pelo Nginx; serviços internos escutam em 8000. Nginx resolve DNS Docker periodicamente, inclusive após recriação de contêiner.
 
