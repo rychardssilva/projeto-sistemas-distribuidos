@@ -34,10 +34,11 @@ def create_app():
     @protect('measurements', 'measurements:write')
     def ingest():
         body = request.get_json()
+        if not isinstance(body, dict): raise ValueError('Objeto JSON obrigatório')
         key = request.headers.get('Idempotency-Key', '')
         if not key or len(key) > 128: raise ValueError('Idempotency-Key obrigatório')
         if set(body) - {'vase_id', 'sensor_id', 'temperature_c', 'humidity_pct', 'captured_at', 'capture_id', 'source'}: raise ValueError('Campos desconhecidos')
-        if not db.vases.find_one({'_id': body['vase_id']}): raise ValueError('Vaso inválido')
+        if not isinstance(body.get('vase_id'), str) or not db.vases.find_one({'_id': body['vase_id']}): raise ValueError('Vaso inválido')
         if body.get('source') not in ('simulated', 'simulated_scenario'): raise ValueError('Origem inválida')
         if not isinstance(body.get('sensor_id'), str) or not 1 <= len(body['sensor_id']) <= 100: raise ValueError('Sensor inválido')
         captured = timestamp(body['captured_at'])
@@ -80,7 +81,11 @@ def create_app():
         capture = request.args.get('capture_id')
         window = float(request.args.get('window', os.getenv('MATCH_WINDOW_SECONDS', '5')))
         finite(window, 0, 60)
-        query = {'meta.vase_id': vase, 'captured_at': {'$gte': at-timedelta(seconds=window), '$lte': at+timedelta(seconds=window)}}
+        try:
+            start, end = at-timedelta(seconds=window), at+timedelta(seconds=window)
+        except OverflowError:
+            raise ValueError('Data fora do intervalo suportado para associação')
+        query = {'meta.vase_id': vase, 'captured_at': {'$gte': start, '$lte': end}}
         matches = list(db.readings.find({'meta.vase_id': vase, 'capture_id': capture})) if capture else []
         matches = matches or list(db.readings.find(query))
         return correlate([clean(r) for r in matches], vase, at, capture, window)

@@ -27,6 +27,9 @@ def validate_image(data):
                 if img.format not in ('JPEG', 'PNG') or img.width*img.height > 20_000_000: raise ValueError('Formato ou dimensões inválidas')
                 mime = Image.MIME[img.format]
                 img.verify()
+            # JPEG verify() checks headers only; decode pixels before accepting bytes.
+            with Image.open(io.BytesIO(data)) as decoded:
+                decoded.load()
         return mime
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise ValueError('JPEG/PNG inválido')
@@ -66,6 +69,7 @@ def create_app():
         captured = timestamp(request.form['captured_at'])
         sha = hashlib.sha256(data).hexdigest()
         capture = request.form.get('capture_id') or None
+        if capture is not None and len(capture) > 128: raise ValueError('capture_id inválido')
         fingerprint = hashlib.sha256(repr((sha, vase, captured.isoformat(), source, capture)).encode()).hexdigest()
         control = hashlib.sha256((g.identity['client_id']+'\0'+key).encode()).hexdigest()
         with lock:

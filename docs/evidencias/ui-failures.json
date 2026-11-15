@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "analysis outage: photo preserved and unavailable state explicit",
+    "analysis recovered without losing photo",
+    "measurements outage: photo preserved and unavailable state explicit",
+    "measurements recovered without losing photo"
+  ],
+  "count": 4
+}

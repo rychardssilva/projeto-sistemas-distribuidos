@@ -21,6 +21,8 @@ def create_app():
     @protect('analysis', 'analysis:write')
     def submit():
         body = request.get_json()
+        if not isinstance(body, dict) or not isinstance(body.get('image_id'), str): raise ValueError('image_id deve ser uma string UUID')
+        if set(body) - {'image_id', 'pipeline_version'}: raise ValueError('Campos desconhecidos')
         image_id = str(uuid.UUID(body['image_id']))
         version = body.get('pipeline_version', os.getenv('PIPELINE_VERSION', 'yolo11n-ocr-v1'))
         if version != os.getenv('PIPELINE_VERSION', 'yolo11n-ocr-v1'): raise ValueError('Versão de pipeline não disponível')

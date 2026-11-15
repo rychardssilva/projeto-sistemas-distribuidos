@@ -20,7 +20,7 @@ def test_outside_window_other_vase_and_capture_alert():
 
 def test_timestamp_and_numbers():
     assert timestamp('2026-11-14T12:00:00-03:00').hour == 15
-    for value in ['2026-11-14T12:00:00', 'broken', None]:
+    for value in ['2026-11-14T12:00:00', 'broken', None, '0001-01-01T00:00:00+03:00', '9999-12-31T23:59:59-03:00']:
         with pytest.raises((ValueError, TypeError)): timestamp(value)
     for value in [float('nan'), float('inf'), True, '20']:
         with pytest.raises(ValueError): finite(value)
@@ -33,3 +33,9 @@ def test_image_validation():
     Image.new('RGB', (100, 100)).save(data, format='PNG')
     assert validate_image(data.getvalue()) == 'image/png'
     with pytest.raises(ValueError): validate_image(b'not a picture')
+
+def test_truncated_jpeg_rejected():
+    data = io.BytesIO()
+    Image.new('RGB', (100, 100)).save(data, format='JPEG')
+    assert validate_image(data.getvalue()) == 'image/jpeg'
+    with pytest.raises(ValueError): validate_image(data.getvalue()[:-10])

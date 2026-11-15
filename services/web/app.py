@@ -107,9 +107,23 @@ def create_app():
     @app.get('/images/<image_id>')
     def detail(image_id):
         photo = call('media', '/images/'+image_id).json()
-        match = call('measurements', '/nearest', params={k: photo[k] for k in ('vase_id', 'captured_at', 'capture_id') if photo.get(k)}).json()
-        jobs = call('analysis', '/jobs', params={'image_id': image_id}).json()['items']
-        results = [call('analysis', '/jobs/'+j['job_id']).json() for j in jobs]
+        match = None
+        results = []
+        def partial_error(exc, message):
+            if isinstance(exc, APIError) and exc.status < 500: raise exc
+            flash(message)
+        try:
+            match = call('measurements', '/nearest', params={k: photo[k] for k in ('vase_id', 'captured_at', 'capture_id') if photo.get(k)}).json()
+        except (APIError, requests.RequestException) as exc:
+            partial_error(exc, 'Medições temporariamente indisponíveis. A foto permanece salva; atualize para consultar a associação.')
+        try:
+            jobs = call('analysis', '/jobs', params={'image_id': image_id}).json()['items']
+            for job in jobs:
+                results.append(call('analysis', '/jobs/'+job['job_id']).json())
+        except (APIError, requests.RequestException) as exc:
+            partial_error(exc, 'Análises temporariamente indisponíveis. Os resultados salvos serão consultados ao atualizar.')
+            # Distinguish an unavailable history from a genuinely empty one.
+            if not results: results = None
         return render_template('detail.html', photo=photo, match=match, jobs=results)
     @app.get('/images/<image_id>/content')
     def content(image_id):

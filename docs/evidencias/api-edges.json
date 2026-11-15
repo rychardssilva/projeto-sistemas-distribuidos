@@ -2,6 +2,20 @@
   "checks": [
     "timezone required by HTTP API",
     "humidity bounded",
+    "vase type rejected None",
+    "vase type rejected []",
+    "vase type rejected 123",
+    "vase type rejected {'$ne': None}",
+    "JSON object required []",
+    "JSON object required 'invalid'",
+    "JSON object required 123",
+    "image UUID type rejected 123",
+    "image UUID type rejected None",
+    "image UUID type rejected []",
+    "image UUID type rejected {}",
+    "extreme date rejected 0001-01-01T00:00:00Z",
+    "extreme date rejected 9999-12-31T23:59:59Z",
+    "extreme date rejected 0001-01-01T00:00:00+03:00",
     "booleans rejected as readings",
     "NaN rejected",
     "pagination upper bound",
@@ -12,7 +26,9 @@
     "different vase never matched",
     "outside window returns none",
     "capture ID preserves temporal warning",
+    "photo capture ID length bounded",
     "invalid image HTTP rejection",
+    "truncated JPEG rejected before storage",
     "10 MiB HTTP rejection",
     "20 megapixel rejection",
     "concurrent upload creates one image",
@@ -20,5 +36,5 @@
     "analysis refuses missing photo",
     "analysis refuses unavailable pipeline version"
   ],
-  "count": 19
+  "count": 35
 }

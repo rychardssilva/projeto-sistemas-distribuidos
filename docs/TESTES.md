@@ -1,5 +1,9 @@
 # Testes e evidências
 
+Revisão adicional: [REVISAO_E_CORRECOES.md](REVISAO_E_CORRECOES.md). Executor: `.venv\Scripts\python -X utf8 -m scripts.review_suite`; saídas e códigos de retorno em `evidencias/revisao/`. A tabela abaixo registra a rodada original; a revisão acrescentou rejeição de identificadores de tipos incorretos, datas extremas, JPEG truncado e capture_id longo, além de falhas reais de dependências na tela de detalhe.
+
+Resultado mais recente: **20 locais, 19 smoke, 35 casos de API, 12/12 fixtures, 10 falhas/reinícios, 5 recuperações, 5 verificações do pipeline e 4 da interface**, todos aprovados. Edge e verificações internas também aprovados; dez suítes com retorno zero. Backup/restauração e clone offline não foram repetidos nesta rodada.
+
 Executados em 14/11/2026, Windows 11/Python 3.12.10 e contêineres Linux Docker Desktop. Não foram usadas respostas fixas para OAuth, persistência, S3 ou inferência.
 
 | Comando | Resultado observado | Evidência |

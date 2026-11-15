@@ -23,6 +23,16 @@ def main():
     def reading(data, key=None): return requests.post(base+'/api/medicoes/readings', json=data, headers={**headers, 'Idempotency-Key': key or uuid.uuid4().hex}, timeout=15)
     check('timezone required by HTTP API', reading({**body, 'captured_at': '2026-01-01T00:00:00'}).status_code == 400)
     check('humidity bounded', reading({**body, 'humidity_pct': 101}).status_code == 400)
+    for value in (None, [], 123, {'$ne': None}):
+        check('vase type rejected '+repr(value), reading({**body, 'vase_id': value}).status_code == 400)
+    for value in ([], 'invalid', 123):
+        check('JSON object required '+repr(value), reading(value).status_code == 400)
+    for value in (123, None, [], {}):
+        response = requests.post(base+'/api/analises/jobs', headers=headers, json={'image_id': value}, timeout=15)
+        check('image UUID type rejected '+repr(value), response.status_code == 400)
+    for value in ('0001-01-01T00:00:00Z', '9999-12-31T23:59:59Z', '0001-01-01T00:00:00+03:00'):
+        response = requests.get(base+'/api/medicoes/nearest', headers=headers, params={'vase_id': '01', 'captured_at': value}, timeout=15)
+        check('extreme date rejected '+value, response.status_code == 400)
     check('booleans rejected as readings', reading({**body, 'temperature_c': True}).status_code == 400)
     bad = requests.post(base+'/api/medicoes/readings', data=json.dumps({**body, 'temperature_c': float('nan')}), headers={**headers, 'Idempotency-Key': uuid.uuid4().hex, 'Content-Type': 'application/json'}, timeout=15)
     check('NaN rejected', bad.status_code == 400)
@@ -43,8 +53,13 @@ def main():
     meta = {'vase_id': '01', 'captured_at': body['captured_at'], 'source': 'synthetic_fixture'}
     key = 'edges-upload-'+uuid.uuid4().hex
     photo = Path('datasets/demo/fixture-01.png').read_bytes()
+    oversized_capture = requests.post(base+'/api/midia/images', headers={**headers, 'Idempotency-Key': key+'-capture'}, data={**meta, 'capture_id': 'x'*129}, files={'image': ('photo.png', photo, 'image/png')}, timeout=30)
+    check('photo capture ID length bounded', oversized_capture.status_code == 400)
     def upload(data, idem=key): return requests.post(base+'/api/midia/images', headers={**headers, 'Idempotency-Key': idem}, data=meta, files={'image': ('photo.png', data, 'image/png')}, timeout=30)
     check('invalid image HTTP rejection', upload(b'not png', key+'-invalid').status_code == 400)
+    jpeg = io.BytesIO()
+    Image.new('RGB', (100, 100)).save(jpeg, format='JPEG')
+    check('truncated JPEG rejected before storage', upload(jpeg.getvalue()[:-10], key+'-truncated').status_code == 400)
     check('10 MiB HTTP rejection', upload(b'x'*(10*1024*1024+1), key+'-size').status_code == 413)
     bomb = io.BytesIO()
     Image.new('1', (5000, 4001)).save(bomb, format='PNG')

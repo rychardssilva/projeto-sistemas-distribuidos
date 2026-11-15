@@ -11,7 +11,10 @@ def timestamp(value):
     dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
     if dt.tzinfo is None:
         raise ValueError('Timestamp sem fuso não é permitido')
-    return dt.astimezone(timezone.utc)
+    try:
+        return dt.astimezone(timezone.utc)
+    except OverflowError:
+        raise ValueError('Timestamp fora do intervalo UTC suportado')
 
 def finite(value, minimum=None, maximum=None):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):

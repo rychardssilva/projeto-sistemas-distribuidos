@@ -12,6 +12,8 @@
 
 ## Retomada exata
 
+Revisão adicional: consulte [REVISAO_E_CORRECOES.md](REVISAO_E_CORRECOES.md) e `evidencias/revisao/summary.json`. Foram corrigidas validações de identificadores/datas, JPEG truncado, limite de capture_id e disponibilidade parcial no detalhe da foto. As pendências de aceitação abaixo continuam válidas.
+
 1. Ler RELATORIO_FINAL_DE_CUMPRIMENTO.md e MATRIZ_TAREFAS.md; preservar serviços já validados.
 2. Reunir 12 fotos próprias/autorizadas com etiquetas físicas, expectativas e autoria. Manter as fixtures como testes sintéticos.
 3. Executar avaliação fotográfica e registrar erros, limiar e tempos; revisar a interface nos estados relevantes com o grupo.

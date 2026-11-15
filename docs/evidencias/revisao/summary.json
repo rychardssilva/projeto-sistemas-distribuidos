@@ -1,0 +1,52 @@
+[
+  {
+    "suite": "evaluate",
+    "exit_code": 0,
+    "seconds": 6.97
+  },
+  {
+    "suite": "failure_tests",
+    "exit_code": 0,
+    "seconds": 86.38
+  },
+  {
+    "suite": "recovery_tests",
+    "exit_code": 0,
+    "seconds": 64.83
+  },
+  {
+    "suite": "pipeline_lifecycle",
+    "exit_code": 0,
+    "seconds": 47.28
+  },
+  {
+    "suite": "internal_checks",
+    "exit_code": 0,
+    "seconds": 4.19
+  },
+  {
+    "suite": "test_local",
+    "exit_code": 0,
+    "seconds": 16.78
+  },
+  {
+    "suite": "smoke",
+    "exit_code": 0,
+    "seconds": 7.61
+  },
+  {
+    "suite": "api_edges",
+    "exit_code": 0,
+    "seconds": 5.94
+  },
+  {
+    "suite": "browser_test",
+    "exit_code": 0,
+    "seconds": 27.56
+  },
+  {
+    "suite": "ui_failures",
+    "exit_code": 0,
+    "seconds": 22.22
+  }
+]

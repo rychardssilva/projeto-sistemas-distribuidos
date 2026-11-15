@@ -24,6 +24,8 @@ Todas as rotas de domínio exigem `Authorization: Bearer <token opaco>`. Escopos
 
 Temperatura sintética: −50 a 100 °C; umidade relativa: 0 a 100 %. NaN, infinito, booleanos numéricos e timestamps sem fuso são rejeitados. Valores são limites de ensaio, não especificação de sensor físico.
 
+Os corpos de medições e tarefas devem ser objetos JSON. `vase_id` deve ser string cadastrada e `image_id` uma string UUID; objetos de consulta MongoDB não são aceitos como identificadores. `capture_id` tem limite de 128 caracteres também no upload. Datas cuja conversão UTC ou janela temporal ultrapasse o intervalo suportado retornam 400. JPEG/PNG devem permitir decodificação dos pixels; cabeçalho válido não basta.
+
 OAuth: `/auth/login`, `/auth/oauth/authorize`, `/auth/oauth/token`, `/auth/oauth/revoke` e `/auth/logout`. `client_secret_basic` na troca/revogação. Introspecção somente interna em `http://auth:8000/oauth/introspect`, bloqueada no Nginx. Login expira sem refresh token. Leitor deve escolher acesso de leitura; solicitação de escrita por leitor é rejeitada.
 
 Healthchecks internos: `/health/live` verifica processo; `/health/ready` verifica dependências implementadas. Não expõem segredos; caminhos bloqueados no proxy. Todas as chamadas possuem timeouts; IDs de requisição são propagados no web e retornados em headers.

@@ -73,6 +73,8 @@ def main():
             status, note = 'cumprido e validado', 'docs/evidencias/api-edges.json e pipeline-lifecycle.json: concorrência, retentativa após queda de media e nova versão preservando histórico.'
         if any(term in task for term in ['Secure quando houver HTTPS', 'quando HTTPS']):
             status, note = 'não aplicável com justificativa', 'Implantação autorizada é somente HTTP em loopback. Cookies HttpOnly/SameSite e CSRF testados; HTTPS remoto exige configuração específica e não foi implantado.'
+        if 'sem apagar dados já exibidos' in task:
+            status, note = 'parcial', 'Detalhe preserva foto e seções disponíveis durante queda de measurements/analysis; scripts/ui_failures.py. Não há cache de páginas anteriores para todas as telas e dependências.'
         rows.append(f'| {sprint} | {step}.{number} | {task} | {status} | {note} |')
     heading = '# Checklist detalhado de todas as tarefas das sprints\n\nItens transcritos do plano v4 sem alterar o original. Estados conservadores: quando não há ensaio individual, consta implementado sem validação, mesmo que um fluxo mais amplo tenha passado. Isso evita declarar cobertura inexistente. Evidências agrupadas por etapa não equivalem a certificação de todas as condições possíveis.\n\n'
     Path('docs/MATRIZ_TAREFAS.md').write_text(heading+'| Sprint | Item | Tarefa original | Estado | Evidência / limite |\n|---|---|---|---|---|\n'+'\n'.join(rows)+'\n', encoding='utf-8')

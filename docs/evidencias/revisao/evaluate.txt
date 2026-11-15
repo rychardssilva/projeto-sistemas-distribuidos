@@ -1,0 +1,13 @@
+fixture-01.png succeeded corresponde
+fixture-02.png succeeded diverge
+fixture-03.png succeeded ilegível
+fixture-04.png succeeded ambíguo
+fixture-05.png succeeded corresponde
+fixture-06.png succeeded diverge
+fixture-07.png succeeded ilegível
+fixture-08.png succeeded ambíguo
+fixture-09.png succeeded corresponde
+fixture-10.png succeeded diverge
+fixture-11.png succeeded ilegível
+fixture-12.png succeeded ambíguo
+Label agreement on synthetic fixtures: 12/12

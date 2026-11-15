@@ -2,6 +2,8 @@
 
 ## Identificação e resultado geral
 
+**Atualização após revisão solicitada pelo usuário:** [REVISAO_E_CORRECOES.md](REVISAO_E_CORRECOES.md) detalha defeitos reproduzidos, correções e nova rodada de testes. As contagens abaixo descrevem a entrega inicial; os resultados mais recentes estão em `evidencias/revisao/summary.json` e TESTES.md. O requisito de preservar dados exibidos durante indisponibilidade é parcial: o detalhe preserva seções disponíveis, mas não há cache geral das páginas.
+
 Data: 14/11/2026, America/Sao_Paulo. Referência: plano mestre v4, integralmente preservado em `docs/PLANO_MESTRE.md` e no arquivo original. Repositório privado: https://github.com/rychardssilva/projeto-sistemas-distribuidos. Branch principal: `main`. Código funcional avaliado: `71b7a4b`, após o checkpoint `d3e9b25` e correção offline `f77170f`; o healthcheck adicional do worker e o commit que acrescenta este relatório são posteriores, verificáveis pelo histórico, evitando referência circular.
 
 **Resultado: sistema funcional no ambiente local, com pendências de aceitação acadêmica. Não é conclusão integral de todos os itens do plano.** OAuth, MongoDB, SeaweedFS, inferência, interface, persistência e restauração foram executados de verdade. Não há respostas fixas substituindo integrações. O principal bloqueio da avaliação é o conjunto de 12 fotografias físicas com etiquetas: foram entregues 12 fixtures sintéticas identificadas e uma foto real CC0, não 12 fotografias do cenário final.
