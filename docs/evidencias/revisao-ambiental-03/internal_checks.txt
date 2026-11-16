@@ -1,0 +1,1 @@
+{"media": {"anonymous_s3": 403, "hash_matches": true}, "measurements": {"time_series": true, "scenario_count": 252, "duplicate_ids": 0}}

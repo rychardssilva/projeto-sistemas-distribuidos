@@ -11,4 +11,4 @@ tests/test_auth.py::test_wrong_password_and_token_expiry
     result = func(self, *args, **kwargs)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-47 passed, 6 warnings in 100.14s (0:01:40)
+47 passed, 6 warnings in 104.35s (0:01:44)

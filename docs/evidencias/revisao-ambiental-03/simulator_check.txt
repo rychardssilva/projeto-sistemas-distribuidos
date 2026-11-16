@@ -1,0 +1,1 @@
+PASS: intervalos 10/20 segundos aceitos; repetição mantém seis novas leituras.

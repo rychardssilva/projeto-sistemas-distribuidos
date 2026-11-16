@@ -25,6 +25,8 @@ Upload usa `site_id=estufa-01`. A API mantém temporariamente `vase_id` em metad
 
 A nova versão é `scene-yolo11n-ocr-v2`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
 
+A consulta por local também reconhece registros antigos que possuem somente `meta.vase_id`. Essa compatibilidade vale para listagem e associação temporal, inclusive por `capture_id`. Quando `meta.site_id` existe, ele tem prioridade: um campo antigo divergente não faz a medição pertencer a outro local. As fotos antigas conservam assim suas associações, e pressão ausente continua ausente.
+
 ## Atualizar instalação existente
 
 Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolo11n-ocr-v2`. Então execute com Docker aberto:

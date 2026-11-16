@@ -9,6 +9,10 @@ from pymongo.errors import CollectionInvalid
 from common.domain import correlate, finite, timestamp, utcnow
 from common.http import APIError, app_base, clean, database, page, protect
 
+def location_filter(site):
+    # Registros anteriores à mudança de tema guardam a localização em meta.vase_id.
+    return {'$or': [{'meta.site_id': site}, {'meta.site_id': {'$exists': False}, 'meta.vase_id': site}]}
+
 def create_app():
     app = app_base('measurements')
     db = database('measurements')
@@ -64,7 +68,7 @@ def create_app():
     def readings():
         limit, offset = page()
         query = {}
-        if request.args.get('site_id'): query['meta.site_id'] = request.args['site_id']
+        if request.args.get('site_id'): query.update(location_filter(request.args['site_id']))
         times = {}
         for arg, op in [('from', '$gte'), ('to', '$lte')]:
             if request.args.get(arg): times[op] = timestamp(request.args[arg])
@@ -85,8 +89,8 @@ def create_app():
             start, end = at-timedelta(seconds=window), at+timedelta(seconds=window)
         except OverflowError:
             raise ValueError('Data fora do intervalo suportado para associação')
-        query = {'meta.site_id': site, 'captured_at': {'$gte': start, '$lte': end}}
-        matches = list(db.readings.find({'meta.site_id': site, 'capture_id': capture})) if capture else []
+        query = {**location_filter(site), 'captured_at': {'$gte': start, '$lte': end}}
+        matches = list(db.readings.find({**location_filter(site), 'capture_id': capture})) if capture else []
         matches = matches or list(db.readings.find(query))
         return correlate([clean(r) for r in matches], site, at, capture, window)
     return app

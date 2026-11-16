@@ -1,0 +1,1 @@
+PASS: cadastro, confirmação, login OAuth, permissões de leitor e visual móvel.

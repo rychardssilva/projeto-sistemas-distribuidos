@@ -1,5 +1,6 @@
 """Executa as suítes de integração em sequência: os testes de falha interrompem serviços compartilhados."""
 import json
+import os
 import argparse
 import subprocess
 import sys
@@ -10,7 +11,7 @@ from pathlib import Path
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    suites = ['test_local', 'environment_check', 'simulator_check', 'smoke', 'environment_browser', 'api_edges', 'internal_checks', 'failure_tests', 'recovery_tests', 'pipeline_lifecycle', 'ui_failures', 'registration_browser_test']
+    suites = ['test_local', 'environment_check', 'legacy_check', 'simulator_check', 'smoke', 'environment_browser', 'api_edges', 'internal_checks', 'failure_tests', 'recovery_tests', 'pipeline_lifecycle', 'ui_failures', 'registration_browser_test']
     parser = argparse.ArgumentParser()
     parser.add_argument('--suites', nargs='+', choices=suites)
     parser.add_argument('--output', default='docs/evidencias/revisao', help='Evidence directory relative to the repository')
@@ -24,7 +25,7 @@ def main():
         start = time.monotonic()
         extra = ['--fresh'] if name == 'evaluate' else []
         result = subprocess.run([sys.executable, '-u', '-X', 'utf8', '-m', 'scripts.'+name, *extra],
-                                cwd=root, capture_output=True, text=True, encoding='utf-8', errors='replace')
+                                cwd=root, env={**os.environ, 'SD_EVIDENCE_DIR': str(output)}, capture_output=True, text=True, encoding='utf-8', errors='replace')
         log = '\n'.join(line.rstrip() for line in (result.stdout + result.stderr).splitlines()).rstrip()+'\n'
         (output / (name+'.txt')).write_text(log, encoding='utf-8')
         results = [item for item in results if item['suite'] != name]

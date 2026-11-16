@@ -40,6 +40,8 @@ Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho loca
 
 ## Documentos
 
+- [Terceira revisão e compatibilidade de registros antigos](docs/REVISAO_AMBIENTAL_03.md)
+
 - [Segunda revisão geral e correção do simulador](docs/REVISAO_AMBIENTAL_02.md)
 
 - [Revisão geral: correções e verificações](docs/REVISAO_AMBIENTAL.md)

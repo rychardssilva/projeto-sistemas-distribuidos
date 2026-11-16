@@ -1,0 +1,1 @@
+PASS: legado associado por tempo e captura; locais isolados e pressão ausente preservada.

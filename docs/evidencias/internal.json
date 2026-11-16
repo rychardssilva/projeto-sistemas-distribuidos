@@ -5,7 +5,7 @@
   },
   "measurements": {
     "time_series": true,
-    "scenario_count": 240,
+    "scenario_count": 252,
     "duplicate_ids": 0
   }
 }
