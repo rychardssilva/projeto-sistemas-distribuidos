@@ -40,6 +40,8 @@ Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho loca
 
 ## Documentos
 
+- [Revisão geral: correções e verificações](docs/REVISAO_AMBIENTAL.md)
+
 - [Execução atual e BME280](docs/MONITORAMENTO_AMBIENTAL.md)
 - [Arquivos e suas funções](docs/ARQUIVOS_E_FUNCIONAMENTO.md)
 - [Backup e dependências](docs/DEPENDENCIAS_E_EXECUCAO.md)

@@ -17,7 +17,7 @@ A avaliação cria novas tarefas reais e reporta erros de reconhecimento; não e
 
 Para guardar uma nova rodada sem sobrescrever a anterior: `.venv\Scripts\python -X utf8 -m scripts.review_suite --output docs/evidencias/revisao-02`. A avaliação nessa revisão usa `--fresh`, criando 12 novas fotos/tarefas sintéticas e executando inferência novamente; resultados antigos são preservados. Retorno diferente de zero indica falha da suíte ou divergência das fixtures esperadas.
 
-Revisão técnica adicional: [REVISAO_E_CORRECOES.md](REVISAO_E_CORRECOES.md). Com o sistema preparado e iniciado, `.venv\Scripts\python -X utf8 -m scripts.review_suite` executa as suítes locais, HTTP, navegador e interrupção/recuperação de serviços em sequência. Os testes de falha causam indisponibilidade temporária somente neste projeto; evidências ficam em `docs/evidencias/revisao/`. Nenhuma dependência nova foi acrescentada pelas correções.
+Revisão técnica adicional: [REVISAO_E_CORRECOES.md](https://github.com/rychardssilva/projeto-sistemas-distribuidos/blob/8e2d2fb/docs/REVISAO_E_CORRECOES.md). Com o sistema preparado e iniciado, `.venv\Scripts\python -X utf8 -m scripts.review_suite` executa as suítes locais, HTTP, navegador e interrupção/recuperação de serviços em sequência. Os testes de falha causam indisponibilidade temporária somente neste projeto; evidências ficam em `docs/evidencias/revisao/`. Nenhuma dependência nova foi acrescentada pelas correções.
 
 O estado dos testes está em TESTES.md e no relatório final; comandos documentados não constituem por si evidência de execução. Dependências diretas e transitivas dos contêineres estão fixadas em requirements-base.lock e requirements-vision.lock, obtidas dos ambientes instalados e testados.
 

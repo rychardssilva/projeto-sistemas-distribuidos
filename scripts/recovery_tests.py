@@ -26,7 +26,7 @@ def main():
         evidence.append(name)
         print('PASS '+name, flush=True)
     key = 'recovery-'+uuid.uuid4().hex
-    body = {'vase_id': '02', 'sensor_id': 'recovery-test', 'captured_at': '2026-11-14T15:00:03-03:00', 'temperature_c': 22, 'humidity_pct': 55, 'source': 'simulated_scenario'}
+    body = {'site_id': 'estufa-01', 'sensor_id': 'recovery-test', 'captured_at': '2026-11-14T15:00:03-03:00', 'temperature_c': 22, 'pressure_hpa': 1013.25, 'humidity_pct': 55, 'source': 'simulated_scenario'}
     response = session.post(base+'/api/medicoes/readings', headers={'Idempotency-Key': key}, json=body, timeout=15)
     response.raise_for_status()
     mid = response.json()['measurement_id']
@@ -35,7 +35,7 @@ def main():
     count = inside('measurements', f"from common.http import database\nprint(database('measurements').readings.count_documents({{'measurement_id':{mid!r}}}))\n")
     check('recovery between time-series write and confirmation', replay.json()['measurement_id'] == mid and count == '1')
     photo = Path('datasets/demo/fixture-04.png').read_bytes()
-    response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': key}, data={'vase_id': '01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('recovery.png', photo, 'image/png')}, timeout=20)
+    response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': key}, data={'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('recovery.png', photo, 'image/png')}, timeout=20)
     response.raise_for_status()
     image_id = response.json()['image_id']
     inside('media', f"from common.http import database\ndatabase('media').images.update_one({{'image_id':{image_id!r}}},{{'$set':{{'status':'uploading'}}}})\n")

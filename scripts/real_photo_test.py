@@ -12,7 +12,7 @@ def main():
     base = env['PUBLIC_URL']
     manifest = json.loads(Path('datasets/demo/real-photo-manifest.json').read_text())
     with open('datasets/demo/'+manifest['file'], 'rb') as photo:
-        response = client.post(base+'/api/midia/images', headers={'Idempotency-Key': 'real-cc0-plant-v1'}, data={'vase_id': '01', 'captured_at': manifest['scenario_time'], 'source': 'reused_demo'}, files={'image': (manifest['file'], photo, 'image/jpeg')}, timeout=30)
+        response = client.post(base+'/api/midia/images', headers={'Idempotency-Key': 'real-cc0-plant-v1'}, data={'site_id': 'estufa-01', 'captured_at': manifest['scenario_time'], 'source': 'reused_demo'}, files={'image': (manifest['file'], photo, 'image/jpeg')}, timeout=30)
     response.raise_for_status()
     response = client.post(base+'/api/analises/jobs', json={'image_id': response.json()['image_id']}, timeout=15)
     response.raise_for_status()

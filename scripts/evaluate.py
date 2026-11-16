@@ -49,7 +49,7 @@ def main():
             state = response.json()
             if state['status'] in ('failed', 'succeeded'): break
             time.sleep(2)
-        record = {'file': item['file'], 'expected': 'texto reconhecido' if item.get('expected_text', '').strip() else 'sem texto reconhecido', 'image_id': photo['image_id'], 'job': state}
+        record = {'file': item['file'], 'expected': item.get('scene_expected_state', 'texto reconhecido' if item.get('expected_text', '').strip() else 'sem texto reconhecido'), 'image_id': photo['image_id'], 'job': state}
         results.append(record)
         print(item['file'], state['status'], state.get('result', {}).get('ocr', {}).get('state', ''), flush=True)
     correct = sum(r['job'].get('result', {}).get('ocr', {}).get('state') == r['expected'] for r in results)

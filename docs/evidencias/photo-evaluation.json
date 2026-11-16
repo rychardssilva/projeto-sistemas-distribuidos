@@ -1,12 +1,13 @@
 {
-  "run": "689bb7bc565185e1",
-  "finished_at_utc": "2026-11-15T14:46:10.924266+00:00",
+  "run": "7f5e30b81cf86b3c",
+  "finished_at_utc": "2026-11-16T21:34:55.116692+00:00",
   "fresh_jobs": true,
   "groups": {
     "authorized_photo": {
       "total": 12,
       "technical_success": 12,
-      "label_state_correct": 12,
+      "scene_state_annotated": 0,
+      "label_state_correct": 0,
       "target_presence_confusion": {
         "TP": 5,
         "FN": 2,
@@ -18,7 +19,8 @@
     "digitally_edited": {
       "total": 4,
       "technical_success": 4,
-      "label_state_correct": 3,
+      "scene_state_annotated": 0,
+      "label_state_correct": 0,
       "target_presence_confusion": {
         "TP": 2,
         "FN": 2,
@@ -34,33 +36,31 @@
       "kind": "authorized_photo",
       "expected_target": true,
       "detected_target": false,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/52be0786-38c6-480b-ae52-254002735609",
-      "image_id": "52be0786-38c6-480b-ae52-254002735609",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/e1f2eb05-bb80-46a0-bba7-e372ac0e4d08",
+      "image_id": "e1f2eb05-bb80-46a0-bba7-e372ac0e4d08",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:13.025000+00:00",
+        "created_at": "2026-11-16T21:33:47.278000+00:00",
         "error_code": null,
-        "image_id": "52be0786-38c6-480b-ae52-254002735609",
-        "job_id": "18c82980-e611-4ff2-b68a-0af83dceb3fe",
-        "lease_owner": "2585e1b022cc40cea4aabc21136c087c",
-        "lease_until": "2026-11-15T14:45:58.912000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "e1f2eb05-bb80-46a0-bba7-e372ac0e4d08",
+        "job_id": "df08b67c-2e14-4ec7-8d3e-8fa1686dc828",
+        "lease_owner": "4861a6e473e74da4aae769889948e814",
+        "lease_until": "2026-11-16T21:34:32.619000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.93,
+          "duration_seconds": 1.36,
           "image_size": [
             1280,
             1707
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "4 “7 PE OE VY; Q » DIM * E O O IF > ME MA CA A7 AE ™~ = E GE? ANTES) “CA B © A (A À AY. MI É ASP Ê MY",
+            "normalized": "4 “7 Pe oe Vy; q » dim * E o o if > me Ma Ca a7 ae ™~ = E Ge? antes) “Ca b © a (a À ay. mi É asp Ê my",
             "raw": "4 “7 Pe oe Vy; q » dim * E o o if > me Ma Ca a7 ae ™~ = E Ge? antes) “Ca b © a (a À ay. mi É asp Ê my",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -433,8 +433,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:15.056000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:33:49.231000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -442,19 +442,19 @@
       "kind": "authorized_photo",
       "expected_target": true,
       "detected_target": false,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/694c7661-c28f-43c5-8200-4d30edca6f57",
-      "image_id": "694c7661-c28f-43c5-8200-4d30edca6f57",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/4a3a1a77-7e47-423a-927e-d1e6b8a1ef30",
+      "image_id": "4a3a1a77-7e47-423a-927e-d1e6b8a1ef30",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:15.454000+00:00",
+        "created_at": "2026-11-16T21:33:51.045000+00:00",
         "error_code": null,
-        "image_id": "694c7661-c28f-43c5-8200-4d30edca6f57",
-        "job_id": "b15b5b85-f66d-4fe6-93fe-efe65fd24470",
-        "lease_owner": "fd1772392aef4847bcc5b7b6dd9fe9ea",
-        "lease_until": "2026-11-15T14:46:02.059000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "4a3a1a77-7e47-423a-927e-d1e6b8a1ef30",
+        "job_id": "88ffb1fd-0d85-405e-8cda-735a0590e24e",
+        "lease_owner": "81c40ad81acf4fed9a9d7d045428c01e",
+        "lease_until": "2026-11-16T21:34:36.236000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -489,17 +489,15 @@
               "confidence": 0.33567073941230774
             }
           ],
-          "duration_seconds": 0.716,
+          "duration_seconds": 1.124,
           "image_size": [
             1280,
             1700
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "| | D = E E — VÁ A SD? | 4 TI: F; 2025, 09:27 NOV 21,",
+            "normalized": "| | d = E E — VÁ A sd? | 4 Ti: f; 2025, 09:27 Nov 21,",
             "raw": "| | d = E E — VÁ A sd? | 4 Ti: f; 2025, 09:27 Nov 21,",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -692,8 +690,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:17.953000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:33:52.634000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -701,19 +699,19 @@
       "kind": "authorized_photo",
       "expected_target": true,
       "detected_target": true,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/b88a76b9-5dc6-427f-9fd6-a9489526f0e4",
-      "image_id": "b88a76b9-5dc6-427f-9fd6-a9489526f0e4",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/b543a002-fd6b-4a27-88ea-d5d783756dff",
+      "image_id": "b543a002-fd6b-4a27-88ea-d5d783756dff",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:19.968000+00:00",
+        "created_at": "2026-11-16T21:33:53.841000+00:00",
         "error_code": null,
-        "image_id": "b88a76b9-5dc6-427f-9fd6-a9489526f0e4",
-        "job_id": "d0467c34-73c3-4742-b6d1-4be22f0a0cc9",
-        "lease_owner": "2c27210892cb4e8f85eea967218d1043",
-        "lease_until": "2026-11-15T14:46:06.958000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "b543a002-fd6b-4a27-88ea-d5d783756dff",
+        "job_id": "59a81936-4bcd-4661-8165-afa277c9c95e",
+        "lease_owner": "e02d246a8eb2458cb2b19b5c3efd9622",
+        "lease_until": "2026-11-16T21:34:39.641000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -728,17 +726,15 @@
               "confidence": 0.8850159049034119
             }
           ],
-          "duration_seconds": 0.807,
+          "duration_seconds": 1.329,
           "image_size": [
             1280,
             1707
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "REE ET NA E AI - 4 “A AL PE 1 523 VB PA AGE E EE FE N É E A EN SS ELEC VS % NO IE NA \\ VN NE EAN NE À NES VÃO EN AT NER REN AS AY. EN X N O NS",
+            "normalized": "REE Et NA e ai - 4 “a al pe 1 523 vb PA age E ee fe N é e A EN SS elec vs % no ie NA \\ VN NE EAN NE à NES vão EN at NER REN AS AY. EN x N O NS",
             "raw": "REE Et NA e ai - 4 “a al pe 1 523 vb PA age E ee fe N é e A EN SS elec vs % no ie NA \\ VN NE EAN NE à NES vão EN at NER REN AS AY. EN x N O NS",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -1241,8 +1237,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:22.955000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:33:56.230000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -1250,19 +1246,19 @@
       "kind": "authorized_photo",
       "expected_target": true,
       "detected_target": true,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/0d05abad-5efa-44ee-84b7-57861e4fc0e4",
-      "image_id": "0d05abad-5efa-44ee-84b7-57861e4fc0e4",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/091b41c8-b105-4b50-a24f-467da386d2c0",
+      "image_id": "091b41c8-b105-4b50-a24f-467da386d2c0",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:24.469000+00:00",
+        "created_at": "2026-11-16T21:33:58.622000+00:00",
         "error_code": null,
-        "image_id": "0d05abad-5efa-44ee-84b7-57861e4fc0e4",
-        "job_id": "99597e49-2607-4a17-95ec-20d3b88b5c5b",
-        "lease_owner": "2ed414c7d339469b818cdc0d6b189e82",
-        "lease_until": "2026-11-15T14:46:09.957000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "091b41c8-b105-4b50-a24f-467da386d2c0",
+        "job_id": "3a65c080-d629-48d0-88ea-c19fec484eb5",
+        "lease_owner": "4695478034a048419888d5f10ab41145",
+        "lease_until": "2026-11-16T21:34:45.236000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -1277,17 +1273,15 @@
               "confidence": 0.9363508224487305
             }
           ],
-          "duration_seconds": 1.239,
+          "duration_seconds": 1.598,
           "image_size": [
             1280,
             1920
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "E E EIS 28] E = A = E I AE A O E: ARS = IS LI IES SE IHE BO É ONE E PEE , MIE IIA IS KT AT O E AN E DA HE = I O PEICES HT FX RE VA OTHE ES = EIN OE SÃ AE E PN IY {SEES A = A E EM IS E SÃ E E EA RS CA ET E HY E ER E A À A = END E ESTO E PO EGA SÉ EA EA E YE AY ER NO \" EE VAD) VE CO ZE =",
+            "normalized": "E E Eis 28] E = a = E i ae a o E: ARS = is li ies se ihe Bo É one E Pee , mie iia is kt at o E an E da He = i o peices ht Fx Re va othe es = ein oe sã ae E pn iy {sees a = a E em is E Sã E E Ea RS ca et E Hy E Er E A à a = END E Esto e Po Ega sé Ea Ea e ye Ay ER no \" ee vad) ve Co ze =",
             "raw": "E E Eis 28] E = a = E i ae a o E: ARS = is li ies se ihe Bo É one E Pee , mie iia is kt at o E an E da He = i o peices ht Fx Re va othe es = ein oe sã ae E pn iy {sees a = a E em is E Sã E E Ea RS ca et E Hy E Er E A à a = END E Esto e Po Ega sé Ea Ea e ye Ay ER no \" ee vad) ve Co ze =",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -2310,8 +2304,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:26.367000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:02.155000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -2319,19 +2313,19 @@
       "kind": "authorized_photo",
       "expected_target": true,
       "detected_target": true,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/c6d1e8af-ca12-4542-9bcc-842f882b665e",
-      "image_id": "c6d1e8af-ca12-4542-9bcc-842f882b665e",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/a19ff072-8723-4304-b9a1-c1a067509ce1",
+      "image_id": "a19ff072-8723-4304-b9a1-c1a067509ce1",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:26.907000+00:00",
+        "created_at": "2026-11-16T21:34:03.491000+00:00",
         "error_code": null,
-        "image_id": "c6d1e8af-ca12-4542-9bcc-842f882b665e",
-        "job_id": "e7323730-041e-418f-acd8-a43edb1498a9",
-        "lease_owner": "1d6b94c990934239b7d4d47280567aaf",
-        "lease_until": "2026-11-15T14:46:13.370000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "a19ff072-8723-4304-b9a1-c1a067509ce1",
+        "job_id": "ddede22d-e9cb-4cb2-b7b3-ff36c0995bee",
+        "lease_owner": "1c868a601d784143b0a65d0c6b98754b",
+        "lease_until": "2026-11-16T21:34:49.159000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -2356,17 +2350,15 @@
               "confidence": 0.38191428780555725
             }
           ],
-          "duration_seconds": 0.61,
+          "duration_seconds": 0.816,
           "image_size": [
             1280,
             720
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "E FR 1",
+            "normalized": "E Fr 1",
             "raw": "E Fr 1",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -2409,8 +2401,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:29.170000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:05.217000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -2418,33 +2410,31 @@
       "kind": "authorized_photo",
       "expected_target": null,
       "detected_target": false,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/cb91c127-6c28-47c3-84db-ea9064cab5df",
-      "image_id": "cb91c127-6c28-47c3-84db-ea9064cab5df",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/360636db-7681-4c60-b4d7-fb8b1ef7f8dc",
+      "image_id": "360636db-7681-4c60-b4d7-fb8b1ef7f8dc",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:31.501000+00:00",
+        "created_at": "2026-11-16T21:34:07.523000+00:00",
         "error_code": null,
-        "image_id": "cb91c127-6c28-47c3-84db-ea9064cab5df",
-        "job_id": "bc4aaff5-66a4-49d6-a9b0-e41adaa6a4ee",
-        "lease_owner": "d31731d4c2ce41e3a213591e1f755528",
-        "lease_until": "2026-11-15T14:46:18.177000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "360636db-7681-4c60-b4d7-fb8b1ef7f8dc",
+        "job_id": "9c262c58-619e-48d8-ab4b-db1b4a3caa34",
+        "lease_owner": "8fd47e4bb1a941ebb9afc964c783a0aa",
+        "lease_until": "2026-11-16T21:34:54.228000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 1.655,
+          "duration_seconds": 2.496,
           "image_size": [
             1280,
             960
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "RAT A REN WE KT E) FR | E ARA + LG YY & AL AS AL JI SQ = SRY, FE ST A AS A “AG GS — Y I = I P É NY BO XE HG VE [LHE ER A? = EN AF “ } PO AA EW IY BE SA SAT BE A A) IE Y WA ZH \\ WITH E Q PAY AY FH PTS = YOUD “4 VIS DAD ‘| 4 A Q” ED É E AD IDO UD WU) PIGS <> HOG CM > X= GA O! A ME MA) N GABE A WARE US PE ALY Q JÁ PA I CE ANT WL AT) TL, E TM Y WY A\" DO) '\\ 84% WE IKE TA)! EA QM AE) IG! VS MY 4 WY, ED) “4 SL IT EOS É RE! PES TÉ EN UA] 1 A A\\ LA YA E AN ‘E TE * “PELT % EM EE = RE) BE VÁ « MD *, É QO WIT... OES AOE E, “7 ES EAS), A E AS JS FEY MAT FAC GE €. “5 _ EY ” WL \"A VA Q MORE MABIE 4, AES ED TÊM / TT A POÇO. E VA PES B> ES",
+            "normalized": "Rat a REN We Kt E) fr | E ara + lg yy & Al as al Ji sq = SRY, Fe st A AS a “ag gs — Y i = I p é Ny bo XE hg ve [lhe er a? = EN af “ } po AA ew iy Be Sa sat be a a) ie y WA Zh \\ With e q Pay Ay Fh pts = youd “4 Vis Dad ‘| 4 A q” Ed é E ad ido ud wu) Pigs <> hog cm > x= GA o! a Me ma) n Gabe a ware us Pe aly q Já Pa i ce Ant wl At) tl, E tm y Wy a\" do) '\\ 84% we ike ta)! Ea qm ae) ig! VS My 4 wy, Ed) “4 Sl it Eos É re! Pes té EN UA] 1 A a\\ LA Ya e AN ‘e te * “pelt % em EE = re) BE Vá « Md *, É qo wit... oes aoe E, “7 Es eas), a E As js Fey mat Fac Ge €. “5 _ ey ” WL \"a va q more Mabie 4, aes ed têm / tt a Poço. E va pes b> eS",
             "raw": "Rat a REN We Kt E) fr | E ara + lg yy & Al as al Ji sq = SRY, Fe st A AS a “ag gs — Y i = I p é Ny bo XE hg ve [lhe er a? = EN af “ } po AA ew iy Be Sa sat be a a) ie y WA Zh \\ With e q Pay Ay Fh pts = youd “4 Vis Dad ‘| 4 A q” Ed é E ad ido ud wu) Pigs <> hog cm > x= GA o! a Me ma) n Gabe a ware us Pe aly q Já Pa i ce Ant wl At) tl, E tm y Wy a\" do) '\\ 84% we ike ta)! Ea qm ae) ig! VS My 4 wy, Ed) “4 Sl it Eos É re! Pes té EN UA] 1 A a\\ LA Ya e AN ‘e te * “pelt % em EE = re) BE Vá « Md *, É qo wit... oes aoe E, “7 Es eas), a E As js Fey mat Fac Ge €. “5 _ ey ” WL \"a va q more Mabie 4, aes ed têm / tt a Poço. E va pes b> eS",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -4507,8 +4497,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:35.023000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:12.006000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -4516,19 +4506,19 @@
       "kind": "authorized_photo",
       "expected_target": true,
       "detected_target": true,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/9550cf35-c45d-4d78-8442-2de2a23c3ca8",
-      "image_id": "9550cf35-c45d-4d78-8442-2de2a23c3ca8",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/0eefa993-1567-4e73-a4e4-40c800e0e540",
+      "image_id": "0eefa993-1567-4e73-a4e4-40c800e0e540",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:36.017000+00:00",
+        "created_at": "2026-11-16T21:34:14.864000+00:00",
         "error_code": null,
-        "image_id": "9550cf35-c45d-4d78-8442-2de2a23c3ca8",
-        "job_id": "5561d65f-7d58-441c-bdbe-3745270cf189",
-        "lease_owner": "b42b9f68a14148b88db927cfd72695b4",
-        "lease_until": "2026-11-15T14:46:22.026000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "0eefa993-1567-4e73-a4e4-40c800e0e540",
+        "job_id": "33552bff-5cf3-4383-a87b-95166c1a0b79",
+        "lease_owner": "06ad9ef260014502b1fbd81ba2de078b",
+        "lease_until": "2026-11-16T21:35:01.013000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -4593,17 +4583,15 @@
               "confidence": 0.2626253068447113
             }
           ],
-          "duration_seconds": 1.319,
+          "duration_seconds": 2.328,
           "image_size": [
             1280,
             1707
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "[RISSE REE SY FI WAY = EW RAM 4 WS EE VE SL = AR > = X > ZE RM E PA À > À A EE E — ASS A I PE ¥ NJ E SAY YF Y (AN (A) GIT W | A RI SN 7 / LÁ ) A / > INGE Q WB ; Y “AO \\ A SH KAS \\ 4 ROME Á BS JR E “PR J STO TÁ <5 NA I, SS VAI A E AD MR 78 ENE ED = PEA WN PREY A WT A HA; ZZ A ¢ A“ AD RR Y & A Q NE (A ES, AJ ID FY ES = ES) SE NA 2. AO FS 2» IM ~ AA? B ES PD A GS E RY TAS E + EE VZS AR” SÊ E BT) ME) CG F DA ER AS E “SS ARE FP. BY ABE AN",
+            "normalized": "[Risse Ree SY Fi WAY = ew RAM 4 Ws ee ve Sl = Ar > = x > ze rm E PA À > à A Ee e — ASS A I pe ¥ Nj e say yf Y (AN (a) git w | a ri SN 7 / Lá ) a / > INGE q WB ; y “AO \\ A Sh kas \\ 4 Rome Á bs JR E “pr J Sto Tá <5 Na I, Ss VAI a E ad MR 78 ENE ed = PEA WN Prey a wt A ha; ZZ a ¢ A“ ad RR Y & a q NE (A es, aj id fy Es = Es) se Na 2. ao fs 2» im ~ aa? B es Pd A GS E ry tas E + EE vzs ar” sê e bt) me) Cg F Da ER as E “ss ARE FP. by Abe an",
             "raw": "[Risse Ree SY Fi WAY = ew RAM 4 Ws ee ve Sl = Ar > = x > ze rm E PA À > à A Ee e — ASS A I pe ¥ Nj e say yf Y (AN (a) git w | a ri SN 7 / Lá ) a / > INGE q WB ; y “AO \\ A Sh kas \\ 4 Rome Á bs JR E “pr J Sto Tá <5 Na I, Ss VAI a E ad MR 78 ENE ed = PEA WN Prey a wt A ha; ZZ a ¢ A“ ad RR Y & a q NE (A es, aj id fy Es = Es) se Na 2. ao fs 2» im ~ aa? B es Pd A GS E ry tas E + EE vzs ar” sê e bt) me) Cg F Da ER as E “ss ARE FP. by Abe an",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -6146,8 +6134,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:38.526000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:18.741000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -6155,19 +6143,19 @@
       "kind": "authorized_photo",
       "expected_target": true,
       "detected_target": true,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/94f0eb27-d24b-4ed4-9d00-7c3ac6a0855d",
-      "image_id": "94f0eb27-d24b-4ed4-9d00-7c3ac6a0855d",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/9bef1bd6-c6b9-475d-b6e1-a43610748eec",
+      "image_id": "9bef1bd6-c6b9-475d-b6e1-a43610748eec",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:40.511000+00:00",
+        "created_at": "2026-11-16T21:34:19.791000+00:00",
         "error_code": null,
-        "image_id": "94f0eb27-d24b-4ed4-9d00-7c3ac6a0855d",
-        "job_id": "6312eaae-99c2-4839-b90b-6fa4d57826c6",
-        "lease_owner": "01ac6e014dfd4b35bbf7fd69b004682b",
-        "lease_until": "2026-11-15T14:46:25.529000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "9bef1bd6-c6b9-475d-b6e1-a43610748eec",
+        "job_id": "465e1a4b-32e1-44cf-aadc-cc585eeb622d",
+        "lease_owner": "0ffa1a2b67ef49328673f891fb2b208d",
+        "lease_until": "2026-11-16T21:35:05.746000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -6182,17 +6170,15 @@
               "confidence": 0.9184851050376892
             }
           ],
-          "duration_seconds": 0.854,
+          "duration_seconds": 1.0,
           "image_size": [
             1280,
             1434
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "EDI ES E E SER PEGO A 44, >): A3) «CIAS A %Y O) >) A) WY EDO AY IN OE 49 4) ) J) SQ SK S M © 7 II OJOS MA JESS SREE E & \\",
+            "normalized": "Edi Es e E SER pego A 44, >): a3) «cias A %y O) >) A) Wy Edo ay IN oe 49 4) ) J) sq sk S M © 7 ii ojos MA jess sree e & \\",
             "raw": "Edi Es e E SER pego A 44, >): a3) «cias A %y O) >) A) Wy Edo ay IN oe 49 4) ) J) sq sk S M © 7 ii ojos MA jess sree e & \\",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -6595,8 +6581,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:41.554000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:21.994000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -6604,19 +6590,19 @@
       "kind": "authorized_photo",
       "expected_target": false,
       "detected_target": false,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/39e6b975-ac83-42b9-8837-7dd862438639",
-      "image_id": "39e6b975-ac83-42b9-8837-7dd862438639",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/98f0c818-0f43-4ab3-9b00-e263858c8eab",
+      "image_id": "98f0c818-0f43-4ab3-9b00-e263858c8eab",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:42.961000+00:00",
+        "created_at": "2026-11-16T21:34:23.015000+00:00",
         "error_code": null,
-        "image_id": "39e6b975-ac83-42b9-8837-7dd862438639",
-        "job_id": "a549bdec-7b43-4c1d-9f1f-6ede26bd767d",
-        "lease_owner": "089aeba3200e402798ce6b97476a13c6",
-        "lease_until": "2026-11-15T14:46:28.557000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "98f0c818-0f43-4ab3-9b00-e263858c8eab",
+        "job_id": "3b0dce15-b53a-4c8b-b673-530edf05756c",
+        "lease_owner": "e328317988d34890b3f272940a17dcd6",
+        "lease_until": "2026-11-16T21:35:08.998000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -6631,17 +6617,15 @@
               "confidence": 0.34247738122940063
             }
           ],
-          "duration_seconds": 1.39,
+          "duration_seconds": 2.193,
           "image_size": [
             1280,
             960
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "(É A 43 SXE 3. 11 AE IT AS E RT E DUE RE Z TIA: = Q E SM I AIE AS NE RE STE: 4 AE % TE US 7 RO RO TH OE TA A ALE CARA EAE A) 26.9 EI AE DG AN SÃ A, A E; SO LS ID EN + A BEES PTH BIP A GE IY WIFI A GH DX X VA IGS E A EN ING O A TATA M4 FR AD PR WR A AVI W MES AA ET VA GS IRS COR AMO AE RE = UG E PD E ADA CO A JTS EA = ES YE BAY BE EE EA) “A EM O. IIN EEE SM EA ER OS (SD SI; AS EE NA IG: 7 SAIN 7 EAE, NÁ MENS 6 IE NEWS! GI A AIE BS E FG AR $* ER OS F BY >\"",
+            "normalized": "(é a 43 sXe 3. 11 Ae it as E rt E due re z Tia: = Q E sm i aie AS Ne re Ste: 4 ae % te us 7 Ro Ro th oe ta A ale Cara eae a) 26.9 eI Ae dg aN Sã A, a E; so Ls id en + A bees pth Bip a GE iy wifi a Gh dx x va igs E a En ing o a tata M4 Fr ad pr wr A avi w mes aa et VA gs irs cor amo Ae RE = ug e Pd E ada Co a jts Ea = Es Ye Bay Be ee Ea) “a EM o. iin eee sm Ea Er os (Sd Si; as ee Na ig: 7 Sain 7 Eae, Ná mens 6 ie News! gi a aie bs E fg ar $* Er os f By >\"",
             "raw": "(é a 43 sXe 3. 11 Ae it as E rt E due re z Tia: = Q E sm i aie AS Ne re Ste: 4 ae % te us 7 Ro Ro th oe ta A ale Cara eae a) 26.9 eI Ae dg aN Sã A, a E; so Ls id en + A bees pth Bip a GE iy wifi a Gh dx x va igs E a En ing o a tata M4 Fr ad pr wr A avi w mes aa et VA gs irs cor amo Ae RE = ug e Pd E ada Co a jts Ea = Es Ye Bay Be ee Ea) “a EM o. iin eee sm Ea Er os (Sd Si; as ee Na ig: 7 Sain 7 Eae, Ná mens 6 ie News! gi a aie bs E fg ar $* Er os f By >\"",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -8144,8 +8128,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:45.193000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:26.625000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -8153,33 +8137,31 @@
       "kind": "authorized_photo",
       "expected_target": false,
       "detected_target": false,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/c164b1b2-b825-4176-b8a6-52cdf9e88097",
-      "image_id": "c164b1b2-b825-4176-b8a6-52cdf9e88097",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/abe60391-bea1-44c8-8b8f-45a3c9e0020e",
+      "image_id": "abe60391-bea1-44c8-8b8f-45a3c9e0020e",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:47.445000+00:00",
+        "created_at": "2026-11-16T21:34:28.602000+00:00",
         "error_code": null,
-        "image_id": "c164b1b2-b825-4176-b8a6-52cdf9e88097",
-        "job_id": "c7ad22b3-85c2-4525-87db-8acd76a1c850",
-        "lease_owner": "ae7b6d22efef496e9adbb4a3ee191b8e",
-        "lease_until": "2026-11-15T14:46:34.197000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "abe60391-bea1-44c8-8b8f-45a3c9e0020e",
+        "job_id": "144788f9-d199-4c76-984d-fcbdbee2295e",
+        "lease_owner": "77d32f6d711645aea4c94acc93623a9a",
+        "lease_until": "2026-11-16T21:35:13.631000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.822,
+          "duration_seconds": 1.067,
           "image_size": [
             1280,
             851
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "+ MA A AQ * ET AO ENA A MASS <\\/",
+            "normalized": "+ MA a aq * et Ao ENA a Mass <\\/",
             "raw": "+ MA a aq * et Ao ENA a Mass <\\/",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -8302,8 +8284,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:50.200000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:29.949000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -8311,33 +8293,31 @@
       "kind": "authorized_photo",
       "expected_target": false,
       "detected_target": false,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/2a31a8d7-205f-4366-a9ca-38ffaa83db61",
-      "image_id": "2a31a8d7-205f-4366-a9ca-38ffaa83db61",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/63b93455-6768-4cc7-baf3-7c3f9855bb96",
+      "image_id": "63b93455-6768-4cc7-baf3-7c3f9855bb96",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:51.973000+00:00",
+        "created_at": "2026-11-16T21:34:31.363000+00:00",
         "error_code": null,
-        "image_id": "2a31a8d7-205f-4366-a9ca-38ffaa83db61",
-        "job_id": "f47a7349-c08f-4fe7-b5be-0c59953aa674",
-        "lease_owner": "dc9b594d6c5146ccb62250f6bbd1e0bb",
-        "lease_until": "2026-11-15T14:46:37.203000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "63b93455-6768-4cc7-baf3-7c3f9855bb96",
+        "job_id": "7e25b1d7-2900-4494-969d-8fa23602988a",
+        "lease_owner": "3bda2384ded94e97b7bacc235b574f36",
+        "lease_until": "2026-11-16T21:35:16.954000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.549,
+          "duration_seconds": 0.965,
           "image_size": [
             618,
             927
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "É ~ A BECA WF WH PRADA CH A WO TE DP MD A, | .- ‘SA - C4 ~3 &,A*E + SDA .. A EY PS “O. NATURE",
+            "normalized": "É ~ A beca wf wh Prada ch a wo te dp md a, | .- ‘Sa - C4 ~3 &,a*e + sda .. a ey Ps “o. NATURE",
             "raw": "É ~ A beca wf wh Prada ch a wo te dp md a, | .- ‘Sa - C4 ~3 &,a*e + sda .. a ey Ps “o. NATURE",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -8640,8 +8620,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:52.909000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:33.154000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -8649,33 +8629,31 @@
       "kind": "authorized_photo",
       "expected_target": false,
       "detected_target": false,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/4adeafa4-de02-4d4b-a071-ab8758741d0f",
-      "image_id": "4adeafa4-de02-4d4b-a071-ab8758741d0f",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/a3cfa2b6-0405-47c6-8fc2-d74c803c9677",
+      "image_id": "a3cfa2b6-0405-47c6-8fc2-d74c803c9677",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:54.417000+00:00",
+        "created_at": "2026-11-16T21:34:34.084000+00:00",
         "error_code": null,
-        "image_id": "4adeafa4-de02-4d4b-a071-ab8758741d0f",
-        "job_id": "e84d4012-c158-4701-8f74-735fa7aafd18",
-        "lease_owner": "eb5bd5db41434bdfac7e1cea2836cde0",
-        "lease_until": "2026-11-15T14:46:39.912000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "a3cfa2b6-0405-47c6-8fc2-d74c803c9677",
+        "job_id": "52f46e23-4c07-400c-89b2-6667fb71c684",
+        "lease_owner": "e861d7d50bff481bb230b8529048056d",
+        "lease_until": "2026-11-16T21:35:20.158000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 1.001,
+          "duration_seconds": 1.579,
           "image_size": [
             1280,
             853
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "A CI PE RA SE PA, ET OD EE A O ‘ EE MI E I ES “A J ¥ A Q 20 A É & O = ES AY A AS 4 PCE + A AE. © ISA ME A AE E AS E FY, AI E ITA. O DY A HE AE = A WEE BS SE GM AT A WOKE ER AOR I ERA 4% A EF E A I AE EE SY, A EU DUM AY. NE FRA MA EA AN TH WE SS KEYS CIT WE CS IRE X A E AE ITI SA SAN A A; VB: TO QA BE HT! SINE OS ABA £ HO TIRO) PA ON E PENE A RO À VÊ ES AM IS A ARE E VIE Y VY] [| A A",
+            "normalized": "a ci PE Ra se pa, et od ee A o ‘ ee mi E i es “a j ¥ a q 20 A É & o = ES ay A AS 4 pce + a ae. © isa me a ae E As e FY, ai E ita. o dy a he ae = A wee Bs se gm at a woke er aor i ERA 4% a ef e a i ae ee sy, a Eu dum ay. ne Fra MA Ea an th We ss keys cit we CS ire x a E AE iti SA SAN a a; VB: to qa Be ht! sine os ABA £ ho tiro) pa on E pene A Ro À vê es AM is A are E Vie Y Vy] [| A a",
             "raw": "a ci PE Ra se pa, et od ee A o ‘ ee mi E i es “a j ¥ a q 20 A É & o = ES ay A AS 4 pce + a ae. © isa me a ae E As e FY, ai E ita. o dy a he ae = A wee Bs se gm at a woke er aor i ERA 4% a ef e a i ae ee sy, a Eu dum ay. ne Fra MA Ea an th We ss keys cit we CS ire x a E AE iti SA SAN a a; VB: to qa Be ht! sine os ABA £ ho tiro) pa on E pene A Ro À vê es AM is A are E Vie Y Vy] [| A a",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -10018,8 +9996,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:56.081000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:37.016000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -10027,35 +10005,31 @@
       "kind": "digitally_edited",
       "expected_target": true,
       "detected_target": false,
-      "expected_state": "corresponde",
-      "observed_state": "corresponde",
-      "detail_url": "http://127.0.0.1:8080/images/b464bd2a-4633-4a78-8344-871b18c31543",
-      "image_id": "b464bd2a-4633-4a78-8344-871b18c31543",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/669eaa36-4a91-4a38-a22f-5dffa06e4cfd",
+      "image_id": "669eaa36-4a91-4a38-a22f-5dffa06e4cfd",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:45:57.005000+00:00",
+        "created_at": "2026-11-16T21:34:39.359000+00:00",
         "error_code": null,
-        "image_id": "b464bd2a-4633-4a78-8344-871b18c31543",
-        "job_id": "b4cf22ae-b47b-4b4d-950d-79ed50f9c4a0",
-        "lease_owner": "b38b311114f045c18c88ed1f9cf9cde1",
-        "lease_until": "2026-11-15T14:46:43.084000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "669eaa36-4a91-4a38-a22f-5dffa06e4cfd",
+        "job_id": "bd8e8d14-f440-4efb-91c8-d44ad0ea47bf",
+        "lease_owner": "88960b5296e34574b37d0eb014474ee9",
+        "lease_until": "2026-11-16T21:35:26.024000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 1.188,
+          "duration_seconds": 1.505,
           "image_size": [
             1086,
             1448
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 01"
-            ],
-            "normalized": "“A W I > « SS - IF SIE ET A. A7 & 4 ER A WW, AY “A E BD X % N O 22 + X NAS A [O MR 1 AN 2 EM. — E OG E TE EN A A VASO 01 O VN OM MO “SA SE A",
+            "normalized": "“a w i > « ss - if Sie et A. a7 & 4 ER A Ww, ay “A E bd x % N o 22 + x Nas a [o MR 1 AN 2 em. — E og E TE en a A VASO 01 o VN OM mo “sa Se A",
             "raw": "“a w i > « ss - if Sie et A. a7 & 4 ER A Ww, ay “A E bd x % N o 22 + x Nas a [o MR 1 AN 2 em. — E og E TE en a A VASO 01 o VN OM mo “sa Se A",
-            "state": "corresponde"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -10598,8 +10572,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:45:59.467000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:42.861000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -10607,33 +10581,31 @@
       "kind": "digitally_edited",
       "expected_target": true,
       "detected_target": false,
-      "expected_state": "diverge",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/14c9be0d-f3e8-45b0-bcbf-750d5918a02e",
-      "image_id": "14c9be0d-f3e8-45b0-bcbf-750d5918a02e",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/bb90dbda-e22b-444e-aff3-628c5b548e65",
+      "image_id": "bb90dbda-e22b-444e-aff3-628c5b548e65",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:46:01.620000+00:00",
+        "created_at": "2026-11-16T21:34:44.388000+00:00",
         "error_code": null,
-        "image_id": "14c9be0d-f3e8-45b0-bcbf-750d5918a02e",
-        "job_id": "529d2188-9acc-42fc-8589-f5e5dd21f02d",
-        "lease_owner": "935b4b4a51744e698c81dadce4fc09f2",
-        "lease_until": "2026-11-15T14:46:48.472000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "bb90dbda-e22b-444e-aff3-628c5b548e65",
+        "job_id": "7d6bf7f4-4c93-4fda-83d4-566fad464638",
+        "lease_owner": "6e71de4e38364fe1b84038002efbaee9",
+        "lease_until": "2026-11-16T21:35:29.867000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.705,
+          "duration_seconds": 1.136,
           "image_size": [
             1088,
             1445
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "— >» V | RY B , Z E S| ES IS) = E X H E | | X = NOV = | 2025, 09:27",
+            "normalized": "— >» v | ry b , z E S| es is) = E x H E | | x = Nov = | 2025, 09:27",
             "raw": "— >» v | ry b , z E S| es is) = E x H E | | x = Nov = | 2025, 09:27",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -10906,8 +10878,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:46:04.374000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:46.262000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -10915,19 +10887,19 @@
       "kind": "digitally_edited",
       "expected_target": true,
       "detected_target": true,
-      "expected_state": "ambíguo",
-      "observed_state": "ambíguo",
-      "detail_url": "http://127.0.0.1:8080/images/3f6e4721-2a2f-4f48-841a-1974ea9a9f5f",
-      "image_id": "3f6e4721-2a2f-4f48-841a-1974ea9a9f5f",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/5d11c637-64fa-4e25-a0ab-dc943b7a48e8",
+      "image_id": "5d11c637-64fa-4e25-a0ab-dc943b7a48e8",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:46:06.229000+00:00",
+        "created_at": "2026-11-16T21:34:47.253000+00:00",
         "error_code": null,
-        "image_id": "3f6e4721-2a2f-4f48-841a-1974ea9a9f5f",
-        "job_id": "8efbd584-f6f0-48af-b699-bfb1e261b9dc",
-        "lease_owner": "bf06641071a54bed8902ebefe3d1e267",
-        "lease_until": "2026-11-15T14:46:51.377000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "5d11c637-64fa-4e25-a0ab-dc943b7a48e8",
+        "job_id": "95363d26-36b7-4467-8f35-ebeb5902d14f",
+        "lease_owner": "50075fd935274c1b850b9c1c71f6e74d",
+        "lease_until": "2026-11-16T21:35:33.270000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -10942,20 +10914,15 @@
               "confidence": 0.9391717910766602
             }
           ],
-          "duration_seconds": 0.57,
+          "duration_seconds": 0.776,
           "image_size": [
             1024,
             1536
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 01",
-              "VASO 02"
-            ],
-            "normalized": "I VASO 01 A VASO 02 À QS —— = =",
+            "normalized": "i VASO 01 a VASO 02 À QS —— = =",
             "raw": "i VASO 01 a VASO 02 À QS —— = =",
-            "state": "ambíguo"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -11078,8 +11045,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:46:07.109000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:49.405000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
@@ -11087,19 +11054,19 @@
       "kind": "digitally_edited",
       "expected_target": true,
       "detected_target": true,
-      "expected_state": "ilegível",
-      "observed_state": "ilegível",
-      "detail_url": "http://127.0.0.1:8080/images/664bdc78-8f5b-42b9-80b2-d119f6f3daaf",
-      "image_id": "664bdc78-8f5b-42b9-80b2-d119f6f3daaf",
+      "expected_state": null,
+      "observed_state": "texto reconhecido",
+      "detail_url": "http://127.0.0.1:8080/images/14d21fa2-5c26-4593-9478-5e42f1225a30",
+      "image_id": "14d21fa2-5c26-4593-9478-5e42f1225a30",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T14:46:08.733000+00:00",
+        "created_at": "2026-11-16T21:34:50.532000+00:00",
         "error_code": null,
-        "image_id": "664bdc78-8f5b-42b9-80b2-d119f6f3daaf",
-        "job_id": "76e0eeb6-88c5-46fa-ba4d-745eda4401de",
-        "lease_owner": "ab0ae717234a441290c4059916593d6d",
-        "lease_until": "2026-11-15T14:46:54.112000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "14d21fa2-5c26-4593-9478-5e42f1225a30",
+        "job_id": "6de2b536-13b5-4847-b3f3-9890ba57f593",
+        "lease_owner": "99c66a75d982426294397e52cce77c64",
+        "lease_until": "2026-11-16T21:35:36.409000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [
@@ -11114,17 +11081,15 @@
               "confidence": 0.7920936942100525
             }
           ],
-          "duration_seconds": 0.807,
+          "duration_seconds": 1.799,
           "image_size": [
             1086,
             1448
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
-            "normalized": "— IA LCA V ES =< =~ AY EN BRA + LAX A 29 A”, TO \\ A BL ME RY E ONE WAS AN X A VE NY AO BA AN VE GRÃO RX % « EN N AN NO EN IN",
+            "normalized": "— ia LCA v eS =< =~ ay EN Bra + Lax a 29 a”, To \\ a BL me RY e one WAS AN x A ve NY ao ba AN Ve Grão RX % « EN N AN No EN iN",
             "raw": "— ia LCA v eS =< =~ ay EN Bra + Lax a 29 a”, To \\ a BL me RY e one WAS AN x A ve NY ao ba AN Ve Grão RX % « EN N AN No EN iN",
-            "state": "ilegível"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -11567,10 +11532,10 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T14:46:10.092000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:34:53.474000+00:00",
+        "vase_id": "estufa-01"
       }
     }
   ],
-  "limits": "Convenience sample; no physical VASO labels, no mAP, no independent field accuracy claim. Errors are retained."
+  "limits": "Convenience sample; generic scene OCR; historical label states are not scored; no mAP, no independent field accuracy claim. Errors are retained."
 }

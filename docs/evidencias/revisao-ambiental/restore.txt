@@ -1,0 +1,84 @@
+{"mode": "import", "objects": 89, "hashes_verified": true}
+Restored to new volumes for sd-restore-review-9b0a43fc. Original project preserved. Configure a different PORT before starting restored nginx; prepare model volume separately.
+ Network sd-restore-review-9b0a43fc_backend Creating
+ Volume sd-restore-review-9b0a43fc_mongo Creating
+ Volume sd-restore-review-9b0a43fc_seaweed Creating
+ Volume sd-restore-review-9b0a43fc_mongo Creating
+ Network sd-restore-review-9b0a43fc_backend Creating
+ Volume sd-restore-review-9b0a43fc_seaweed Creating
+ Volume sd-restore-review-9b0a43fc_mongo Created
+ Volume sd-restore-review-9b0a43fc_seaweed Created
+ Volume sd-restore-review-9b0a43fc_seaweed Created
+ Volume sd-restore-review-9b0a43fc_mongo Created
+ Network sd-restore-review-9b0a43fc_backend Created
+ Network sd-restore-review-9b0a43fc_backend Created
+ Container sd-restore-review-9b0a43fc-seaweedfs-1 Creating
+ Container sd-restore-review-9b0a43fc-mongodb-1 Creating
+ Container sd-restore-review-9b0a43fc-seaweedfs-1 Created
+ Container sd-restore-review-9b0a43fc-mongodb-1 Created
+ Container sd-restore-review-9b0a43fc-seaweedfs-1 Starting
+ Container sd-restore-review-9b0a43fc-mongodb-1 Starting
+ Container sd-restore-review-9b0a43fc-seaweedfs-1 Started
+ Container sd-restore-review-9b0a43fc-mongodb-1 Started
+MongoNetworkError: connect ECONNREFUSED 127.0.0.1:27017
+MongoNetworkError: connect ECONNREFUSED 127.0.0.1:27017
+ sd-restore-review-9b0a43fc-mongodb-1 Copying C:\Users\rycha\OneDrive\Área de Trabalho\Trabalho de SD\backups\20261116T213538Z\mongo.archive to sd-restore-review-9b0a43fc-mongodb-1:/tmp/sd.archive
+ sd-restore-review-9b0a43fc-mongodb-1 Copied C:\Users\rycha\OneDrive\Área de Trabalho\Trabalho de SD\backups\20261116T213538Z\mongo.archive to sd-restore-review-9b0a43fc-mongodb-1:/tmp/sd.archive
+2026-11-16T21:36:23.202+0000	preparing collections to restore from
+2026-11-16T21:36:23.214+0000	reading metadata for measurements.vases from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.215+0000	reading metadata for measurements.ingestions from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.215+0000	reading metadata for measurements.readings from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.215+0000	reading metadata for media.images from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.215+0000	reading metadata for analysis.jobs from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.215+0000	reading metadata for measurements.sites from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.240+0000	restoring analysis.jobs from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.271+0000	restoring measurements.vases from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.281+0000	finished restoring measurements.vases (2 documents, 0 failures)
+2026-11-16T21:36:23.290+0000	finished restoring analysis.jobs (93 documents, 0 failures)
+2026-11-16T21:36:23.322+0000	restoring measurements.sites from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.342+0000	finished restoring measurements.sites (1 document, 0 failures)
+2026-11-16T21:36:23.380+0000	restoring measurements.ingestions from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.392+0000	finished restoring measurements.ingestions (392 documents, 0 failures)
+2026-11-16T21:36:23.455+0000	restoring measurements.system.buckets.readings from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.466+0000	finished restoring measurements.readings (13 documents, 0 failures)
+2026-11-16T21:36:23.501+0000	restoring media.images from archive '/tmp/sd.archive'
+2026-11-16T21:36:23.514+0000	finished restoring media.images (92 documents, 0 failures)
+2026-11-16T21:36:23.515+0000	no indexes to restore for collection measurements.ingestions
+2026-11-16T21:36:23.515+0000	restoring indexes for collection measurements.readings from metadata
+2026-11-16T21:36:23.515+0000	index: &idx.IndexDocument{Options:primitive.M{"name":"meta_1_captured_at_1", "v":2}, Key:primitive.D{primitive.E{Key:"meta", Value:1}, primitive.E{Key:"captured_at", Value:1}}, PartialFilterExpression:primitive.D(nil)}
+2026-11-16T21:36:23.515+0000	index: &idx.IndexDocument{Options:primitive.M{"name":"meta.vase_id_1_captured_at_1", "v":2}, Key:primitive.D{primitive.E{Key:"meta.vase_id", Value:1}, primitive.E{Key:"captured_at", Value:1}}, PartialFilterExpression:primitive.D(nil)}
+2026-11-16T21:36:23.515+0000	index: &idx.IndexDocument{Options:primitive.M{"name":"measurement_id_1", "v":2}, Key:primitive.D{primitive.E{Key:"measurement_id", Value:1}}, PartialFilterExpression:primitive.D(nil)}
+2026-11-16T21:36:23.515+0000	index: &idx.IndexDocument{Options:primitive.M{"name":"meta.site_id_1_captured_at_1", "v":2}, Key:primitive.D{primitive.E{Key:"meta.site_id", Value:1}, primitive.E{Key:"captured_at", Value:1}}, PartialFilterExpression:primitive.D(nil)}
+2026-11-16T21:36:23.515+0000	no indexes to restore for collection measurements.sites
+2026-11-16T21:36:23.515+0000	no indexes to restore for collection measurements.vases
+2026-11-16T21:36:23.515+0000	restoring indexes for collection media.images from metadata
+2026-11-16T21:36:23.515+0000	index: &idx.IndexDocument{Options:primitive.M{"name":"image_id_1", "unique":true, "v":2}, Key:primitive.D{primitive.E{Key:"image_id", Value:1}}, PartialFilterExpression:primitive.D(nil)}
+2026-11-16T21:36:23.515+0000	restoring indexes for collection analysis.jobs from metadata
+2026-11-16T21:36:23.515+0000	index: &idx.IndexDocument{Options:primitive.M{"name":"job_id_1", "unique":true, "v":2}, Key:primitive.D{primitive.E{Key:"job_id", Value:1}}, PartialFilterExpression:primitive.D(nil)}
+2026-11-16T21:36:23.515+0000	index: &idx.IndexDocument{Options:primitive.M{"name":"status_1_lease_until_1", "v":2}, Key:primitive.D{primitive.E{Key:"status", Value:1}, primitive.E{Key:"lease_until", Value:1}}, PartialFilterExpression:primitive.D(nil)}
+2026-11-16T21:36:23.515+0000	index: &idx.IndexDocument{Options:primitive.M{"name":"image_id_1_pipeline_version_1", "unique":true, "v":2}, Key:primitive.D{primitive.E{Key:"image_id", Value:1}, primitive.E{Key:"pipeline_version", Value:1}}, PartialFilterExpression:primitive.D(nil)}
+2026-11-16T21:36:23.813+0000	593 document(s) restored successfully. 0 document(s) failed to restore.
+ Volume sd-restore-review-9b0a43fc_auth Creating
+ Volume sd-restore-review-9b0a43fc_auth Creating
+ Volume sd-restore-review-9b0a43fc_auth Created
+ Volume sd-restore-review-9b0a43fc_auth Created
+ Container sd-restore-review-9b0a43fc-auth-run-cdfa08e05a22 Creating
+ Container sd-restore-review-9b0a43fc-auth-run-cdfa08e05a22 Created
+ Container sd-restore-review-9b0a43fc-auth-run-21a7c1ba0867 Creating
+ Container sd-restore-review-9b0a43fc-auth-run-21a7c1ba0867 Created
+ Volume sd-restore-review-9b0a43fc_web Creating
+ Volume sd-restore-review-9b0a43fc_web Creating
+ Volume sd-restore-review-9b0a43fc_web Created
+ Volume sd-restore-review-9b0a43fc_web Created
+ Container sd-restore-review-9b0a43fc-web-run-356512387886 Creating
+ Container sd-restore-review-9b0a43fc-web-run-356512387886 Created
+ Container sd-restore-review-9b0a43fc-web-run-4cd590dd984f Creating
+ Container sd-restore-review-9b0a43fc-web-run-4cd590dd984f Created
+ Container sd-restore-review-9b0a43fc-media-run-2ac40b697b84 Creating
+ Container sd-restore-review-9b0a43fc-media-run-2ac40b697b84 Created
+ Container sd-restore-review-9b0a43fc-measurements-run-0bb418aaa591 Creating
+ Container sd-restore-review-9b0a43fc-measurements-run-0bb418aaa591 Created
+ Container sd-restore-review-9b0a43fc-media-run-d3f1bfa30bd0 Creating
+ Container sd-restore-review-9b0a43fc-media-run-d3f1bfa30bd0 Created
+ Container sd-restore-review-9b0a43fc-analysis-run-39a0103c41e7 Creating
+ Container sd-restore-review-9b0a43fc-analysis-run-39a0103c41e7 Created

@@ -19,11 +19,11 @@ def main():
         assert condition, name
         checks.append(name)
         print('PASS '+name, flush=True)
-    body = {'vase_id': '01', 'sensor_id': 'edges', 'captured_at': '2026-01-01T00:00:00+00:00', 'source': 'simulated_scenario', 'temperature_c': 25, 'humidity_pct': 50}
+    body = {'site_id': 'estufa-01', 'sensor_id': 'edges', 'captured_at': '2026-01-01T00:00:00+00:00', 'source': 'simulated_scenario', 'temperature_c': 25, 'pressure_hpa': 1013.25, 'humidity_pct': 50}
     def reading(data, key=None): return requests.post(base+'/api/medicoes/readings', json=data, headers={**headers, 'Idempotency-Key': key or uuid.uuid4().hex}, timeout=15)
     check('timezone required by HTTP API', reading({**body, 'captured_at': '2026-01-01T00:00:00'}).status_code == 400)
     check('humidity bounded', reading({**body, 'humidity_pct': 101}).status_code == 400)
-    for field in ('temperature_c', 'humidity_pct'):
+    for field in ('temperature_c', 'humidity_pct', 'pressure_hpa'):
         for sign in (1, -1):
             response = reading({**body, field: sign*10**400})
             check('huge integer rejected '+field+' '+str(sign), response.status_code == 400 and response.json()['code'] == 'invalid_request' and response.json()['request_id'] == response.headers.get('X-Request-ID'))
@@ -31,25 +31,25 @@ def main():
         response = requests.get(base+route, params={'offset': 10**100}, headers=headers, timeout=15)
         check('huge pagination offset rejected '+route, response.status_code == 400 and response.json()['code'] == 'invalid_request')
     for value in (None, [], 123, {'$ne': None}):
-        check('vase type rejected '+repr(value), reading({**body, 'vase_id': value}).status_code == 400)
+        check('vase type rejected '+repr(value), reading({**body, 'site_id': value}).status_code == 400)
     for value in ([], 'invalid', 123):
         check('JSON object required '+repr(value), reading(value).status_code == 400)
     for value in (123, None, [], {}):
         response = requests.post(base+'/api/analises/jobs', headers=headers, json={'image_id': value}, timeout=15)
         check('image UUID type rejected '+repr(value), response.status_code == 400)
     for value in ('0001-01-01T00:00:00Z', '9999-12-31T23:59:59Z', '0001-01-01T00:00:00+03:00'):
-        response = requests.get(base+'/api/medicoes/nearest', headers=headers, params={'vase_id': '01', 'captured_at': value}, timeout=15)
+        response = requests.get(base+'/api/medicoes/nearest', headers=headers, params={'site_id': 'estufa-01', 'captured_at': value}, timeout=15)
         check('extreme date rejected '+value, response.status_code == 400)
     check('booleans rejected as readings', reading({**body, 'temperature_c': True}).status_code == 400)
     bad = requests.post(base+'/api/medicoes/readings', data=json.dumps({**body, 'temperature_c': float('nan')}), headers={**headers, 'Idempotency-Key': uuid.uuid4().hex, 'Content-Type': 'application/json'}, timeout=15)
     check('NaN rejected', bad.status_code == 400)
     check('pagination upper bound', requests.get(base+'/api/medicoes/readings?limit=101', headers=headers, timeout=10).status_code == 400)
-    first = reading({**body, 'capture_id': 'edges-shared'}, 'edges-2026-01-01-0')
+    first = reading({**body, 'capture_id': 'edges-shared'}, 'edges-environment-2026-01-01-0')
     first.raise_for_status()
-    later = reading({**body, 'captured_at': '2026-01-01T00:00:10+00:00'}, 'edges-2026-01-01-10')
+    later = reading({**body, 'captured_at': '2026-01-01T00:00:10+00:00'}, 'edges-environment-2026-01-01-10')
     later.raise_for_status()
-    def nearest(seconds, vase='01', capture=None):
-        response = requests.get(base+'/api/medicoes/nearest', headers=headers, params={'vase_id': vase, 'captured_at': f'2026-01-01T00:00:{seconds:02d}+00:00', 'capture_id': capture}, timeout=10)
+    def nearest(seconds, vase='estufa-01', capture=None):
+        response = requests.get(base+'/api/medicoes/nearest', headers=headers, params={'site_id': vase, 'captured_at': f'2026-01-01T00:00:{seconds:02d}+00:00', 'capture_id': capture}, timeout=10)
         response.raise_for_status()
         return response.json()
     for seconds in (0, 3, 5): check('nearest boundary '+str(seconds), nearest(seconds)['measurement']['measurement_id'] == first.json()['measurement_id'])
@@ -57,7 +57,7 @@ def main():
     check('different vase never matched', nearest(0, '02')['measurement'] is None)
     check('outside window returns none', nearest(16)['measurement'] is None)
     check('capture ID preserves temporal warning', nearest(20, capture='edges-shared')['temporal_warning'])
-    meta = {'vase_id': '01', 'captured_at': body['captured_at'], 'source': 'synthetic_fixture'}
+    meta = {'site_id': 'estufa-01', 'captured_at': body['captured_at'], 'source': 'synthetic_fixture'}
     key = 'edges-upload-'+uuid.uuid4().hex
     photo = Path('datasets/demo/fixture-01.png').read_bytes()
     oversized_capture = requests.post(base+'/api/midia/images', headers={**headers, 'Idempotency-Key': key+'-capture'}, data={**meta, 'capture_id': 'x'*129}, files={'image': ('photo.png', photo, 'image/png')}, timeout=30)

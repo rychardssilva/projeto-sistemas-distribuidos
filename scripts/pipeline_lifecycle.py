@@ -29,7 +29,7 @@ def main():
             time.sleep(1)
         raise TimeoutError('Pipeline lifecycle job did not finish')
     photo = Path('datasets/demo/fixture-02.png').read_bytes()
-    response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': 'lifecycle-'+uuid.uuid4().hex}, data={'vase_id': '01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('lifecycle.png', photo, 'image/png')}, timeout=30)
+    response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': 'lifecycle-'+uuid.uuid4().hex}, data={'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('lifecycle.png', photo, 'image/png')}, timeout=30)
     response.raise_for_status()
     image_id = response.json()['image_id']
     dc('stop', 'analysis-worker')

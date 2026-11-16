@@ -25,7 +25,7 @@ def main():
         for row in rows:
             response = page.goto(base+'/images/'+row['image_id'])
             assert response.status == 200
-            page.get_by_role('heading', name='Etiqueta: '+row['observed_state'], exact=True).wait_for()
+            page.get_by_role('heading', name='Texto reconhecido na cena', exact=True).wait_for()
             page.wait_for_function("document.querySelector('img.photo').complete && document.querySelector('img.photo').naturalWidth > 0")
             if row['kind'] == 'digitally_edited':
                 assert 'Foto modificada digitalmente (teste)' in page.inner_text('body')

@@ -48,10 +48,10 @@ Não use `down -v`. O nome técnico Compose `sd-vasos` permanece para preservar 
 
 ## Documentação e evidências antigas
 
-A suíte atual é `python -m scripts.review_suite`, com verificações locais, `environment_check`, `smoke` e `environment_browser`. Scripts antigos de falhas/recuperação que ainda usam `vase_id` permanecem como material histórico e não integram essa suíte. Antes de reutilizá-los no novo contrato, adapte os registros para `site_id` e forneça `pressure_hpa`. A existência de resultados antigos não comprova validação da nova versão.
+A suíte atual é `python -m scripts.review_suite`. A revisão geral adaptou os testes de API, falhas, recuperação e histórico de processamento para site_id e pressão. Os resultados da revisão ficam em evidencias/revisao-ambiental. Resultados de versões anteriores continuam históricos.
 
 Planos, sprints e avaliações anteriores descrevem a versão com vasos/etiquetas. As fotos autorizadas continuam disponíveis como exemplos, mas métricas de correspondência de etiquetas não validam o novo OCR genérico. Roteiros de etiquetas e o HTML para imprimir são materiais históricos opcionais, não critérios de aceitação atuais. A aprovação atual requer fotos de cenas variadas, inspeção humana do texto e objetos e associação temporal correta. Não se exige acerto de 100%.
 
-## Valida??o executada
+## Validação executada
 
-40 testes locais aprovados; sete verifica??es ambientais via API aprovadas, incluindo limites de press?o, repeti??o idempotente e local distinto sem associa??o. O fluxo completo de login, upload, bytes privados e infer?ncia YOLO/Tesseract passou em 19 verifica??es. Navegador Edge conferiu press?o na tabela, OCR gen?rico e apresenta??o m?vel sem rolagem horizontal. Simulador concluiu 120 leituras ambientais. Evid?ncias em `evidencias/ambiente/`, `evidencias/ambiente.json` e `evidencias/pytest.txt`. Uma primeira execu??o ap?s recriar servi?os encontrou roteamento transit?rio; o Nginx foi reiniciado e a su?te final passou. N?o se declara valida??o do hardware BME280.
+40 testes locais aprovados; sete verificações ambientais via API aprovadas, incluindo limites de pressão, repetição idempotente e local distinto sem associação. O fluxo completo de login, upload, bytes privados e inferência YOLO/Tesseract passou em 19 verificações. Navegador Edge conferiu pressão na tabela, OCR genérico e apresentação móvel sem rolagem horizontal. Simulador concluiu 120 leituras ambientais. Evidências em `evidencias/ambiente/`, `evidencias/ambiente.json` e `evidencias/pytest.txt`. Não se declara validação do hardware BME280.

@@ -1,0 +1,4 @@
+ Container sd-restore-review-9b0a43fc-seaweedfs-1 Stopping
+ Container sd-restore-review-9b0a43fc-mongodb-1 Stopping
+ Container sd-restore-review-9b0a43fc-mongodb-1 Stopped
+ Container sd-restore-review-9b0a43fc-seaweedfs-1 Stopped

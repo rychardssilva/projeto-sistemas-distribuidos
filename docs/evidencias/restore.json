@@ -1,17 +1,18 @@
 {
-  "project": "sd-restore-review-aada3a7b",
+  "project": "sd-restore-review-9b0a43fc",
   "counts_match": true,
   "counts": {
     "measurements": {
+      "ingestions": 392,
+      "readings": 392,
       "vases": 2,
-      "ingestions": 135,
-      "readings": 135
+      "sites": 1
     },
     "media": {
-      "images": 48
+      "images": 92
     },
     "analysis": {
-      "jobs": 48
+      "jobs": 93
     }
   },
   "objects_hash_verified": true,

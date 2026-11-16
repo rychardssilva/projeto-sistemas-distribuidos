@@ -16,7 +16,7 @@ def main():
     (work/'docs/evidencias').mkdir(parents=True)
     item = json.loads((root/'datasets/demo/manifest.json').read_text(encoding='utf-8'))[0]
     shutil.copy2(root/'datasets/demo'/item['file'], dataset/item['file'])
-    item['expected_state'] = 'intentional-negative-control'
+    item['scene_expected_state'] = 'intentional-negative-control'
     (dataset/'manifest.json').write_text(json.dumps([item]), encoding='utf-8')
     result = subprocess.run([sys.executable, '-X', 'utf8', '-m', 'scripts.evaluate', '--fresh'],
                             cwd=work, env={**os.environ, 'PYTHONPATH': str(root)},

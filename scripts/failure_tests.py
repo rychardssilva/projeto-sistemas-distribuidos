@@ -38,7 +38,7 @@ def main():
     fixture = Path('datasets/demo/fixture-02.png').read_bytes()
     key = 'failure-test-'+uuid.uuid4().hex
     def upload():
-        return client.post(base+'/api/midia/images', headers={'Idempotency-Key': key}, data={'vase_id': '01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('fixture.png', fixture, 'image/png')}, timeout=30)
+        return client.post(base+'/api/midia/images', headers={'Idempotency-Key': key}, data={'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('fixture.png', fixture, 'image/png')}, timeout=30)
     dc('stop', 'seaweedfs')
     try: check('S3 failure never reports ready', upload().status_code == 503)
     finally: dc('start', 'seaweedfs')

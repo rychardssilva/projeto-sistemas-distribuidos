@@ -8,7 +8,7 @@ from pathlib import Path
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    evidence = root/'docs/evidencias/revisao-02'
+    evidence = root/'docs/evidencias/revisao-ambiental'
     evidence.mkdir(parents=True, exist_ok=True)
     def run(args, name):
         result = subprocess.run(args, cwd=root, capture_output=True, text=True,

@@ -6,6 +6,8 @@
     "huge integer rejected temperature_c -1",
     "huge integer rejected humidity_pct 1",
     "huge integer rejected humidity_pct -1",
+    "huge integer rejected pressure_hpa 1",
+    "huge integer rejected pressure_hpa -1",
     "huge pagination offset rejected /api/medicoes/readings",
     "huge pagination offset rejected /api/midia/images",
     "huge pagination offset rejected /api/analises/jobs",
@@ -43,5 +45,5 @@
     "analysis refuses missing photo",
     "analysis refuses unavailable pipeline version"
   ],
-  "count": 42
+  "count": 44
 }

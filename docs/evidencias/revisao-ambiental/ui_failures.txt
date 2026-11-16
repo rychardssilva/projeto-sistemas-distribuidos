@@ -1,0 +1,13 @@
+PASS: 4 UI outage/recovery checks
+ Container sd-vasos-analysis-1 Stopping
+ Container sd-vasos-analysis-1 Stopped
+ Container sd-vasos-mongodb-1 Waiting
+ Container sd-vasos-mongodb-1 Healthy
+ Container sd-vasos-analysis-1 Starting
+ Container sd-vasos-analysis-1 Started
+ Container sd-vasos-measurements-1 Stopping
+ Container sd-vasos-measurements-1 Stopped
+ Container sd-vasos-mongodb-1 Waiting
+ Container sd-vasos-mongodb-1 Healthy
+ Container sd-vasos-measurements-1 Starting
+ Container sd-vasos-measurements-1 Started

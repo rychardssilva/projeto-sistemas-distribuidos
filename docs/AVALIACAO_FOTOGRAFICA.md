@@ -1,65 +1,26 @@
-> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+# Avaliação fotográfica
 
-# Avaliação fotográfica e material de demonstração
+Fonte: docs/evidencias/photo-evaluation.json. Origens e licenças em datasets/photos/manifest.json.
 
-15/11/2026. Conjunto: **12 fotografias autorizadas + 4 adaptações por IA**, além das 12 fixtures sintéticas anteriores. As 16 imagens foram processadas por OAuth/APIs, S3 privado, MongoDB, YOLO11n e Tesseract reais em tarefas novas.
+Resultados antigos são históricos. Sucesso técnico não garante reconhecimento correto; texto sem anotação prévia não tem precisão aferida.
 
-Fontes, autores, licenças, hashes, expectativas e prompts: [manifesto](../datasets/photos/manifest.json) e [atribuições](../datasets/photos/README.md). Originais 05/06/07: CC BY-SA 4.0; demais fontes: CC0. As adaptações usam apenas fontes CC0. O cenário tem horário simulado, não captura contemporânea.
-
-## Resultados separados
-
-| Grupo | Execuções técnicas | Estados de etiqueta corretos | TP / FN / FP / TN | Excluídos por incerteza |
+| Arquivo | Origem | Versão | Estado | OCR |
 |---|---|---|---|---|
-| authorized_photo | 12/12 | 12/12 | 5 / 2 / 0 / 4 | 1 |
-| digitally_edited | 4/4 | 3/4 | 2 / 2 / 0 / 0 | 0 |
+| photo-01.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | 4 “7 Pe oe Vy; q » dim * E o o if > me Ma Ca a7 ae ™~ = E Ge? antes) “Ca b © a (a À ay. mi É asp Ê my |
+| photo-02.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded |  /   /  d = E E — VÁ A sd?  /  4 Ti: f; 2025, 09:27 Nov 21, |
+| photo-03.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | REE Et NA e ai - 4 “a al pe 1 523 vb PA age E ee fe N é e A EN SS elec vs % no ie NA \ VN NE EAN NE à NES vão EN at NER REN AS AY. EN x N O NS |
+| photo-04.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | E E Eis 28] E = a = E i ae a o E: ARS = is li ies se ihe Bo É one E Pee , mie iia is kt at o E an E da He = i o peices ht Fx Re va othe es = ein oe sã ae E pn iy {sees a = a E em is E Sã E E Ea RS ca et E Hy E Er E A à a = END E Esto e Po Ega sé Ea Ea e ye Ay ER no " ee vad) ve Co ze = |
+| photo-05.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | E Fr 1 |
+| photo-06.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | Rat a REN We Kt E) fr  /  E ara + lg yy & Al as al Ji sq = SRY, Fe st A AS a “ag gs — Y i = I p é Ny bo XE hg ve [lhe er a? = EN af “ } po AA ew iy Be Sa sat be a a) ie y WA Zh \ With e q Pay Ay Fh pts = youd “4 Vis Dad ‘ /  4 A q” Ed é E ad ido ud wu) Pigs <> hog cm > x= GA o! a Me ma) n Gabe a ware us Pe aly q Já Pa i ce Ant wl At) tl, E tm y Wy a" do) '\ 84% we ike ta)! Ea qm ae) ig! VS My 4 wy, Ed) “4 Sl it Eos É re! Pes té EN UA] 1 A a\ LA Ya e AN ‘e te * “pelt % em EE = re) BE Vá « Md *, É qo wit... oes aoe E, “7 Es eas), a E As js Fey mat Fac Ge €. “5 _ ey ” WL "a va q more Mabie 4, aes ed têm / tt a Poço. E va pes b> eS |
+| photo-07.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | [Risse Ree SY Fi WAY = ew RAM 4 Ws ee ve Sl = Ar > = x > ze rm E PA À > à A Ee e — ASS A I pe ¥ Nj e say yf Y (AN (a) git w  /  a ri SN 7 / Lá ) a / > INGE q WB ; y “AO \ A Sh kas \ 4 Rome Á bs JR E “pr J Sto Tá <5 Na I, Ss VAI a E ad MR 78 ENE ed = PEA WN Prey a wt A ha; ZZ a ¢ A“ ad RR Y & a q NE (A es, aj id fy Es = Es) se Na 2. ao fs 2» im ~ aa? B es Pd A GS E ry tas E + EE vzs ar” sê e bt) me) Cg F Da ER as E “ss ARE FP. by Abe an |
+| photo-08.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | Edi Es e E SER pego A 44, >): a3) «cias A %y O) >) A) Wy Edo ay IN oe 49 4) ) J) sq sk S M © 7 ii ojos MA jess sree e & \ |
+| photo-09.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | (é a 43 sXe 3. 11 Ae it as E rt E due re z Tia: = Q E sm i aie AS Ne re Ste: 4 ae % te us 7 Ro Ro th oe ta A ale Cara eae a) 26.9 eI Ae dg aN Sã A, a E; so Ls id en + A bees pth Bip a GE iy wifi a Gh dx x va igs E a En ing o a tata M4 Fr ad pr wr A avi w mes aa et VA gs irs cor amo Ae RE = ug e Pd E ada Co a jts Ea = Es Ye Bay Be ee Ea) “a EM o. iin eee sm Ea Er os (Sd Si; as ee Na ig: 7 Sain 7 Eae, Ná mens 6 ie News! gi a aie bs E fg ar $* Er os f By >" |
+| photo-10.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | + MA a aq * et Ao ENA a Mass <\/ |
+| photo-11.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | É ~ A beca wf wh Prada ch a wo te dp md a,  /  .- ‘Sa - C4 ~3 &,a*e + sda .. a ey Ps “o. NATURE |
+| photo-12.jpg | authorized_photo | scene-yolo11n-ocr-v2 | succeeded | a ci PE Ra se pa, et od ee A o ‘ ee mi E i es “a j ¥ a q 20 A É & o = ES ay A AS 4 pce + a ae. © isa me a ae E As e FY, ai E ita. o dy a he ae = A wee Bs se gm at a woke er aor i ERA 4% a ef e a i ae ee sy, a Eu dum ay. ne Fra MA Ea an th We ss keys cit we CS ire x a E AE iti SA SAN a a; VB: to qa Be ht! sine os ABA £ ho tiro) pa on E pene A Ro À vê es AM is A are E Vie Y Vy] [ /  A a |
+| edited-01.png | digitally_edited | scene-yolo11n-ocr-v2 | succeeded | “a w i > « ss - if Sie et A. a7 & 4 ER A Ww, ay “A E bd x % N o 22 + x Nas a [o MR 1 AN 2 em. — E og E TE en a A VASO 01 o VN OM mo “sa Se A |
+| edited-02.png | digitally_edited | scene-yolo11n-ocr-v2 | succeeded | — >» v  /  ry b , z E S /  es is) = E x H E  /   /  x = Nov =  /  2025, 09:27 |
+| edited-03.png | digitally_edited | scene-yolo11n-ocr-v2 | succeeded | i VASO 01 a VASO 02 À QS —— = = |
+| edited-04.png | digitally_edited | scene-yolo11n-ocr-v2 | succeeded | — ia LCA v eS =< =~ ay EN Bra + Lax a 29 a”, To \ a BL me RY e one WAS AN x A ve NY ao ba AN Ve Grão RX % « EN N AN No EN iN |
 
-**Interpretação:** nas 12 fotos originais não existe etiqueta VASO física. Acertar 12/12 estados ilegível significa não inventar esse padrão, não ler corretamente 12 etiquetas. Nas quatro montagens, 3/4 estados coincidiram; edited-02 possui VASO 02 visível, mas o OCR não o leu. Esse erro continua salvo e visível.
-
-A presença do objeto é a detecção de pelo menos uma classe vase ou potted plant. Nas fotos originais, 5/7 positivos claros foram detectados e 4/4 negativos não tiveram alvo detectado. photo-06 tem recipiente encoberto/incerto e não entra nessa métrica. Não há anotações de caixas, portanto não se calcula mAP. Trata-se de amostra pequena por conveniência, sem estimativa de generalização.
-
-## Comparação exploratória de limiares
-
-| Limiar | Fotos: TP/FN/FP/TN | Editadas: TP/FN/FP/TN |
-|---|---|---|
-| 0.1 | 5/2/0/4 | 2/2/0/0 |
-| 0.25 | 5/2/0/4 | 2/2/0/0 |
-| 0.4 | 5/2/0/4 | 2/2/0/0 |
-| 0.6 | 5/2/0/4 | 2/2/0/0 |
-
-Mantido limiar **0,25**: os quatro valores ensaiados tiveram a mesma classificação de presença nesta amostra. Não houve treinamento nem alteração dos pesos/pipeline. A comparação usa a mesma amostra e não é calibração independente de campo. Detecções e confianças de todos os ensaios estão em `evidencias/photo-thresholds.json`.
-
-## Imagens e resultados
-
-| Arquivo | Origem | Etiqueta esperada / observada | Alvo esperado / detectado | Duração | Abrir na aplicação |
-|---|---|---|---|---|---|
-| [photo-01.jpg](../datasets/photos/photo-01.jpg) | authorized_photo | ilegível / ilegível | True / False | 0.93 s | [detalhe](http://127.0.0.1:8080/images/52be0786-38c6-480b-ae52-254002735609) |
-| [photo-02.jpg](../datasets/photos/photo-02.jpg) | authorized_photo | ilegível / ilegível | True / False | 0.716 s | [detalhe](http://127.0.0.1:8080/images/694c7661-c28f-43c5-8200-4d30edca6f57) |
-| [photo-03.jpg](../datasets/photos/photo-03.jpg) | authorized_photo | ilegível / ilegível | True / True | 0.807 s | [detalhe](http://127.0.0.1:8080/images/b88a76b9-5dc6-427f-9fd6-a9489526f0e4) |
-| [photo-04.jpg](../datasets/photos/photo-04.jpg) | authorized_photo | ilegível / ilegível | True / True | 1.239 s | [detalhe](http://127.0.0.1:8080/images/0d05abad-5efa-44ee-84b7-57861e4fc0e4) |
-| [photo-05.jpg](../datasets/photos/photo-05.jpg) | authorized_photo | ilegível / ilegível | True / True | 0.61 s | [detalhe](http://127.0.0.1:8080/images/c6d1e8af-ca12-4542-9bcc-842f882b665e) |
-| [photo-06.jpg](../datasets/photos/photo-06.jpg) | authorized_photo | ilegível / ilegível | None / False | 1.655 s | [detalhe](http://127.0.0.1:8080/images/cb91c127-6c28-47c3-84db-ea9064cab5df) |
-| [photo-07.jpg](../datasets/photos/photo-07.jpg) | authorized_photo | ilegível / ilegível | True / True | 1.319 s | [detalhe](http://127.0.0.1:8080/images/9550cf35-c45d-4d78-8442-2de2a23c3ca8) |
-| [photo-08.jpg](../datasets/photos/photo-08.jpg) | authorized_photo | ilegível / ilegível | True / True | 0.854 s | [detalhe](http://127.0.0.1:8080/images/94f0eb27-d24b-4ed4-9d00-7c3ac6a0855d) |
-| [photo-09.jpg](../datasets/photos/photo-09.jpg) | authorized_photo | ilegível / ilegível | False / False | 1.39 s | [detalhe](http://127.0.0.1:8080/images/39e6b975-ac83-42b9-8837-7dd862438639) |
-| [photo-10.jpg](../datasets/photos/photo-10.jpg) | authorized_photo | ilegível / ilegível | False / False | 0.822 s | [detalhe](http://127.0.0.1:8080/images/c164b1b2-b825-4176-b8a6-52cdf9e88097) |
-| [photo-11.jpg](../datasets/photos/photo-11.jpg) | authorized_photo | ilegível / ilegível | False / False | 0.549 s | [detalhe](http://127.0.0.1:8080/images/2a31a8d7-205f-4366-a9ca-38ffaa83db61) |
-| [photo-12.jpg](../datasets/photos/photo-12.jpg) | authorized_photo | ilegível / ilegível | False / False | 1.001 s | [detalhe](http://127.0.0.1:8080/images/4adeafa4-de02-4d4b-a071-ab8758741d0f) |
-| [edited-01.png](../datasets/photos/edited-01.png) | digitally_edited | corresponde / corresponde | True / False | 1.188 s | [detalhe](http://127.0.0.1:8080/images/b464bd2a-4633-4a78-8344-871b18c31543) |
-| [edited-02.png](../datasets/photos/edited-02.png) | digitally_edited | diverge / ilegível | True / False | 0.705 s | [detalhe](http://127.0.0.1:8080/images/14c9be0d-f3e8-45b0-bcbf-750d5918a02e) |
-| [edited-03.png](../datasets/photos/edited-03.png) | digitally_edited | ambíguo / ambíguo | True / True | 0.57 s | [detalhe](http://127.0.0.1:8080/images/3f6e4721-2a2f-4f48-841a-1974ea9a9f5f) |
-| [edited-04.png](../datasets/photos/edited-04.png) | digitally_edited | ilegível / ilegível | True / True | 0.807 s | [detalhe](http://127.0.0.1:8080/images/664bdc78-8f5b-42b9-80b2-d119f6f3daaf) |
-
-## Reproduzir
-
-```powershell
-.venv\Scripts\python -X utf8 -m scripts.evaluate_photos
-.venv\Scripts\python -X utf8 -m scripts.photo_thresholds
-.venv\Scripts\python -X utf8 -m scripts.photo_report
-.venv\Scripts\python -X utf8 -m scripts.photo_demo_test
-```
-
-As fotos estão incluídas no repositório; não é necessário baixá-las novamente para apresentar. Para refazer o download, `prepare_photo_dataset` usa API oficial, verifica licença e hash de arquivos existentes; `finalize_photo_dataset` reaplica as anotações visuais já registradas. As quatro imagens de IA estão salvas, e os prompts permitem solicitar nova geração, mas não garantem reprodução idêntica.
-
-## Aceitação e próxima etapa humana
-
-A pendência de reunir pelo menos 12 fotografias autorizadas foi atendida. A avaliação de etiquetas em fotos físicas continua pendente: montagens digitais não a substituem. [Coleta e ensaio](COLETA_E_ENSAIO_DO_GRUPO.md) inclui 12 cenários, comandos, registro de autoria e roteiro de 10–15 minutos; [etiquetas imprimíveis](ETIQUETAS_PARA_IMPRIMIR.html) estão prontas. Não se declara ensaio do grupo realizado nem aprovação do professor.
+Coleta e ensaio: [guia](COLETA_E_ENSAIO_DO_GRUPO.md). Para nova avaliação: python -m scripts.evaluate_photos.
