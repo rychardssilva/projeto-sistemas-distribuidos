@@ -1,0 +1,1 @@
+PASS: pressão, cena com OCR genérico e apresentação móvel.

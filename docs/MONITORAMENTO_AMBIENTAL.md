@@ -38,7 +38,7 @@ docker compose up -d analysis-worker
 docker compose run --rm simulator
 ```
 
-O simulador gera 120 instantes de um local, separados por 10 segundos desde 14/11/2026 às 15h −03:00. A chave inclui o cenário BME280 v2, sem colidir com o cenário antigo. Para usar horário atual:
+O simulador gera 120 instantes de um local, separados por 10 segundos desde 14/11/2026 às 15h −03:00. A pressão parte de 1013,25 hPa, com passos de até 0,05 hPa por leitura e limites de 990 a 1030 hPa. O cenário padrão usa chaves BME280 v3; outros intervalos têm identificações próprias para evitar conflitos. Repetir um cenário mantém a idempotência. Quantidade e intervalo devem ser positivos, e o intervalo deve ser finito. Para usar horário atual:
 
 ```powershell
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 12 --interval 10

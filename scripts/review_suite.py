@@ -10,7 +10,7 @@ from pathlib import Path
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    suites = ['test_local', 'environment_check', 'smoke', 'environment_browser', 'api_edges', 'internal_checks', 'failure_tests', 'recovery_tests', 'pipeline_lifecycle', 'ui_failures', 'registration_browser_test']
+    suites = ['test_local', 'environment_check', 'simulator_check', 'smoke', 'environment_browser', 'api_edges', 'internal_checks', 'failure_tests', 'recovery_tests', 'pipeline_lifecycle', 'ui_failures', 'registration_browser_test']
     parser = argparse.ArgumentParser()
     parser.add_argument('--suites', nargs='+', choices=suites)
     parser.add_argument('--output', default='docs/evidencias/revisao', help='Evidence directory relative to the repository')

@@ -1,39 +1,35 @@
 {
   "dataset_type": "synthetic fixtures, not photographic accuracy",
   "fresh_jobs": true,
-  "run_key": "evaluation-3c2b33b56fb6a80d",
+  "run_key": "evaluation-3683a3502f64681d",
   "correct": 12,
   "total": 12,
   "results": [
     {
       "file": "fixture-01.png",
-      "expected": "corresponde",
-      "image_id": "24fe6a09-5868-4c92-af15-fbfeb8c35cba",
+      "expected": "texto reconhecido",
+      "image_id": "1d4c7e5e-c05c-4847-8ac1-d7dc8c77cfbd",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:11.128000+00:00",
+        "created_at": "2026-11-16T21:47:16.800000+00:00",
         "error_code": null,
-        "image_id": "24fe6a09-5868-4c92-af15-fbfeb8c35cba",
-        "job_id": "05af8bc2-24c4-45f4-b28f-e3f5cea4ea03",
-        "lease_owner": "e0182a855fcf4d70900b899dfa90e34c",
-        "lease_until": "2026-11-15T01:42:57.277000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "1d4c7e5e-c05c-4847-8ac1-d7dc8c77cfbd",
+        "job_id": "21f265b1-f6b0-4f78-b5f1-cd204c01d0ee",
+        "lease_owner": "efe7980fd67a4d25a5345a0596f3722e",
+        "lease_until": "2026-11-16T21:48:03.649000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.618,
+          "duration_seconds": 2.383,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 01"
-            ],
             "normalized": "VASO 01",
             "raw": "VASO 01",
-            "state": "corresponde"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -66,39 +62,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:13.130000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:47:21.485000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-02.png",
-      "expected": "diverge",
-      "image_id": "59bb6a91-8249-4a4c-ae2e-357bfce7e1b3",
+      "expected": "texto reconhecido",
+      "image_id": "c2696a02-9989-464f-8ffb-1277b4aa204b",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:13.668000+00:00",
+        "created_at": "2026-11-16T21:47:23.978000+00:00",
         "error_code": null,
-        "image_id": "59bb6a91-8249-4a4c-ae2e-357bfce7e1b3",
-        "job_id": "4c132c57-0332-4344-bb28-df1318ed89d9",
-        "lease_owner": "9550889ef540457ba329860863877746",
-        "lease_until": "2026-11-15T01:43:00.136000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "c2696a02-9989-464f-8ffb-1277b4aa204b",
+        "job_id": "19492354-674e-4530-9f33-4e6cec6886c2",
+        "lease_owner": "14ee9b8c8e6740c9b40fc8686cb03a5b",
+        "lease_until": "2026-11-16T21:48:10.495000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.392,
+          "duration_seconds": 0.656,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 02"
-            ],
             "normalized": "VASO 02",
             "raw": "VASO 02",
-            "state": "diverge"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -131,37 +123,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:15.774000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:47:26.567000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-03.png",
-      "expected": "ilegível",
-      "image_id": "74553f3d-5500-4cbe-9d7b-cb0d6cd26754",
+      "expected": "sem texto reconhecido",
+      "image_id": "b7344854-b9f2-42fb-b74d-5f5c023c05d8",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:16.188000+00:00",
+        "created_at": "2026-11-16T21:47:29.174000+00:00",
         "error_code": null,
-        "image_id": "74553f3d-5500-4cbe-9d7b-cb0d6cd26754",
-        "job_id": "844cb982-2350-4282-9f13-9fb967e927d2",
-        "lease_owner": "9752611241eb40fa9e219b94133c6b66",
-        "lease_until": "2026-11-15T01:43:02.780000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "b7344854-b9f2-42fb-b74d-5f5c023c05d8",
+        "job_id": "4b38427e-cb49-4a1f-94b0-32aaf2a3ed05",
+        "lease_owner": "2e2fa2479f304f29beadc6d9ae8afc87",
+        "lease_until": "2026-11-16T21:48:15.588000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.366,
+          "duration_seconds": 1.292,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
             "normalized": "",
             "raw": "",
-            "state": "ilegível"
+            "state": "sem texto reconhecido"
           },
           "ocr_words": [],
           "versions": {
@@ -173,40 +163,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:18.429000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:47:32.313000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-04.png",
-      "expected": "ambíguo",
-      "image_id": "ab2319a6-c780-4de3-9b6a-59b803df16eb",
+      "expected": "texto reconhecido",
+      "image_id": "8affb64d-3503-4d9e-882d-dfcd8cc9a052",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:21.157000+00:00",
+        "created_at": "2026-11-16T21:47:34.318000+00:00",
         "error_code": null,
-        "image_id": "ab2319a6-c780-4de3-9b6a-59b803df16eb",
-        "job_id": "f78d2290-1a41-4c69-af60-8ebdd6f4218d",
-        "lease_owner": "8c9293f654d041ad8027c0fbff00d327",
-        "lease_until": "2026-11-15T01:43:08.157000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "8affb64d-3503-4d9e-882d-dfcd8cc9a052",
+        "job_id": "73935f51-a942-430e-bb47-98087ae65be9",
+        "lease_owner": "4f9cd99a60194a33843dcca88d5622bf",
+        "lease_until": "2026-11-16T21:48:21.321000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.554,
+          "duration_seconds": 0.59,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 01",
-              "VASO 02"
-            ],
             "normalized": "VASO 01 VASO 02",
             "raw": "VASO 01 VASO 02",
-            "state": "ambíguo"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -259,39 +244,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:23.956000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:47:37.234000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-05.png",
-      "expected": "corresponde",
-      "image_id": "0675f84a-2b21-4602-b7c9-38e2bac20608",
+      "expected": "texto reconhecido",
+      "image_id": "111440d2-0ba2-4974-b2de-e8c1d8428097",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:25.989000+00:00",
+        "created_at": "2026-11-16T21:47:39.415000+00:00",
         "error_code": null,
-        "image_id": "0675f84a-2b21-4602-b7c9-38e2bac20608",
-        "job_id": "401a0b41-000b-4c8f-b782-db0f09ac7ecc",
-        "lease_owner": "134dce92276148dbb3266e3dc8bb89ca",
-        "lease_until": "2026-11-15T01:43:12.964000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "111440d2-0ba2-4974-b2de-e8c1d8428097",
+        "job_id": "315ece07-39c4-4959-b6f5-cc658afdce52",
+        "lease_owner": "a92f619194dd47d0a9c939a18ad257b2",
+        "lease_until": "2026-11-16T21:48:26.244000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.658,
+          "duration_seconds": 0.61,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 01"
-            ],
             "normalized": "VASO 01",
             "raw": "VASO 01",
-            "state": "corresponde"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -324,39 +305,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:28.863000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:47:42.165000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-06.png",
-      "expected": "diverge",
-      "image_id": "efd9380c-f913-40f5-bd36-194049e7ffaa",
+      "expected": "texto reconhecido",
+      "image_id": "66182262-9be1-4af1-b7ad-3a29d0afb144",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:30.768000+00:00",
+        "created_at": "2026-11-16T21:47:44.485000+00:00",
         "error_code": null,
-        "image_id": "efd9380c-f913-40f5-bd36-194049e7ffaa",
-        "job_id": "6b3fffdd-233a-48b4-82bd-d5baeb534461",
-        "lease_owner": "c3972b49f7e54b0388984e68c74fddae",
-        "lease_until": "2026-11-15T01:43:15.867000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "66182262-9be1-4af1-b7ad-3a29d0afb144",
+        "job_id": "a567452b-8098-44a1-a885-6bddabb6fc66",
+        "lease_owner": "0bc1f403e57a4d4b9297fe8dbfa2a18e",
+        "lease_until": "2026-11-16T21:48:31.173000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.423,
+          "duration_seconds": 0.692,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 02"
-            ],
             "normalized": "VASO 02",
             "raw": "VASO 02",
-            "state": "diverge"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -389,37 +366,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:31.529000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:47:47.224000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-07.png",
-      "expected": "ilegível",
-      "image_id": "2c326ba3-3a8b-4117-b499-b45e7cc3e631",
+      "expected": "sem texto reconhecido",
+      "image_id": "220e88d7-ce5f-437b-9e9c-4201d37d62ca",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:33.343000+00:00",
+        "created_at": "2026-11-16T21:47:49.456000+00:00",
         "error_code": null,
-        "image_id": "2c326ba3-3a8b-4117-b499-b45e7cc3e631",
-        "job_id": "cd17a5c0-264c-4c15-8e0d-3ff8593fae34",
-        "lease_owner": "5ef0402a5cc645fe989a9abfee821a76",
-        "lease_until": "2026-11-15T01:43:18.533000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "220e88d7-ce5f-437b-9e9c-4201d37d62ca",
+        "job_id": "d757feb7-089b-4aab-b426-7dc577ea9989",
+        "lease_owner": "5d9e7d2d73d6459fbb3df78cbc9de204",
+        "lease_until": "2026-11-16T21:48:36.233000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.838,
+          "duration_seconds": 2.652,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
             "normalized": "",
             "raw": "",
-            "state": "ilegível"
+            "state": "sem texto reconhecido"
           },
           "ocr_words": [],
           "versions": {
@@ -431,40 +406,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:34.606000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:47:54.268000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-08.png",
-      "expected": "ambíguo",
-      "image_id": "adef9207-845d-40d5-aa52-fbef43700895",
+      "expected": "texto reconhecido",
+      "image_id": "10006730-f6db-4a8f-9f34-5c01ac5215e7",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:35.913000+00:00",
+        "created_at": "2026-11-16T21:47:55.251000+00:00",
         "error_code": null,
-        "image_id": "adef9207-845d-40d5-aa52-fbef43700895",
-        "job_id": "93eeb86c-531c-4ef6-a466-1cd99647f9c4",
-        "lease_owner": "30ccda8ac2ac42628c1a0e1d058c1de0",
-        "lease_until": "2026-11-15T01:43:21.608000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "10006730-f6db-4a8f-9f34-5c01ac5215e7",
+        "job_id": "c14b4605-8b93-4546-af69-80d6efa041b8",
+        "lease_owner": "380b52cfe39c420e9fc07a0424474e4b",
+        "lease_until": "2026-11-16T21:48:41.274000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.378,
+          "duration_seconds": 1.303,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 01",
-              "VASO 02"
-            ],
             "normalized": "VASO 01 VASO 02",
             "raw": "VASO 01 VASO 02",
-            "state": "ambíguo"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -517,39 +487,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:37.233000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:47:58.116000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-09.png",
-      "expected": "corresponde",
-      "image_id": "c9d33630-53e9-4256-8e9b-c8ced27f2a25",
+      "expected": "texto reconhecido",
+      "image_id": "eff0bff9-220e-4a96-b438-d7a5423be34b",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:38.523000+00:00",
+        "created_at": "2026-11-16T21:48:00.458000+00:00",
         "error_code": null,
-        "image_id": "c9d33630-53e9-4256-8e9b-c8ced27f2a25",
-        "job_id": "305932da-70a4-40d2-b0d8-77f79d290321",
-        "lease_owner": "ace96613fc6f474394a527afa4d0d9e4",
-        "lease_until": "2026-11-15T01:43:24.237000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "eff0bff9-220e-4a96-b438-d7a5423be34b",
+        "job_id": "9da9b675-40d1-4410-ac3d-1eca6fa69f09",
+        "lease_owner": "1aaab02f3f0d4043a0e1e2fde3b7dd3c",
+        "lease_until": "2026-11-16T21:48:47.130000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.747,
+          "duration_seconds": 2.032,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 01"
-            ],
             "normalized": "VASO 01",
             "raw": "VASO 01",
-            "state": "corresponde"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -582,39 +548,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:40.242000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:48:04.626000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-10.png",
-      "expected": "diverge",
-      "image_id": "dc99f74a-5417-4851-b3e4-9fd79d9adf64",
+      "expected": "texto reconhecido",
+      "image_id": "0b1000b5-7902-4ce3-bc5c-fca019995979",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:41.109000+00:00",
+        "created_at": "2026-11-16T21:48:05.950000+00:00",
         "error_code": null,
-        "image_id": "dc99f74a-5417-4851-b3e4-9fd79d9adf64",
-        "job_id": "12e4c3c1-f27b-4258-8072-a8570d8453e0",
-        "lease_owner": "c1ab03623a69413d9d63c240fb4ff490",
-        "lease_until": "2026-11-15T01:43:27.246000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "0b1000b5-7902-4ce3-bc5c-fca019995979",
+        "job_id": "1e02e303-6826-4795-bcb1-63d6403225d8",
+        "lease_owner": "4eff808c8339469b8dcda2637e2f6877",
+        "lease_until": "2026-11-16T21:48:51.637000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.36,
+          "duration_seconds": 4.413,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 02"
-            ],
             "normalized": "VASO 02",
             "raw": "VASO 02",
-            "state": "diverge"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -647,37 +609,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:42.871000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:48:11.552000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-11.png",
-      "expected": "ilegível",
-      "image_id": "c05b95e0-3c3a-4378-8486-28591445316d",
+      "expected": "sem texto reconhecido",
+      "image_id": "6911530b-0566-45fd-a54c-9fad29d59a57",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:43.699000+00:00",
+        "created_at": "2026-11-16T21:48:13.629000+00:00",
         "error_code": null,
-        "image_id": "c05b95e0-3c3a-4378-8486-28591445316d",
-        "job_id": "481215cf-443c-4f1d-93ff-4ed04944b3fd",
-        "lease_owner": "4630c187cc674abaae876bc97e7baab5",
-        "lease_until": "2026-11-15T01:43:29.874000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "6911530b-0566-45fd-a54c-9fad29d59a57",
+        "job_id": "c5f0f92f-2904-45dd-9988-91f405cf41ae",
+        "lease_owner": "6d6c55aa33ec4cd9b4162555c0b491c5",
+        "lease_until": "2026-11-16T21:49:00.567000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.617,
+          "duration_seconds": 1.489,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [],
             "normalized": "",
             "raw": "",
-            "state": "ilegível"
+            "state": "sem texto reconhecido"
           },
           "ocr_words": [],
           "versions": {
@@ -689,40 +649,35 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:45.744000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:48:17.436000+00:00",
+        "vase_id": "estufa-01"
       }
     },
     {
       "file": "fixture-12.png",
-      "expected": "ambíguo",
-      "image_id": "76e27b7d-8153-48d7-959f-10ed3b93692e",
+      "expected": "texto reconhecido",
+      "image_id": "267b0463-197b-4bfd-a95e-78dc7c3aeab8",
       "job": {
         "attempts": 1,
-        "created_at": "2026-11-15T01:42:46.277000+00:00",
+        "created_at": "2026-11-16T21:48:18.963000+00:00",
         "error_code": null,
-        "image_id": "76e27b7d-8153-48d7-959f-10ed3b93692e",
-        "job_id": "583d839b-3a23-43aa-be39-ca7abf599deb",
-        "lease_owner": "5a67528a8c204d84b05f2669df13052a",
-        "lease_until": "2026-11-15T01:43:32.747000+00:00",
-        "pipeline_version": "yolo11n-ocr-v1",
+        "image_id": "267b0463-197b-4bfd-a95e-78dc7c3aeab8",
+        "job_id": "6ec85aed-6ff9-485a-9ff6-f806379bb36e",
+        "lease_owner": "5b01af8665ca4e89b51416033f7d79bc",
+        "lease_until": "2026-11-16T21:49:04.444000+00:00",
+        "pipeline_version": "scene-yolo11n-ocr-v2",
         "result": {
           "confidence_threshold": 0.25,
           "detections": [],
-          "duration_seconds": 0.405,
+          "duration_seconds": 2.168,
           "image_size": [
             1000,
             650
           ],
           "ocr": {
-            "expected": "VASO 01",
-            "labels": [
-              "VASO 01",
-              "VASO 02"
-            ],
             "normalized": "VASO 01 VASO 02",
             "raw": "VASO 01 VASO 02",
-            "state": "ambíguo"
+            "state": "texto reconhecido"
           },
           "ocr_words": [
             {
@@ -775,8 +730,8 @@
           }
         },
         "status": "succeeded",
-        "updated_at": "2026-11-15T01:42:48.409000+00:00",
-        "vase_id": "01"
+        "updated_at": "2026-11-16T21:48:22.039000+00:00",
+        "vase_id": "estufa-01"
       }
     }
   ]
