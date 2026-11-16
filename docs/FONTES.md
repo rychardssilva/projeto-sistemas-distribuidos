@@ -1,4 +1,15 @@
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
 # Fontes, atribuição e licenças
+
+## Referência ambiental BME280
+
+Documentação primária Bosch Sensortec consultada para a nova versão:
+
+- [Produto BME280](https://www.bosch-sensortec.com/en/products/environmental-sensors/humidity-sensors-bme280): grandezas, pressão 300–1100 hPa e temperatura −40 a 85 °C.
+- [Datasheet BME280](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf): especificações e condições das medições.
+
+O cenário de 990–1030 hPa é escolha do simulador, não dado coletado pelo Victor nem afirmação de calibração. Não foi usado driver de hardware nesta implementação. A umidade é relativa do ar, não umidade do solo.
 
 Registro de implementação em 14/11/2026. Nenhum código externo é apresentado como criação original do grupo. Código de integração escrito com auxílio de OpenAI Codex; revisão humana acadêmica pendente. Documentação consultada e APIs inspecionadas na instalação real. URLs de documentação Authlib retornaram 404 na ferramenta de navegação; contratos foram conferidos no código instalado da versão 1.6.5.
 

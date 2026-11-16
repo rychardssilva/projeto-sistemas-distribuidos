@@ -14,17 +14,19 @@ def main():
     p.add_argument('--interval', type=float, default=10)
     p.add_argument('--start', default='2026-11-14T15:00:00-03:00')
     p.add_argument('--realtime', action='store_true')
-    p.add_argument('--vase', choices=['01', '02'])
+    p.add_argument('--site', default='estufa-01')
     args = p.parse_args()
     import os
     base = os.getenv('MEASUREMENTS_URL', 'http://measurements:8000')
     rng, start = random.Random(args.seed), timestamp(args.start)
+    pressure = 1013.25
     token = service_token('simulator', 'measurements:write')
     for n in range(args.count):
-        vase = args.vase or ('01' if n % 2 == 0 else '02')
-        at = utcnow() if args.realtime else start+timedelta(seconds=(n if args.vase else n//2)*args.interval)
-        capture = str(uuid.uuid5(uuid.NAMESPACE_URL, f'{args.seed}/{vase}/{at.isoformat()}'))
-        body = {'vase_id': vase, 'sensor_id': 'simulator-01', 'captured_at': at.isoformat(), 'capture_id': capture, 'source': 'simulated' if args.realtime else 'simulated_scenario', 'temperature_c': round(rng.uniform(20, 30), 2), 'humidity_pct': round(rng.uniform(40, 80), 2)}
+        site = args.site
+        at = utcnow() if args.realtime else start+timedelta(seconds=n*args.interval)
+        capture = str(uuid.uuid5(uuid.NAMESPACE_URL, f'bme280-v3/{args.seed}/{site}/{at.isoformat()}'))
+        pressure = min(1030, max(990, pressure+rng.uniform(-0.05, 0.05)))
+        body = {'site_id': site, 'sensor_id': 'bme280-simulado-01', 'captured_at': at.isoformat(), 'capture_id': capture, 'source': 'simulated' if args.realtime else 'simulated_scenario', 'temperature_c': round(rng.uniform(20, 30), 2), 'humidity_pct': round(rng.uniform(40, 80), 2), 'pressure_hpa': round(pressure, 2)}
         for attempt in range(3):
             try:
                 response = requests.post(base+'/readings', json=body, headers={'Authorization': 'Bearer '+token, 'Idempotency-Key': capture}, timeout=10)
@@ -37,7 +39,7 @@ def main():
                 if attempt == 2: raise
                 time.sleep(attempt+1)
         else: raise RuntimeError('Authentication failed repeatedly')
-        print(f'{n+1}/{args.count}: {vase} {at.isoformat()}', flush=True)
+        print(f'{n+1}/{args.count}: {site} {at.isoformat()}', flush=True)
         if args.realtime: time.sleep(args.interval)
 
 if __name__ == '__main__': main()

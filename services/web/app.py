@@ -90,14 +90,14 @@ def create_app():
         return render_template('dashboard.html', readings=readings, images=images, jobs=jobs)
     @app.get('/readings')
     def readings():
-        filters = {k: v for k, v in request.args.items() if k in ('vase_id', 'from', 'to', 'offset') and v}
+        filters = {k: v for k, v in request.args.items() if k in ('site_id', 'from', 'to', 'offset') and v}
         data = call('measurements', '/readings', params=filters).json()
         return render_template('readings.html', data=data, filters=filters)
     @app.route('/images', methods=['GET', 'POST'])
     def images():
         if request.method == 'POST':
             upload = request.files['image']
-            response = call('media', '/images', method='POST', headers={'Idempotency-Key': request.form['upload_key']}, data={k: request.form[k] for k in ('vase_id', 'captured_at', 'source', 'capture_id')}, files={'image': (upload.filename, upload.stream, upload.mimetype)})
+            response = call('media', '/images', method='POST', headers={'Idempotency-Key': request.form['upload_key']}, data={k: request.form[k] for k in ('site_id', 'captured_at', 'source', 'capture_id')}, files={'image': (upload.filename, upload.stream, upload.mimetype)})
             image_id = response.json()['image_id']
             try: call('analysis', '/jobs', method='POST', json={'image_id': image_id})
             except (APIError, requests.RequestException): flash('Foto salva. A análise não foi iniciada; use “Solicitar análise” no detalhe.')
@@ -113,7 +113,7 @@ def create_app():
             if isinstance(exc, APIError) and exc.status < 500: raise exc
             flash(message)
         try:
-            match = call('measurements', '/nearest', params={k: photo[k] for k in ('vase_id', 'captured_at', 'capture_id') if photo.get(k)}).json()
+            match = call('measurements', '/nearest', params={'site_id': photo.get('site_id', photo.get('vase_id')), 'captured_at': photo['captured_at'], **({'capture_id': photo['capture_id']} if photo.get('capture_id') else {})}).json()
         except (APIError, requests.RequestException) as exc:
             partial_error(exc, 'Medições temporariamente indisponíveis. A foto permanece salva; atualize para consultar a associação.')
         try:

@@ -1,3 +1,5 @@
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
 # Checklist detalhado de todas as tarefas das sprints
 
 Itens transcritos do plano v4 sem alterar o original. Estados conservadores: quando não há ensaio individual, consta implementado sem validação, mesmo que um fluxo mais amplo tenha passado. Isso evita declarar cobertura inexistente. Evidências agrupadas por etapa não equivalem a certificação de todas as condições possíveis.

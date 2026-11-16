@@ -1,3 +1,5 @@
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
 # Testes e evidências
 
 **Escolha de perfil no cadastro:** 38 testes locais aprovados. Incluem operador com escopos de escrita, leitor sem escrita, rejeição de perfil desconhecido e campos de escopo arbitrários ignorados. Fluxos reais de cadastro, confirmação, login OAuth e permissões visuais conferidos para ambos os perfis no Edge. Evidências em `evidencias/cadastro-perfis/`; testes locais em `evidencias/pytest.txt`. Contas de teste preservadas. Os seis avisos de depreciação são da biblioteca Authlib.

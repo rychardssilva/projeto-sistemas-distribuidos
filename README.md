@@ -1,22 +1,12 @@
-# Vasos — Sistemas Distribuídos
+# Observatório Ambiental — Sistemas Distribuídos
 
-**Primeira vez com o projeto? Comece pelo [LEIA-ME — instalação e uso passo a passo](LEIA-ME.md).**
+Aplicação acadêmica Python para relacionar fotos de cenas e condições ambientais de plantas pelo local e horário. Simula as três grandezas do BME280: temperatura do ar (°C), umidade relativa (%) e pressão atmosférica (hPa). YOLO detecta objetos e Tesseract lê texto na imagem inteira, sem exigir etiquetas ou vasos.
 
-Para entender quais arquivos fazem parte da execução e quais são auxiliares, veja [Arquivos e funcionamento](docs/ARQUIVOS_E_FUNCIONAMENTO.md).
+Comece pelo [LEIA-ME](LEIA-ME.md). A [especificação atual](docs/MONITORAMENTO_AMBIENTAL.md) explica unidades, contratos, compatibilidade e atualização de uma instalação existente.
 
-**Visualizar usuários:** abra `.local/banco/usuarios.html` no navegador. O serviço auth mantém a lista e um espelho SQLite local atualizados automaticamente. Veja [como funciona o espelho](docs/ESPELHO_DO_BANCO.md).
+## Instalação
 
-Aplicação acadêmica local com cinco serviços Python/Flask, OAuth 2.0/Authlib, MongoDB time series, fotografias privadas em SeaweedFS S3, YOLO11n/Tesseract e Nginx. Sensores simulados, sem hardware ou dependência do Victor.
-
-**Estado:** fluxo principal executado com integrações reais. Entregues e avaliadas **12 fotografias autorizadas + 4 adaptações por IA**, além das fixtures anteriores. Veja [resultados, erros e links para abrir cada foto](docs/AVALIACAO_FOTOGRAFICA.md). Etiquetas físicas e revisão/ensaio humano ainda precisam de validação; montagens digitais não substituem essa etapa. Consulte o [relatório de cumprimento](docs/RELATORIO_FINAL_DE_CUMPRIMENTO.md).
-
-Repositório privado: https://github.com/rychardssilva/projeto-sistemas-distribuidos. Sem implantação na internet.
-
-**Cadastro disponível:** use “Criar conta” na página inicial ou no login. No cadastro, escolha operador (consulta e escrita) ou leitor (consulta). Entre pelo botão correspondente ao perfil escolhido. Nomes têm 3–32 caracteres e senhas 12–128 caracteres, com confirmação. A conta `operador` existente mantém as operações de escrita. Veja a [decisão de cadastro e telas de acesso](docs/decisions/002-cadastro.md).
-
-## Iniciar
-
-Pré-requisitos: Docker Desktop em modo Linux com Compose; Python 3.12 para os scripts do host. Git e GitHub CLI são necessários apenas para versionamento. Mecanismo OCR, idiomas e bibliotecas dos serviços são instalados nos contêineres.
+Docker Desktop Linux com Compose e Python 3.12. Internet na preparação inicial. Não exige sensor físico, GPU nem API paga. Execute na pasta do projeto:
 
 ```powershell
 python scripts/configure.py
@@ -26,38 +16,35 @@ python scripts/bootstrap.py
 docker compose run --rm --no-deps analysis-worker python -m scripts.prepare_model
 docker compose up -d analysis-worker
 docker compose run --rm simulator
+Start-Process "http://127.0.0.1:8080"
 ```
 
-Abra **http://127.0.0.1:8080**. As senhas de demonstração estão apenas no arquivo local ignorado `.local/credentials.txt`. Escolha “Entrar como operador” para `operador` ou “Acesso de leitura” para `leitor`. Não compartilhe `.env`, `.local` ou backups.
-
-As 120 leituras do cenário começam em **14/11/2026 às 15:00:00 −03:00**, com dois vasos a cada dez segundos. Use esse relógio ao reutilizar fotos de demonstração; informe `reused_demo` ou `synthetic_fixture` como origem. Fotografias reais próprias usam seu horário de captura com fuso.
+O simulador gera 120 leituras de `estufa-01` a cada 10 segundos, começando em 14/11/2026 às 15h −03:00. Os valores são demonstrativos, sem calibração física. Para fotografar com leituras contemporâneas:
 
 ```powershell
+docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 12 --interval 10
+```
+
+Contas `operador` e `leitor`: senhas em `.local/credentials.txt`. Cadastro permite escolher os dois perfis; todos compartilham os dados do grupo. O operador envia fotos e solicita análises. A associação usa o local e a medição mais próxima em até cinco segundos; um `capture_id` compartilhado tem prioridade com alerta de diferença temporal. OCR não mede condições ambientais nem diagnostica plantas.
+
+## Uso diário
+
+```powershell
+docker compose up -d
 docker compose stop
-docker compose start
-docker compose logs --tail 100 analysis-worker
 ```
 
-Parar preserva dados. Não use `docker compose down -v` no fluxo normal.
+Não use `down -v` para desligar: remove volumes. O nome técnico `sd-vasos` é preservado para manter dados de instalações anteriores. Em `.env` existente, use `PIPELINE_VERSION=scene-yolo11n-ocr-v2` antes de reconstruir/reiniciar API e worker. A interface informa pressão não registrada em leituras antigas.
 
-## Verificar e recuperar
+Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho local](docs/ESPELHO_DO_BANCO.md) atualiza automaticamente. Não compartilhe `.env`, `.local`, bancos ou backups.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-dev.txt
-.venv\Scripts\python scripts/test_local.py
-.venv\Scripts\python -X utf8 -m scripts.smoke
-.venv\Scripts\python -X utf8 -m scripts.evaluate
-.venv\Scripts\python -X utf8 -m scripts.backup backup
-```
+## Documentos
 
-O backup pausa os escritores e retoma os serviços. Restaure somente em um projeto novo, conforme o guia; não sobrescreva a única cópia dos dados.
+- [Execução atual e BME280](docs/MONITORAMENTO_AMBIENTAL.md)
+- [Arquivos e suas funções](docs/ARQUIVOS_E_FUNCIONAMENTO.md)
+- [Backup e dependências](docs/DEPENDENCIAS_E_EXECUCAO.md)
+- [Fontes e licenças](docs/FONTES.md)
 
-- [Guia completo de dependências e execução](docs/DEPENDENCIAS_E_EXECUCAO.md)
-- [Relatório final de cumprimento](docs/RELATORIO_FINAL_DE_CUMPRIMENTO.md)
-- [Arquitetura](docs/ARQUITETURA.md), [API](docs/API.md) e [OpenAPI](docs/openapi.json)
-- [Testes e evidências](docs/TESTES.md), [roteiro de demonstração](docs/DEMONSTRACAO.md)
-- [Fontes e licenças](docs/FONTES.md), [avisos de autoria](NOTICE.md)
-- [Avaliação fotográfica](docs/AVALIACAO_FOTOGRAFICA.md), [coleta e ensaio do grupo](docs/COLETA_E_ENSAIO_DO_GRUPO.md), [etiquetas para imprimir](docs/ETIQUETAS_PARA_IMPRIMIR.html)
+Planos e evidências de vasos etiquetados são históricos. Fotos licenciadas permanecem exemplos de cenas, sem exigir etiquetas. O modelo pré-treinado pode falhar e só reconhece suas classes aprendidas. A validação de campo e o ensaio do grupo continuam necessários.
 
-Código próprio sob AGPL-3.0-or-later. Dependências e pesos mantêm suas respectivas licenças. O código foi desenvolvido com auxílio de OpenAI Codex e requer revisão humana para a entrega acadêmica.
+Código próprio AGPL-3.0-or-later, com auxílio de OpenAI Codex. Repositório privado; acesso local em http://127.0.0.1:8080, sem implantação externa.

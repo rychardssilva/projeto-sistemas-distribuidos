@@ -26,7 +26,7 @@ def finite(value, minimum=None, maximum=None):
     return value
 
 def correlate(readings, vase_id, captured_at, capture_id=None, window=5):
-    candidates = [r for r in readings if r['meta']['vase_id'] == vase_id]
+    candidates = [r for r in readings if r['meta'].get('site_id', r['meta'].get('vase_id')) == vase_id]
     shared = [r for r in candidates if capture_id and r.get('capture_id') == capture_id]
     def delta(r):
         dt = r['captured_at']

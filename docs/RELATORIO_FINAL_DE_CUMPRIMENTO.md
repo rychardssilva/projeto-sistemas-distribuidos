@@ -1,3 +1,5 @@
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
 # Relatório final de cumprimento — execução de implementação
 
 ## Identificação e resultado geral

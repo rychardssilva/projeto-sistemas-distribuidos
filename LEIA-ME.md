@@ -1,4 +1,6 @@
-# LEIA-ME — Como instalar e usar o projeto Vasos
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](docs/MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
+# LEIA-ME — Como instalar e usar o Observatório Ambiental
 
 Este guia explica como executar o projeto no Windows, mesmo para quem não conhece Docker. Os comandos abaixo são para o **PowerShell**.
 
@@ -6,7 +8,7 @@ Este guia explica como executar o projeto no Windows, mesmo para quem não conhe
 
 ## 1. O que é este projeto?
 
-O Vasos é um trabalho de Sistemas Distribuídos. Ele reúne fotografias de vasos de plantas, leituras simuladas de temperatura e umidade e resultados de reconhecimento de imagens e etiquetas, como “VASO 01”.
+O Observatório Ambiental reúne fotos de cenas e leituras simuladas de temperatura do ar, umidade relativa e pressão atmosférica, seguindo as grandezas do BME280. YOLO detecta objetos e Tesseract reconhece textos; não é necessário haver vaso ou etiqueta.
 
 Você acessa as telas pelo navegador. Por trás delas, programas separados cuidam do login, medições, fotografias e análises. O Docker mantém esses programas funcionando juntos.
 
@@ -136,7 +138,7 @@ O `-d` deixa os programas funcionando em segundo plano. Você pode continuar usa
 python scripts/bootstrap.py
 ```
 
-Prepara os dois usuários de demonstração, os vasos 01 e 02 e as estruturas necessárias. Aguarde a confirmação dos serviços. O script não apaga os dados existentes.
+Prepara os dois usuários de demonstração, o local estufa-01 e as estruturas necessárias. Aguarde a confirmação dos serviços. O script não apaga os dados existentes.
 
 ### 6.5. Preparar o modelo de reconhecimento
 
@@ -160,7 +162,7 @@ O worker executa as análises solicitadas pelo sistema em segundo plano.
 docker compose run --rm simulator
 ```
 
-Gera 120 leituras, divididas entre os vasos 01 e 02. O horário do cenário começa em **14/11/2026 às 15:00:00, fuso −03:00**. Não são medições capturadas agora por um sensor físico.
+Gera 120 leituras, divididas entre o local estufa-01. O horário do cenário começa em **14/11/2026 às 15:00:00, fuso −03:00**. Não são medições capturadas agora por um sensor físico.
 
 O simulador termina depois de enviar os dados. Repetir o mesmo cenário não duplica essas leituras. Ele não precisa ficar aberto durante o uso do site.
 
@@ -203,7 +205,7 @@ Para conhecer o sistema:
 
 1. Abra as medições e procure as leituras de 14/11/2026 do cenário.
 2. Entre como operador para enviar uma fotografia.
-3. Informe o vaso, horário e origem da imagem.
+3. Informe o local monitorado, horário e origem da imagem.
 4. Solicite a análise e consulte o resultado quando terminar.
 5. Observe as detecções, o texto reconhecido e a associação com a medição.
 
@@ -268,7 +270,7 @@ Acertos e erros de reconhecimento são registrados. As montagens são identifica
 Para gerar leituras com o horário atual e fotografar durante a execução:
 
 ```powershell
-docker compose run --rm simulator python -m simulator.run --realtime --vase 01 --count 12 --interval 10
+docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 12 --interval 10
 ```
 
 As leituras continuam simuladas, mas seus horários acompanham o momento da execução.
@@ -326,7 +328,7 @@ Para transferir dados existentes, siga a seção de backup e restauração do [g
 | Senha de demonstração desconhecida | Consulte `.local/credentials.txt`. Rodar `configure.py` novamente não redefine a senha. |
 | “Aguarde um minuto” | O limite de tentativas foi atingido; espere antes de tentar novamente. |
 | Modelo não encontrado ou worker reiniciando | Confira a etapa 6.5 e os logs do `analysis-worker`. |
-| Foto sem medição associada | Confira vaso, horário e fuso. A busca padrão aceita diferença de até cinco segundos quando não há identificação compartilhada. |
+| Foto sem medição associada | Confira local, horário e fuso. A busca padrão aceita diferença de até cinco segundos quando não há identificação compartilhada. |
 | OCR ilegível ou objeto não detectado | Pode ser uma limitação do reconhecimento, mesmo quando a tarefa termina corretamente. Confira a foto e os resultados. |
 | Tela antiga após atualização | Pressione Ctrl + F5. Se o código foi alterado, confirme que as imagens Docker foram reconstruídas e os serviços recriados. |
 | Pouco espaço ou preparação muito lenta | Consulte `docker system df`. Não apague volumes de dados para liberar espaço sem backup. |

@@ -28,7 +28,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--fresh', action='store_true', help='Create new images/jobs instead of reusing the evaluation IDs')
     args = parser.parse_args()
-    run_key = 'evaluation-'+secrets.token_hex(8) if args.fresh else 'evaluation-v1'
+    run_key = 'evaluation-'+secrets.token_hex(8) if args.fresh else 'scene-evaluation-v2'
     env = config()
     base = env['PUBLIC_URL']
     session = requests.Session()
@@ -37,7 +37,7 @@ def main():
     results = []
     for item in rows:
         with open(Path('datasets/demo')/item['file'], 'rb') as file:
-            response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': run_key+'-'+item['file']}, data={'vase_id': item['vase_id'], 'captured_at': item['captured_at'], 'source': 'synthetic_fixture'}, files={'image': (item['file'], file, 'image/png')}, timeout=30)
+            response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': run_key+'-'+item['file']}, data={'site_id': 'estufa-01', 'captured_at': item['captured_at'], 'source': 'synthetic_fixture'}, files={'image': (item['file'], file, 'image/png')}, timeout=30)
         response.raise_for_status()
         photo = response.json()
         job = session.post(base+'/api/analises/jobs', json={'image_id': photo['image_id']}, timeout=15)
@@ -49,7 +49,7 @@ def main():
             state = response.json()
             if state['status'] in ('failed', 'succeeded'): break
             time.sleep(2)
-        record = {'file': item['file'], 'expected': item['expected_state'], 'image_id': photo['image_id'], 'job': state}
+        record = {'file': item['file'], 'expected': 'texto reconhecido' if item.get('expected_text', '').strip() else 'sem texto reconhecido', 'image_id': photo['image_id'], 'job': state}
         results.append(record)
         print(item['file'], state['status'], state.get('result', {}).get('ocr', {}).get('state', ''), flush=True)
     correct = sum(r['job'].get('result', {}).get('ocr', {}).get('state') == r['expected'] for r in results)

@@ -89,7 +89,7 @@ services:
       <<: *auth-url
       ANALYSIS_SECRET: ${ANALYSIS_SECRET}
       MONGO_URI: mongodb://analysis:${ANALYSIS_DB_PASSWORD}@mongodb:27017/analysis
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-yolo11n-ocr-v1}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolo11n-ocr-v2}
     depends_on:
       mongodb: {condition: service_healthy}
   analysis-worker:
@@ -107,7 +107,7 @@ services:
       <<: *auth-url
       WORKER_SECRET: ${WORKER_SECRET}
       MONGO_URI: mongodb://analysis:${ANALYSIS_DB_PASSWORD}@mongodb:27017/analysis
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-yolo11n-ocr-v1}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolo11n-ocr-v2}
       YOLO_CONFIDENCE: ${YOLO_CONFIDENCE:-0.25}
       YOLO_MODEL: /models/yolo11n.pt
     volumes: [models:/models]

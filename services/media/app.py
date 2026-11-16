@@ -62,8 +62,8 @@ def create_app():
         if not key or len(key) > 128: raise ValueError('Idempotency-Key obrigatório')
         data = request.files['image'].read(10*1024*1024+1)
         mime = validate_image(data)
-        vase = request.form['vase_id']
-        if vase not in ('01', '02'): raise ValueError('Vaso desconhecido')
+        vase = request.form.get('site_id') or request.form.get('vase_id')
+        if vase not in ('estufa-01', '01', '02'): raise ValueError('Local monitorado desconhecido')
         source = request.form['source']
         if source not in ('own_photo', 'authorized_photo', 'reused_demo', 'synthetic_fixture', 'digitally_edited'): raise ValueError('Origem inválida')
         captured = timestamp(request.form['captured_at'])
@@ -78,7 +78,7 @@ def create_app():
             if doc and doc['status'] == 'ready': return clean(doc), 200
             if not doc:
                 image_id = str(uuid.uuid4())
-                doc = {'_id': control, 'image_id': image_id, 'vase_id': vase, 'capture_id': capture, 'captured_at': captured, 'uploaded_at': utcnow(), 'source': source, 'object_key': 'images/'+image_id, 'sha256': sha, 'size_bytes': len(data), 'content_type': mime, 'status': 'uploading', 'fingerprint': fingerprint}
+                doc = {'_id': control, 'image_id': image_id, 'site_id': vase, 'vase_id': vase, 'capture_id': capture, 'captured_at': captured, 'uploaded_at': utcnow(), 'source': source, 'object_key': 'images/'+image_id, 'sha256': sha, 'size_bytes': len(data), 'content_type': mime, 'status': 'uploading', 'fingerprint': fingerprint}
                 db.images.insert_one(doc)
             try:
                 s3.put_object(Bucket=bucket, Key=doc['object_key'], Body=data, ContentType=mime, Metadata={'sha256': sha})

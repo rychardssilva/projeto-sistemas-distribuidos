@@ -1,3 +1,5 @@
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
 # Avaliação fotográfica e material de demonstração
 
 15/11/2026. Conjunto: **12 fotografias autorizadas + 4 adaptações por IA**, além das 12 fixtures sintéticas anteriores. As 16 imagens foram processadas por OAuth/APIs, S3 privado, MongoDB, YOLO11n e Tesseract reais em tarefas novas.

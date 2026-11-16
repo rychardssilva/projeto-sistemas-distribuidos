@@ -57,14 +57,14 @@ def main():
     reader = login(base, 'leitor', env['READER_PASSWORD'])
     page = reader.get(base+'/images', timeout=15)
     check('reader actions hidden', 'Enviar fotografia' not in page.text)
-    denied = reader.post(base+'/images', data={'csrf': csrf(page), 'upload_key': str(uuid.uuid4()), 'vase_id': '01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture', 'capture_id': ''}, files={'image': ('fixture.png', (ROOT/'datasets/demo/fixture-01.png').read_bytes(), 'image/png')}, timeout=20)
+    denied = reader.post(base+'/images', data={'csrf': csrf(page), 'upload_key': str(uuid.uuid4()), 'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture', 'capture_id': ''}, files={'image': ('fixture.png', (ROOT/'datasets/demo/fixture-01.png').read_bytes(), 'image/png')}, timeout=20)
     check('reader write forbidden by API', denied.status_code == 403)
     token_response = requests.post(base+'/auth/oauth/token', auth=('simulator', env['SIMULATOR_SECRET']), data={'grant_type': 'client_credentials', 'scope': 'measurements:write'}, timeout=10)
     token_response.raise_for_status()
     token = token_response.json()['access_token']
     headers = {'Authorization': 'Bearer '+token, 'Idempotency-Key': 'smoke-'+uuid.uuid4().hex}
     check('simulator cannot read media', requests.get(base+'/api/midia/images', headers=headers, timeout=10).status_code == 403)
-    body = {'vase_id': '01', 'sensor_id': 'smoke', 'captured_at': '2026-11-14T15:00:00-03:00', 'temperature_c': 24.5, 'humidity_pct': 60, 'source': 'simulated_scenario'}
+    body = {'site_id': 'estufa-01', 'sensor_id': 'smoke', 'captured_at': '2026-11-14T15:00:00-03:00', 'temperature_c': 24.5, 'pressure_hpa': 1013.25, 'humidity_pct': 60, 'source': 'simulated_scenario'}
     def write(): return requests.post(base+'/api/medicoes/readings', headers=headers, json=body, timeout=20)
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool: responses = list(pool.map(lambda _: write(), range(4)))
     check('concurrent idempotent ingestion', all(r.status_code in (200, 201) for r in responses) and len({r.json()['measurement_id'] for r in responses}) == 1)
@@ -73,7 +73,7 @@ def main():
     page = operator.get(base+'/images', timeout=15)
     key = re.search(r'name="upload_key" value="([^"]+)"', page.text).group(1)
     photo = (ROOT/'datasets/demo/fixture-01.png').read_bytes()
-    upload = operator.post(base+'/images', data={'csrf': csrf(page), 'upload_key': key, 'vase_id': '01', 'captured_at': body['captured_at'], 'source': 'synthetic_fixture', 'capture_id': ''}, files={'image': ('fixture.png', photo, 'image/png')}, timeout=30)
+    upload = operator.post(base+'/images', data={'csrf': csrf(page), 'upload_key': key, 'site_id': 'estufa-01', 'captured_at': body['captured_at'], 'source': 'synthetic_fixture', 'capture_id': ''}, files={'image': ('fixture.png', photo, 'image/png')}, timeout=30)
     if upload.status_code != 200:
         print('Upload failure status:', upload.status_code, 'request_id:', upload.headers.get('X-Request-ID'))
     check('upload and collection detail', upload.status_code == 200 and '/images/' in upload.url and 'Associação temporal' in upload.text)
@@ -84,7 +84,7 @@ def main():
         if 'Análise · Concluída' in result.text: break
         if 'Análise · Falhou' in result.text: raise AssertionError('Analysis failed; inspect worker diagnostics')
         time.sleep(2)
-    check('real YOLO and Tesseract completed', 'Análise · Concluída' in result.text and 'Etiqueta: corresponde' in result.text)
+    check('real YOLO and Tesseract completed', 'Análise · Concluída' in result.text and 'Texto reconhecido na cena' in result.text)
     check('token absent from HTML', token not in result.text and 'access_token' not in result.text)
     logout = operator.post(base+'/logout', data={'csrf': csrf(result)}, timeout=15)
     logout = operator.post(logout.url, data={'csrf': csrf(logout), 'approve': 'yes'}, timeout=15)

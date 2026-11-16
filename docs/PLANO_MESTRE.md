@@ -1,3 +1,5 @@
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
 # Plano geral do projeto de Sistemas Distribuídos
 
 > Atualização de escopo posterior à entrega inicial: o usuário solicitou cadastro pelo site. A implementação e as regras de contas de leitura estão em [decisions/002-cadastro.md](decisions/002-cadastro.md). As restrições de cadastro nas seções originais abaixo são históricas e foram substituídas por essa solicitação.

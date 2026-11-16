@@ -34,7 +34,7 @@ def main():
         data = path.read_bytes()
         assert hashlib.sha256(data).hexdigest() == item['sha256']
         response = client.post(base+'/api/midia/images', headers={'Idempotency-Key': run+'-'+item['file']},
-                               data={k: item[k] for k in ('vase_id', 'captured_at', 'source')},
+                               data={'site_id': item.get('site_id', 'estufa-01'), **{k: item[k] for k in ('captured_at', 'source')}},
                                files={'image': (item['file'], data, 'image/png' if item['file'].endswith('.png') else 'image/jpeg')}, timeout=30)
         response.raise_for_status()
         image_id = response.json()['image_id']
@@ -50,7 +50,7 @@ def main():
         result = job.get('result', {})
         present = any(d['class'] in ('vase', 'potted plant') for d in result.get('detections', []))
         records.append({'file': item['file'], 'kind': item['kind'], 'expected_target': item['expected_target_present'],
-                        'detected_target': present, 'expected_state': item['expected_state'],
+                        'detected_target': present, 'expected_state': item.get('scene_expected_state'),
                         'observed_state': result.get('ocr', {}).get('state'),
                         'detail_url': base+'/images/'+image_id, 'image_id': image_id, 'job': job})
         output.write_text(json.dumps({'run': run, 'records': records}, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -63,11 +63,11 @@ def main():
             if r['expected_target'] is None: continue
             matrix[('TP' if r['detected_target'] else 'FN') if r['expected_target'] else ('FP' if r['detected_target'] else 'TN')] += 1
         groups[kind] = {'total': len(group), 'technical_success': sum(r['job']['status'] == 'succeeded' for r in group),
-                        'label_state_correct': sum(r['observed_state'] == r['expected_state'] for r in group),
+                        'scene_state_annotated': sum(r['expected_state'] is not None for r in group), 'label_state_correct': sum(r['expected_state'] is not None and r['observed_state'] == r['expected_state'] for r in group),
                         'target_presence_confusion': {k: matrix[k] for k in ('TP', 'FN', 'FP', 'TN')},
                         'uncertain_target_excluded': sum(r['expected_target'] is None for r in group)}
     report = {'run': run, 'finished_at_utc': datetime.now(timezone.utc).isoformat(), 'fresh_jobs': True,
-              'groups': groups, 'records': records, 'limits': 'Convenience sample; no physical VASO labels, no mAP, no independent field accuracy claim. Errors are retained.'}
+              'groups': groups, 'records': records, 'limits': 'Convenience sample; generic scene OCR; historical label states are not scored; no mAP, no independent field accuracy claim. Errors are retained.'}
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(groups, ensure_ascii=False))
     if any(r['job']['status'] != 'succeeded' for r in records):

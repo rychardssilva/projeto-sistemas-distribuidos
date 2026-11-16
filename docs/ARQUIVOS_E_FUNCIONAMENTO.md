@@ -1,3 +1,5 @@
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
 # Quais arquivos são necessários para funcionar?
 
 Esta revisão distingue execução, preparação, manutenção e evidências. Um arquivo que não participa de cada acesso ao site pode continuar importante para reinstalar, testar ou recuperar dados. Nenhum arquivo foi removido nesta revisão.

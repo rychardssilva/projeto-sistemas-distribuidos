@@ -10,9 +10,9 @@
     }
   ],
   "paths": {
-    "/api/medicoes/vases": {
+    "/api/medicoes/sites": {
       "get": {
-        "summary": "Listar vasos",
+        "summary": "Listar locais monitorados",
         "security": [
           {
             "oauth2": [
@@ -131,7 +131,7 @@
           },
           {
             "in": "query",
-            "name": "vase_id",
+            "name": "site_id",
             "schema": {
               "type": "string"
             }
@@ -448,7 +448,7 @@
         "parameters": [
           {
             "in": "query",
-            "name": "vase_id",
+            "name": "site_id",
             "required": true,
             "schema": {
               "type": "string"
@@ -1078,7 +1078,7 @@
                   },
                   "pipeline_version": {
                     "type": "string",
-                    "default": "yolo11n-ocr-v1"
+                    "default": "scene-yolo11n-ocr-v2"
                   }
                 }
               }
@@ -1450,20 +1450,18 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "vase_id",
+          "site_id",
           "captured_at",
           "sensor_id",
           "temperature_c",
           "humidity_pct",
-          "source"
+          "source",
+          "pressure_hpa"
         ],
         "properties": {
-          "vase_id": {
+          "site_id": {
             "type": "string",
-            "enum": [
-              "01",
-              "02"
-            ]
+            "description": "Local monitorado; inicialmente estufa-01"
           },
           "captured_at": {
             "type": "string",
@@ -1480,8 +1478,8 @@
           },
           "temperature_c": {
             "type": "number",
-            "minimum": -50,
-            "maximum": 100
+            "minimum": -40,
+            "maximum": 85
           },
           "humidity_pct": {
             "type": "number",
@@ -1494,6 +1492,12 @@
               "simulated",
               "simulated_scenario"
             ]
+          },
+          "pressure_hpa": {
+            "type": "number",
+            "minimum": 300,
+            "maximum": 1100,
+            "description": "Press?o atmosf?rica absoluta em hPa"
           }
         }
       },
@@ -1501,17 +1505,14 @@
         "type": "object",
         "required": [
           "image",
-          "vase_id",
+          "site_id",
           "captured_at",
           "source"
         ],
         "properties": {
-          "vase_id": {
+          "site_id": {
             "type": "string",
-            "enum": [
-              "01",
-              "02"
-            ]
+            "description": "Local monitorado; inicialmente estufa-01"
           },
           "captured_at": {
             "type": "string",

@@ -1,3 +1,5 @@
+> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
+
 # Banco de usuários visível na pasta do projeto
 
 O banco principal continua em `/data/auth.sqlite`, no volume Docker do serviço `auth`. O serviço publica um espelho em `.local/banco/auth.sqlite` e uma lista legível em `.local/banco/usuarios.html`, por meio de uma pasta montada no contêiner em `/espelho`.
