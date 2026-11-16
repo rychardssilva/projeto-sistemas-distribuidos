@@ -56,7 +56,10 @@ services:
       ANALYSIS_SECRET: ${ANALYSIS_SECRET}
       OPERATOR_PASSWORD: ${OPERATOR_PASSWORD}
       READER_PASSWORD: ${READER_PASSWORD}
-    volumes: [auth:/data]
+      AUTH_MIRROR_DIR: /espelho
+    volumes:
+      - auth:/data
+      - ./.local/banco:/espelho
   measurements:
     <<: *app
     command: [gunicorn, --bind, '0.0.0.0:8000', --workers, '1', --threads, '8', 'services.measurements.app:create_app()']

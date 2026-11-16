@@ -297,6 +297,8 @@ No Docker Desktop, o grupo principal é **sd-vasos**. Os grupos `sd-restore-*` e
 
 ## 12. Dados, backup e mudança de computador
 
+Para visualizar os usuários sem comandos SQL, abra `.local/banco/usuarios.html` no navegador. O serviço de autenticação mantém essa página e um espelho SQLite em `.local/banco/auth.sqlite`, atualizados após cadastros e a cada 10 segundos. A pasta aparece após iniciar a versão atual do serviço. Alterar a cópia não muda o sistema; com Docker parado, ela mostra o último estado exportado. Não compartilhe o SQLite, que contém dados de autenticação. Detalhes em [Espelho do banco](docs/ESPELHO_DO_BANCO.md).
+
 As contas, medições e fotos cadastradas ficam em volumes Docker. Não ficam automaticamente no GitHub nem dentro do ZIP do código.
 
 Para criar um backup, após preparar `.venv` como na seção 10:

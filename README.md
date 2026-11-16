@@ -4,6 +4,8 @@
 
 Para entender quais arquivos fazem parte da execução e quais são auxiliares, veja [Arquivos e funcionamento](docs/ARQUIVOS_E_FUNCIONAMENTO.md).
 
+**Visualizar usuários:** abra `.local/banco/usuarios.html` no navegador. O serviço auth mantém a lista e um espelho SQLite local atualizados automaticamente. Veja [como funciona o espelho](docs/ESPELHO_DO_BANCO.md).
+
 Aplicação acadêmica local com cinco serviços Python/Flask, OAuth 2.0/Authlib, MongoDB time series, fotografias privadas em SeaweedFS S3, YOLO11n/Tesseract e Nginx. Sensores simulados, sem hardware ou dependência do Victor.
 
 **Estado:** fluxo principal executado com integrações reais. Entregues e avaliadas **12 fotografias autorizadas + 4 adaptações por IA**, além das fixtures anteriores. Veja [resultados, erros e links para abrir cada foto](docs/AVALIACAO_FOTOGRAFICA.md). Etiquetas físicas e revisão/ensaio humano ainda precisam de validação; montagens digitais não substituem essa etapa. Consulte o [relatório de cumprimento](docs/RELATORIO_FINAL_DE_CUMPRIMENTO.md).

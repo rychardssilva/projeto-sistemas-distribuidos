@@ -19,6 +19,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from common.http import APIError, app_base
 from common.sessions import SQLiteSessions
+from services.auth.mirror import DatabaseMirror
 
 READ = 'measurements:read media:read analysis:read'
 ALL = READ + ' measurements:write media:write analysis:write'
@@ -68,6 +69,10 @@ def create_app(test_config=None):
         CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY,client_id TEXT,username TEXT,redirect_uri TEXT,scope TEXT,created REAL,code_challenge TEXT,code_challenge_method TEXT);
         CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,client_id TEXT,username TEXT,scope TEXT,expires REAL,revoked INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY,count INTEGER,reset REAL);''')
+    mirror_directory = os.getenv('AUTH_MIRROR_DIR')
+    mirror = DatabaseMirror(path, mirror_directory) if mirror_directory else None
+    if mirror:
+        mirror.start()
     def user(name):
         with db() as conn: row = conn.execute('SELECT * FROM users WHERE username=?', (name,)).fetchone()
         return User(dict(row)) if row else None
@@ -134,6 +139,8 @@ def create_app(test_config=None):
                 except sqlite3.IntegrityError:
                     message, status = 'Esse nome de usuário já está em uso. Escolha outro.', 409
                 else:
+                    if mirror:
+                        mirror.refresh()
                     session['registered'] = True
                     session.pop('authorize_query', None)
                     session.pop('username', None)
@@ -218,5 +225,7 @@ def create_app(test_config=None):
             for name, scope, grant_type in [('web', ALL, 'authorization_code'), ('simulator', 'measurements:write', 'client_credentials'), ('worker', 'media:read', 'client_credentials'), ('measurements', '', ''), ('media', '', ''), ('analysis', '', '')]:
                 secret = os.environ['WEB_CLIENT_SECRET' if name == 'web' else name.upper()+'_SECRET']
                 conn.execute('INSERT OR IGNORE INTO clients VALUES(?,?,?,?,?)', (name, generate_password_hash(secret), scope, grant_type, os.getenv('PUBLIC_URL', 'http://127.0.0.1:8080')+'/callback' if name == 'web' else ''))
+        if mirror:
+            mirror.refresh()
     app.seed = seed
     return app
