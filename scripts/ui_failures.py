@@ -1,9 +1,11 @@
 """Indisponibilidades reais não devem ocultar uma fotografia que ainda possa ser consultada."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import subprocess
 import time
 from pathlib import Path
-from scripts.smoke import config, login
+from scripts.support import config
+from scripts.smoke import login
 
 
 def main():
@@ -37,7 +39,7 @@ def main():
         else:
             raise RuntimeError(service+' did not recover')
         checks.append(service+' recovered without losing photo')
-    Path('docs/evidencias/ui-failures.json').write_text(json.dumps({'checks': checks, 'count': len(checks)}, indent=2), encoding='utf-8')
+    evidence_file('ui-failures.json').write_text(json.dumps({'checks': checks, 'count': len(checks)}, indent=2), encoding='utf-8')
     print('PASS: '+str(len(checks))+' UI outage/recovery checks')
 
 

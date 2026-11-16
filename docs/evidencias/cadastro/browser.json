@@ -1,8 +1,0 @@
-{
-  "cadastro": true,
-  "confirmacao_senha": true,
-  "login_oauth_nova_conta": true,
-  "acesso_somente_leitura": true,
-  "mobile_sem_rolagem_horizontal": true,
-  "conta_teste_preservada": "teste.cadastro.eebcd317"
-}

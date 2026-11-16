@@ -1,12 +1,13 @@
 """Verifica intervalos distintos e repetição idempotente no simulador real."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import os
 import secrets
 import subprocess
 from pathlib import Path
 import requests
-from scripts.evaluate import api_token
-from scripts.smoke import config
+from scripts.support import api_token
+from scripts.support import config
 
 
 def main():
@@ -19,7 +20,7 @@ def main():
         return response.json()['total']
     before=total()
     seed=secrets.randbelow(2**31)
-    folder=Path(os.getenv('SD_EVIDENCE_DIR', 'docs/evidencias/revisao-ambiental-02'))
+    folder=evidence_dir()
     folder.mkdir(parents=True,exist_ok=True)
     for number,interval in enumerate((10,20,20)):
         result=subprocess.run(['docker','compose','run','--rm','--no-deps','simulator','python','-m','simulator.run','--count','3','--seed',str(seed),'--interval',str(interval)],capture_output=True,text=True,encoding='utf-8',errors='replace')

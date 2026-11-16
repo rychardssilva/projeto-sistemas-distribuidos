@@ -1,11 +1,12 @@
 """Confere apresentação ambiental, pressão e análise genérica no navegador."""
+from scripts.support import evidence_dir, evidence_file
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from scripts.smoke import config
+from scripts.support import config
 
 def main():
     env=config()
-    folder=Path('docs/evidencias/ambiente');folder.mkdir(exist_ok=True)
+    folder=evidence_dir('ambiente')
     with sync_playwright() as p:
         browser=p.chromium.launch(channel='msedge',headless=True)
         page=browser.new_page(viewport={'width':1365,'height':900})

@@ -1,10 +1,11 @@
 """Verifica cadastro, login e visual responsivo no navegador com uma conta de teste."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import argparse
 import secrets
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from scripts.smoke import config
+from scripts.support import config
 
 
 def main():
@@ -12,7 +13,7 @@ def main():
     parser.add_argument('--role', choices=['operador', 'leitor'], default='leitor')
     role = parser.parse_args().role
     base = config()['PUBLIC_URL']
-    folder = Path('docs/evidencias/cadastro-perfis') / role
+    folder = evidence_dir('cadastro-perfis') / role
     folder.mkdir(parents=True, exist_ok=True)
     username = 'teste.cadastro.'+secrets.token_hex(4)
     password = secrets.token_urlsafe(24)

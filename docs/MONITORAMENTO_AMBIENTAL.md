@@ -48,12 +48,12 @@ docker compose run --rm simulator python -m simulator.run --realtime --site estu
 
 Não use `down -v`. O nome técnico Compose `sd-vasos` permanece para preservar os volumes existentes; ele não define o tema apresentado ao usuário.
 
-## Documentação e evidências antigas
+## Tecnologias e limites
 
-A suíte atual é `python -m scripts.review_suite`. A revisão geral adaptou os testes de API, falhas, recuperação e histórico de processamento para site_id e pressão. Os resultados da revisão ficam em evidencias/revisao-ambiental. Resultados de versões anteriores continuam históricos.
+Flask/Jinja apresentam páginas e APIs; Authlib implementa OAuth; MongoDB guarda séries temporais, metadados e tarefas; SeaweedFS guarda fotos por S3; SQLite guarda autenticação e sessões; Nginx encaminha requisições. YOLO11n/PyTorch e Tesseract executam no worker CPU. Docker Compose organiza serviços e volumes.
 
-Planos, sprints e avaliações anteriores descrevem a versão com vasos/etiquetas. As fotos autorizadas continuam disponíveis como exemplos, mas métricas de correspondência de etiquetas não validam o novo OCR genérico. Roteiros de etiquetas e o HTML para imprimir são materiais históricos opcionais, não critérios de aceitação atuais. A aprovação atual requer fotos de cenas variadas, inspeção humana do texto e objetos e associação temporal correta. Não se exige acerto de 100%.
+O ambiente usa um host, uma réplica por componente e dados compartilhados pelo grupo. Não oferece alta disponibilidade nem isolamento por organização. A ingestão usa um processo escritor por serviço; aumentar réplicas exige revisar os controles de concorrência. Sessões usam cookies opacos e tokens no servidor. Instalação pública exige revisão de HTTPS e configuração.
 
-## Validação executada
+O cadastro permite escolher operador ou leitor. A conta de operador pode escrever; leitor consulta. As contas iniciais são preparadas pelo bootstrap. O armazenamento e as análises têm estados separados, com tentativas e recuperação por lease. Não há transação distribuída entre MongoDB e S3.
 
-40 testes locais aprovados; sete verificações ambientais via API aprovadas, incluindo limites de pressão, repetição idempotente e local distinto sem associação. O fluxo completo de login, upload, bytes privados e inferência YOLO/Tesseract passou em 19 verificações. Navegador Edge conferiu pressão na tabela, OCR genérico e apresentação móvel sem rolagem horizontal. Simulador concluiu 120 leituras ambientais. Evidências em `evidencias/ambiente/`, `evidencias/ambiente.json` e `evidencias/pytest.txt`. Não se declara validação do hardware BME280.
+A verificação atual está em [TESTES.md](TESTES.md). Resultados são locais, em `.local/verificacoes`; relatórios antigos permanecem no histórico do Git. Hardware, precisão de campo e ensaio humano precisam de validação própria.

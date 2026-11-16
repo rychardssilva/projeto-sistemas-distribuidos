@@ -11,16 +11,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:36.309024+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "e865ef97fcec8c3558e8e49fc5904c1614bdf3448659fe7299b72b5dec482989",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-02.jpg",
@@ -34,16 +32,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:37.323945+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "38a37ff59ea0b99b22d092bd27304b89426e7b5a443dfb38c6f8f0a36bda2145",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-03.jpg",
@@ -57,16 +53,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:38.637036+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "45195cb3e00af56f03cabb071cba27cbc1e615e3d17e18f51cf092e601423889",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-04.jpg",
@@ -80,16 +74,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:39.356070+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "022e5396905dd2edcee5d21b5038afb0f651f8f8e1902462dd3c4c6b12ad10db",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-05.jpg",
@@ -103,16 +95,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:40.458920+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "832eff053bbfd041e32d81a6f4d6b034e9eb3e43c03c3e3e2e5115500e67f0c0",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-06.jpg",
@@ -126,16 +116,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:41.884287+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "1d080495da2920e942a02965d096334d5471b27a5b384cc6500603ce4049ad8c",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": null,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth. Container obscured/uncertain; excluded from target presence scoring, retained in technical and OCR evaluation."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth. Container obscured/uncertain; excluded from target presence scoring, retained in technical and OCR evaluation.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-07.jpg",
@@ -149,16 +137,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:43.360623+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "c9d4c3ffec88d52b12be4726f4af2828c564d8e77ff33d7ead939530d6d83037",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-08.jpg",
@@ -172,16 +158,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:45.093541+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "6223b4df701723b44bf1c06c33d0572c9ee3812b86679ec83ef3ee28981d90d6",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-09.jpg",
@@ -195,16 +179,14 @@
     "retrieved_at_utc": "2026-11-15T14:38:47.237000+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "20eeb0afd63e0d7ee49a762722b701a8cbe34b04e5b3e1e36918dbdf799231f8",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": false,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-10.jpg",
@@ -218,16 +200,14 @@
     "retrieved_at_utc": "2026-11-15T14:39:09.667362+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "f5eba6df974cc291232b9dafdd50ea09b673dc681ffca07071b712edd96c0fb1",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": false,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-11.jpg",
@@ -241,16 +221,14 @@
     "retrieved_at_utc": "2026-11-15T14:39:10.650222+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "378df4eb5942baf9c8d3e38ac45fcf6190aced37105b526b83eb72a54113fc75",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": false,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth. Original source already contains borders and the word NATURE; preserved."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth. Original source already contains borders and the word NATURE; preserved.",
+    "site_id": "estufa-01"
   },
   {
     "file": "photo-12.jpg",
@@ -264,16 +242,14 @@
     "retrieved_at_utc": "2026-11-15T14:39:11.800259+00:00",
     "modifications": "Wikimedia thumbnail when supplied; no local pixel edits",
     "sha256": "fa1f1fd2e94df1aa306cdc4f76e8cf7614e2bce49c0bbf7743ca45b427988b7f",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "reused_demo",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": false,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
-    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth."
+    "annotation_note": "No visible VASO number label. Target is vase OR potted plant; presence only, not bounding-box ground truth.",
+    "site_id": "estufa-01"
   },
   {
     "file": "edited-01.png",
@@ -287,22 +263,18 @@
     "retrieved_at_utc": "2026-11-15T14:38:36.309024+00:00",
     "modifications": "Generative AI edit: digital labels; other pixels may also differ. Not a physical capture.",
     "sha256": "2fc2bc594f594263d6a9e5fe28110328afc7e6af6e5707131b5d3743957e691c",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "digitally_edited",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [
-      "VASO 01"
-    ],
-    "expected_state": "corresponde",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
     "annotation_note": "Generated output visually checked before inference. Label text visible.",
     "parent_file": "photo-01.jpg",
     "generation_prompt": "Edit this licensed CC0 photo for an explicitly AI-edited computer-vision test fixture. Preserve the photograph composition, plants, pot and background as closely as possible. Add one white rectangular paper label to the visible front wall of the foreground pot at bottom center, with large clearly legible black sans-serif text exactly 'VASO 01'. Fit the label within the visible pot surface, natural slight perspective and light, no other changes, no additional text, no watermark. Output a single portrait image, maximum 1536 pixels tall. This is a digital compositing test, not documentary evidence.",
     "generation_tool": "built-in image_gen",
-    "license_note": "Underlying photo CC0; AI adaptation disclosed; original author did not create the added label."
+    "license_note": "Underlying photo CC0; AI adaptation disclosed; original author did not create the added label.",
+    "site_id": "estufa-01"
   },
   {
     "file": "edited-02.png",
@@ -316,22 +288,18 @@
     "retrieved_at_utc": "2026-11-15T14:38:37.323945+00:00",
     "modifications": "Generative AI edit: digital labels; other pixels may also differ. Not a physical capture.",
     "sha256": "70227aab1b0c7c101ff4a12b23cc8dcfe245e0fec634db991b19b8fbf74804fe",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "digitally_edited",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [
-      "VASO 02"
-    ],
-    "expected_state": "diverge",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
     "annotation_note": "Generated output visually checked before inference. Label text visible.",
     "parent_file": "photo-02.jpg",
     "generation_prompt": "Edit target: licensed CC0 photograph. Create explicitly AI-edited computer vision fixture. Preserve plant, terracotta pot, wall, framing, lighting and the original timestamp watermark. Add one white paper tag on a short stick planted in the soil, centered and facing the camera, with clear large bold black text exactly 'VASO 02'. Natural perspective, no other labels or added text. Output portrait maximum 1536 pixels tall. This is an artificial label insertion, not an authentic photographed label.",
     "generation_tool": "built-in image_gen",
-    "license_note": "Underlying photo CC0; AI adaptation disclosed; original author did not create the added label."
+    "license_note": "Underlying photo CC0; AI adaptation disclosed; original author did not create the added label.",
+    "site_id": "estufa-01"
   },
   {
     "file": "edited-03.png",
@@ -345,23 +313,18 @@
     "retrieved_at_utc": "2026-11-15T14:38:39.356070+00:00",
     "modifications": "Generative AI edit: digital labels; other pixels may also differ. Not a physical capture.",
     "sha256": "b902d63ab5aac95d5a6e2f800389a2ffd7302e53e31d839e27d4c340bfe97b60",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "digitally_edited",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [
-      "VASO 01",
-      "VASO 02"
-    ],
-    "expected_state": "ambíguo",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
     "annotation_note": "Generated output visually checked before inference. Label text visible.",
     "parent_file": "photo-04.jpg",
     "generation_prompt": "Edit target: licensed CC0 photograph of glass vase. Make an explicitly AI-edited OCR ambiguity test image. Preserve vase, white wall, table, portrait framing and light. Add two separate white paper cards standing on the table beside the vase, one on its left and one on its right. Left card text exactly 'VASO 01', right card text exactly 'VASO 02', each large black bold sans-serif and clearly readable. Both cards should be fully visible without blocking the vase. No other text. Output portrait maximum 1536 pixels tall. Digital test composition, not a real captured labeled scene.",
     "generation_tool": "built-in image_gen",
-    "license_note": "Underlying photo CC0; AI adaptation disclosed; original author did not create the added label."
+    "license_note": "Underlying photo CC0; AI adaptation disclosed; original author did not create the added label.",
+    "site_id": "estufa-01"
   },
   {
     "file": "edited-04.png",
@@ -375,19 +338,17 @@
     "retrieved_at_utc": "2026-11-15T14:38:38.637036+00:00",
     "modifications": "Generative AI edit: digital labels; other pixels may also differ. Not a physical capture.",
     "sha256": "e2f2562d7caf1ab9368bf916c5445bacdebeb6aa47c2fe18cefe1c3b4dd19512",
-    "vase_id": "01",
     "captured_at": "2026-11-14T15:00:00-03:00",
     "source": "digitally_edited",
     "time_note": "Scenario clock; not actual capture time",
     "expected_target_present": true,
-    "expected_labels": [],
-    "expected_state": "ilegível",
     "label_note": "No physical VASO label; unreadable state means no matching label pattern",
     "annotation_status": "visually_reviewed_by_assistant_before_inference",
     "annotation_note": "Generated output visually checked before inference. Number completely covered by tape.",
     "parent_file": "photo-03.jpg",
     "generation_prompt": "Edit target: CC0 photograph of a decorated ceramic vase. Create an explicitly AI-edited difficult OCR test. Preserve vase and all decoration, reflections, background, camera angle and framing. Add a small white paper label on the front upper third of the vase with gray faded text 'VASO 01', tilted about 25 degrees, partly obscured by a strip of opaque tape that covers the two digits completely. The visible label should read only 'VASO' with the number completely unreadable; this intentionally tests missing identification. Do not reveal the number elsewhere. No other added text. Portrait maximum 1536 pixels tall. Artificial label test, not documentary evidence.",
     "generation_tool": "built-in image_gen",
-    "license_note": "Underlying photo CC0; AI adaptation disclosed; original author did not create the added label."
+    "license_note": "Underlying photo CC0; AI adaptation disclosed; original author did not create the added label.",
+    "site_id": "estufa-01"
   }
 ]

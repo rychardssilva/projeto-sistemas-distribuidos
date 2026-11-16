@@ -10,15 +10,9 @@ from pathlib import Path
 import requests
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+from scripts.support import ROOT, config, csrf, evidence_file
 
-def config():
-    return dict(line.split('=', 1) for line in (ROOT/'.env').read_text().splitlines() if '=' in line and not line.startswith('#'))
 
-def csrf(response):
-    match = re.search(r'name="csrf" value="([^"]+)"', response.text)
-    assert match, f'CSRF form missing, status {response.status_code}'
-    return match.group(1)
 
 def login(base, username, password):
     browser = requests.Session()
@@ -57,7 +51,7 @@ def main():
     reader = login(base, 'leitor', env['READER_PASSWORD'])
     page = reader.get(base+'/images', timeout=15)
     check('reader actions hidden', 'Enviar fotografia' not in page.text)
-    denied = reader.post(base+'/images', data={'csrf': csrf(page), 'upload_key': str(uuid.uuid4()), 'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture', 'capture_id': ''}, files={'image': ('fixture.png', (ROOT/'datasets/demo/fixture-01.png').read_bytes(), 'image/png')}, timeout=20)
+    denied = reader.post(base+'/images', data={'csrf': csrf(page), 'upload_key': str(uuid.uuid4()), 'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture', 'capture_id': ''}, files={'image': ('fixture.png', (ROOT/'tests/fixtures/fixture-01.png').read_bytes(), 'image/png')}, timeout=20)
     check('reader write forbidden by API', denied.status_code == 403)
     token_response = requests.post(base+'/auth/oauth/token', auth=('simulator', env['SIMULATOR_SECRET']), data={'grant_type': 'client_credentials', 'scope': 'measurements:write'}, timeout=10)
     token_response.raise_for_status()
@@ -72,7 +66,7 @@ def main():
     check('idempotency conflict', conflict.status_code == 409)
     page = operator.get(base+'/images', timeout=15)
     key = re.search(r'name="upload_key" value="([^"]+)"', page.text).group(1)
-    photo = (ROOT/'datasets/demo/fixture-01.png').read_bytes()
+    photo = (ROOT/'tests/fixtures/fixture-01.png').read_bytes()
     upload = operator.post(base+'/images', data={'csrf': csrf(page), 'upload_key': key, 'site_id': 'estufa-01', 'captured_at': body['captured_at'], 'source': 'synthetic_fixture', 'capture_id': ''}, files={'image': ('fixture.png', photo, 'image/png')}, timeout=30)
     if upload.status_code != 200:
         print('Upload failure status:', upload.status_code, 'request_id:', upload.headers.get('X-Request-ID'))
@@ -89,6 +83,6 @@ def main():
     logout = operator.post(base+'/logout', data={'csrf': csrf(result)}, timeout=15)
     logout = operator.post(logout.url, data={'csrf': csrf(logout), 'approve': 'yes'}, timeout=15)
     check('logout clears both sessions', 'Entrar como operador' in logout.text)
-    (ROOT/'docs/evidencias/smoke.json').write_text(json.dumps({'checks': evidence, 'count': len(evidence), 'fixture': 'synthetic, not a real photograph'}, indent=2), encoding='utf-8')
+    evidence_file('smoke.json').write_text(json.dumps({'checks': evidence, 'count': len(evidence), 'fixture': 'synthetic, not a real photograph'}, indent=2), encoding='utf-8')
 
 if __name__ == '__main__': main()

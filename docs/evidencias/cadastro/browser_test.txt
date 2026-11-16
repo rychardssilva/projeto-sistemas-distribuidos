@@ -1,1 +1,0 @@
-Browser UI checks passed; screenshots saved without credentials.

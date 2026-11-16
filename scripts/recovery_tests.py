@@ -1,4 +1,5 @@
 """Testa confirmações interrompidas e encerramento real do worker em registros isolados de teste."""
+from scripts.support import evidence_dir, evidence_file
 import hashlib
 import json
 import subprocess
@@ -6,8 +7,8 @@ import time
 import uuid
 from pathlib import Path
 import requests
-from scripts.evaluate import api_token
-from scripts.smoke import config
+from scripts.support import api_token
+from scripts.support import config
 
 def inside(service, code):
     result = subprocess.run(['docker', 'compose', 'exec', '-T', service, 'python'], input=code, text=True, capture_output=True, check=True)
@@ -34,7 +35,7 @@ def main():
     replay = session.post(base+'/api/medicoes/readings', headers={'Idempotency-Key': key}, json=body, timeout=15)
     count = inside('measurements', f"from common.http import database\nprint(database('measurements').readings.count_documents({{'measurement_id':{mid!r}}}))\n")
     check('recovery between time-series write and confirmation', replay.json()['measurement_id'] == mid and count == '1')
-    photo = Path('datasets/demo/fixture-04.png').read_bytes()
+    photo = Path('tests/fixtures/fixture-04.png').read_bytes()
     response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': key}, data={'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('recovery.png', photo, 'image/png')}, timeout=20)
     response.raise_for_status()
     image_id = response.json()['image_id']
@@ -65,6 +66,6 @@ def main():
         modified = inside('analysis', f"from common.http import database\nr=database('analysis').jobs.update_one({{'job_id':{job_id!r},'lease_owner':{old_owner!r},'status':'running'}},{{'$set':{{'error_code':'stale-writer-test'}}}})\nprint(r.modified_count)\n")
         check('stale worker cannot overwrite new result', modified == '0')
     finally: dc('start', 'analysis-worker')
-    Path('docs/evidencias/recovery.json').write_text(json.dumps({'checks': evidence, 'job_id': job_id, 'attempts': state['attempts']}, indent=2))
+    evidence_file('recovery.json').write_text(json.dumps({'checks': evidence, 'job_id': job_id, 'attempts': state['attempts']}, indent=2))
 
 if __name__ == '__main__': main()

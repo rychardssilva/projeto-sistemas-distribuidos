@@ -1,9 +1,0 @@
-{
-  "checks": [
-    "tempo",
-    "capture_id",
-    "lista_sem_misturar_locais"
-  ],
-  "registro_legado": "4ea34e04-812e-474d-8905-356920cbab0e",
-  "pressao_nao_inventada": true
-}

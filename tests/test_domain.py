@@ -1,7 +1,7 @@
 import io
 import pytest
 from PIL import Image
-from common.domain import correlate, finite, label_check, timestamp
+from common.domain import correlate, finite, timestamp
 from services.media.app import validate_image
 
 def reading(seconds, vase='01', mid='a', capture=None):
@@ -24,9 +24,6 @@ def test_timestamp_and_numbers():
         with pytest.raises((ValueError, TypeError)): timestamp(value)
     for value in [float('nan'), float('inf'), True, '20']:
         with pytest.raises(ValueError): finite(value)
-
-@pytest.mark.parametrize('text,expected', [('VASO 01', 'corresponde'), ('vaso 02', 'diverge'), ('', 'ilegível'), ('VASO 01 VASO 02', 'ambíguo')])
-def test_labels(text, expected): assert label_check(text, '01')['state'] == expected
 
 def test_image_validation():
     data = io.BytesIO()

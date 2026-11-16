@@ -6,8 +6,7 @@ RUN pip install --no-cache-dir -r requirements-base.lock
 COPY common common
 COPY services services
 COPY simulator simulator
-COPY scripts scripts
-COPY tests tests
+COPY scripts/prepare_model.py scripts/object_backup.py ./scripts/
 RUN mkdir -p /data && useradd -u 10001 app && chown app:app /data
 USER app
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "8", "--timeout", "60", "services.web.app:create_app()"]

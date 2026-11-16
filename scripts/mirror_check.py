@@ -1,4 +1,5 @@
 """Verifica cadastro real com uma conexão do espelho local mantida aberta."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import secrets
 import sqlite3
@@ -7,7 +8,7 @@ import time
 from pathlib import Path
 from contextlib import closing
 import requests
-from scripts.smoke import config, csrf
+from scripts.support import config, csrf
 
 
 def main():
@@ -32,7 +33,7 @@ def main():
         primary=json.loads(subprocess.check_output(['docker','compose','exec','-T','auth','python','-c',program]))
         assert primary==[list(row) for row in local]
         assert viewer.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
-    output=Path('docs/evidencias/espelho-conexao-aberta.json')
+    output=evidence_file('espelho-conexao-aberta.json')
     output.write_text(json.dumps({'cadastro_real':True,'conexao_aberta_atualizada':True,'usuarios_e_permissoes_iguais':True,'html_atualizado':True,'integridade_sqlite':'ok','quantidade':len(local),'conta_teste_preservada':name},indent=2),encoding='utf-8')
     print('PASS: cadastro no Docker visível na conexão local aberta e no HTML; bancos iguais.')
 

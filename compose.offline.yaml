@@ -1,8 +1,0 @@
-# Use apenas em um projeto separado. Todos os serviços perdem acesso à rede externa.
-services:
-  nginx:
-    networks: [backend, frontend]
-networks:
-  backend:
-    internal: true
-  frontend:

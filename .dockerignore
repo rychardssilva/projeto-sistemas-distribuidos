@@ -6,3 +6,8 @@ backups
 models
 __pycache__
 *.pt
+tests
+datasets
+docs
+dist
+.pytest_cache

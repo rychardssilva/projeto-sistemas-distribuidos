@@ -1,9 +1,0 @@
-{
-  "cadastro": true,
-  "confirmacao_senha": true,
-  "login_oauth_nova_conta": true,
-  "perfil": "operador",
-  "permissoes_conferidas": true,
-  "mobile_sem_rolagem_horizontal": true,
-  "conta_teste_preservada": "teste.cadastro.c20d19dc"
-}

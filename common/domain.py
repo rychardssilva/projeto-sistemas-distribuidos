@@ -1,5 +1,4 @@
 import math
-import re
 from datetime import datetime, timezone
 
 def utcnow():
@@ -38,10 +37,3 @@ def correlate(readings, vase_id, captured_at, capture_id=None, window=5):
         return {'measurement': None, 'method': 'none', 'window_seconds': window, 'delta_ms': None, 'temporal_warning': False}
     chosen = min(pool, key=lambda r: (abs(delta(r)), delta(r) > 0, r['measurement_id']))
     return {'measurement': chosen, 'method': 'capture_id' if shared else 'nearest', 'delta_ms': round(delta(chosen) * 1000), 'window_seconds': window, 'temporal_warning': abs(delta(chosen)) > window}
-
-def label_check(raw, vase_id):
-    normalized = ' '.join(raw.upper().split())
-    labels = sorted(set(f'VASO {int(n):02d}' for n in re.findall(r'\bVASO\s*0*(\d{1,3})\b', normalized)))
-    expected = f'VASO {int(vase_id):02d}'
-    state = 'ilegível' if not labels else 'ambíguo' if len(labels) > 1 else 'corresponde' if labels[0] == expected else 'diverge'
-    return {'raw': raw, 'normalized': normalized, 'labels': labels, 'expected': expected, 'state': state}

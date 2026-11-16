@@ -1,8 +1,0 @@
-{
-  "usuarios_identicos": true,
-  "integridade_sqlite": "ok",
-  "total": 8,
-  "atualizacao_periodica_confirmada": true,
-  "novo_cadastro_visivel_no_html": true,
-  "html_sem_senhas_e_tokens": true
-}

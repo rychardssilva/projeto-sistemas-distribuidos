@@ -1,4 +1,5 @@
 """Executa as suítes de integração em sequência: os testes de falha interrompem serviços compartilhados."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import os
 import argparse
@@ -14,7 +15,7 @@ def main():
     suites = ['test_local', 'environment_check', 'legacy_check', 'simulator_check', 'smoke', 'environment_browser', 'api_edges', 'internal_checks', 'failure_tests', 'recovery_tests', 'pipeline_lifecycle', 'ui_failures', 'registration_browser_test', 'mirror_check']
     parser = argparse.ArgumentParser()
     parser.add_argument('--suites', nargs='+', choices=suites)
-    parser.add_argument('--output', default='docs/evidencias/revisao', help='Evidence directory relative to the repository')
+    parser.add_argument('--output', default=str(evidence_dir()), help='Evidence directory relative to the repository')
     args = parser.parse_args()
     output = root / args.output
     output.mkdir(parents=True, exist_ok=True)
@@ -23,8 +24,7 @@ def main():
     for name in args.suites or suites:
         print('RUN '+name, flush=True)
         start = time.monotonic()
-        extra = ['--fresh'] if name == 'evaluate' else []
-        result = subprocess.run([sys.executable, '-u', '-X', 'utf8', '-m', 'scripts.'+name, *extra],
+        result = subprocess.run([sys.executable, '-u', '-X', 'utf8', '-m', 'scripts.'+name],
                                 cwd=root, env={**os.environ, 'SD_EVIDENCE_DIR': str(output)}, capture_output=True, text=True, encoding='utf-8', errors='replace')
         log = '\n'.join(line.rstrip() for line in (result.stdout + result.stderr).splitlines()).rstrip()+'\n'
         (output / (name+'.txt')).write_text(log, encoding='utf-8')

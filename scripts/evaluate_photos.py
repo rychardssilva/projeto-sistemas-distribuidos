@@ -1,4 +1,5 @@
 """Avalia separadamente fotos reais e imagens editadas por IA pelas APIs OAuth reais."""
+from scripts.support import evidence_dir, evidence_file
 import hashlib
 import argparse
 import json
@@ -8,13 +9,13 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
-from scripts.evaluate import api_token
-from scripts.smoke import config
+from scripts.support import api_token
+from scripts.support import config
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--manifest', default='datasets/photos/manifest.json')
-    parser.add_argument('--output', default='docs/evidencias/photo-evaluation.json')
+    parser.add_argument('--output', default=str(evidence_file('photo-evaluation.json')))
     args = parser.parse_args()
     manifest = Path(args.manifest).resolve()
     folder = manifest.parent

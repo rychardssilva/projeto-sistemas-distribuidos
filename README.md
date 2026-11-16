@@ -38,19 +38,18 @@ Não use `down -v` para desligar: remove volumes. O nome técnico `sd-vasos` é 
 
 Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho local](docs/ESPELHO_DO_BANCO.md) atualiza automaticamente. Não compartilhe `.env`, `.local`, bancos ou backups.
 
-## Documentos
+## Estrutura e documentos
 
-- [Terceira revisão e compatibilidade de registros antigos](docs/REVISAO_AMBIENTAL_03.md)
+- `services/`, `common/`, `infra/`: aplicações e infraestrutura.
+- `scripts/`: instalação, backup, avaliação de fotos e verificações atuais.
+- `tests/`: testes de regressão e três imagens necessárias.
+- `datasets/photos/`: fotos opcionais de demonstração com autoria e licença.
+- `.local/`: configuração privada, espelho dos usuários e resultados locais de testes.
+- [Instalação e operação](LEIA-ME.md)
+- [Especificação ambiental](docs/MONITORAMENTO_AMBIENTAL.md)
+- [API](docs/API.md), [espelho dos usuários](docs/ESPELHO_DO_BANCO.md)
+- [Testes](docs/TESTES.md), [demonstração](docs/DEMONSTRACAO.md), [fontes e licenças](docs/FONTES.md)
 
-- [Segunda revisão geral e correção do simulador](docs/REVISAO_AMBIENTAL_02.md)
-
-- [Revisão geral: correções e verificações](docs/REVISAO_AMBIENTAL.md)
-
-- [Execução atual e BME280](docs/MONITORAMENTO_AMBIENTAL.md)
-- [Arquivos e suas funções](docs/ARQUIVOS_E_FUNCIONAMENTO.md)
-- [Backup e dependências](docs/DEPENDENCIAS_E_EXECUCAO.md)
-- [Fontes e licenças](docs/FONTES.md)
-
-Planos e evidências de vasos etiquetados são históricos. Fotos licenciadas permanecem exemplos de cenas, sem exigir etiquetas. O modelo pré-treinado pode falhar e só reconhece suas classes aprendidas. A validação de campo e o ensaio do grupo continuam necessários.
+Planos, sprints e relatórios de versões anteriores ficam no histórico do Git. Novos resultados de teste são salvos em `.local/verificacoes`.
 
 Código próprio AGPL-3.0-or-later, com auxílio de OpenAI Codex. Repositório privado; acesso local em http://127.0.0.1:8080, sem implantação externa.

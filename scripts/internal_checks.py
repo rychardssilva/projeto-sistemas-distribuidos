@@ -1,4 +1,5 @@
 """Verificações administrativas de integração; cada serviço inspeciona apenas seu armazenamento."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import subprocess
 from pathlib import Path
@@ -34,7 +35,7 @@ assert not ids
 print(json.dumps({'time_series': True, 'scenario_count': scenario, 'duplicate_ids': len(ids)}))
 ''')
     output = {'media': media, 'measurements': measurements}
-    Path('docs/evidencias/internal.json').write_text(json.dumps(output, indent=2))
+    evidence_file('internal.json').write_text(json.dumps(output, indent=2))
     print(json.dumps(output))
 
 if __name__ == '__main__': main()

@@ -1,4 +1,5 @@
 """Backup consistente com escritores parados. Restaure APENAS em um projeto Compose ainda não usado."""
+from scripts.support import evidence_dir, evidence_file
 import argparse
 import hashlib
 import json
@@ -88,7 +89,7 @@ def main():
         actual_counts = counts(compose)
         assert actual_counts == expected_counts, f'Restored counts differ: {actual_counts}'
         evidence = {'project': args.project, 'counts_match': True, 'counts': actual_counts, 'objects_hash_verified': True, 'source_volumes_preserved': True}
-        (ROOT/'docs/evidencias/restore.json').write_text(json.dumps(evidence, indent=2))
+        evidence_file('restore.json').write_text(json.dumps(evidence, indent=2))
         print('Restored to new volumes for '+args.project+'. Original project preserved. Configure a different PORT before starting restored nginx; prepare model volume separately.')
 
 if __name__ == '__main__': main()

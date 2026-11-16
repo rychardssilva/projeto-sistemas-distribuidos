@@ -1,4 +1,5 @@
 """Verifica indisponibilidade temporária real da mídia e histórico de versões do processamento."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import os
 import subprocess
@@ -6,8 +7,8 @@ import time
 import uuid
 from pathlib import Path
 import requests
-from scripts.evaluate import api_token
-from scripts.smoke import config
+from scripts.support import api_token
+from scripts.support import config
 
 def main():
     config_values = config()
@@ -28,7 +29,7 @@ def main():
                 if job['status'] in ('succeeded', 'failed'): return job
             time.sleep(1)
         raise TimeoutError('Pipeline lifecycle job did not finish')
-    photo = Path('datasets/demo/fixture-02.png').read_bytes()
+    photo = Path('tests/fixtures/fixture-02.png').read_bytes()
     response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': 'lifecycle-'+uuid.uuid4().hex}, data={'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('lifecycle.png', photo, 'image/png')}, timeout=30)
     response.raise_for_status()
     image_id = response.json()['image_id']
@@ -64,6 +65,6 @@ def main():
     finally:
         dc('start', 'media')
         dc('up', '-d', '--no-build', 'analysis', 'analysis-worker')
-    Path('docs/evidencias/pipeline-lifecycle.json').write_text(json.dumps({'checks': evidence, 'image_id': image_id}, indent=2))
+    evidence_file('pipeline-lifecycle.json').write_text(json.dumps({'checks': evidence, 'image_id': image_id}, indent=2))
 
 if __name__ == '__main__': main()

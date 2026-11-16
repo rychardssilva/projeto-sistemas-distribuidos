@@ -1,10 +1,11 @@
 """Verifica pressão, local e correlação temporal pelas APIs autenticadas reais."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import uuid
 from pathlib import Path
 import requests
-from scripts.evaluate import api_token
-from scripts.smoke import config
+from scripts.support import api_token
+from scripts.support import config
 
 def main():
     env = config()
@@ -33,7 +34,7 @@ def main():
     absent=session.get(base+'/nearest',params={'site_id':'outro-local','captured_at':body['captured_at']},timeout=15)
     assert absent.json()['measurement'] is None
     checks += ['pressao invalida rejeitada','pressao obrigatoria','associacao no mesmo local','outro local sem associacao']
-    Path('docs/evidencias/ambiente.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding='utf-8')
+    evidence_file('ambiente.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding='utf-8')
     print('PASS: '+str(len(checks))+' verificacoes ambientais reais.')
 
 if __name__=='__main__':main()

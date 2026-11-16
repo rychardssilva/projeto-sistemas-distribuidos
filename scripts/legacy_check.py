@@ -1,12 +1,13 @@
 """Verifica associação de medições antigas sem reescrever os dados históricos."""
+from scripts.support import evidence_dir, evidence_file
 import json
 import os
 import subprocess
 import uuid
 from pathlib import Path
 import requests
-from scripts.evaluate import api_token
-from scripts.smoke import config
+from scripts.support import api_token
+from scripts.support import config
 
 
 def main():
@@ -42,7 +43,7 @@ d.readings.insert_many([
     listing.raise_for_status()
     assert listing.json()['total']==1 and listing.json()['items'][0]['measurement_id']==mid
     checks.append('lista_sem_misturar_locais')
-    folder=Path(os.getenv('SD_EVIDENCE_DIR','docs/evidencias/revisao-ambiental-03'))
+    folder=evidence_dir()
     folder.mkdir(parents=True,exist_ok=True)
     (folder/'legacy.json').write_text(json.dumps({'checks':checks,'registro_legado':mid,'pressao_nao_inventada':True},indent=2),encoding='utf-8')
     print('PASS: legado associado por tempo e captura; locais isolados e pressão ausente preservada.')

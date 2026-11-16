@@ -1,4 +1,5 @@
 """Testa casos extremos reais da API, envios e tarefas concorrentes e limites temporais."""
+from scripts.support import evidence_dir, evidence_file
 import concurrent.futures
 import io
 import json
@@ -6,8 +7,8 @@ import uuid
 from pathlib import Path
 import requests
 from PIL import Image
-from scripts.evaluate import api_token
-from scripts.smoke import config
+from scripts.support import api_token
+from scripts.support import config
 
 def main():
     env = config()
@@ -59,7 +60,7 @@ def main():
     check('capture ID preserves temporal warning', nearest(20, capture='edges-shared')['temporal_warning'])
     meta = {'site_id': 'estufa-01', 'captured_at': body['captured_at'], 'source': 'synthetic_fixture'}
     key = 'edges-upload-'+uuid.uuid4().hex
-    photo = Path('datasets/demo/fixture-01.png').read_bytes()
+    photo = Path('tests/fixtures/fixture-01.png').read_bytes()
     oversized_capture = requests.post(base+'/api/midia/images', headers={**headers, 'Idempotency-Key': key+'-capture'}, data={**meta, 'capture_id': 'x'*129}, files={'image': ('photo.png', photo, 'image/png')}, timeout=30)
     check('photo capture ID length bounded', oversized_capture.status_code == 400)
     def upload(data, idem=key): return requests.post(base+'/api/midia/images', headers={**headers, 'Idempotency-Key': idem}, data=meta, files={'image': ('photo.png', data, 'image/png')}, timeout=30)
@@ -82,6 +83,6 @@ def main():
     check('analysis refuses missing photo', missing.status_code == 404)
     invalid_version = requests.post(base+'/api/analises/jobs', headers=headers, json={'image_id': image_id, 'pipeline_version': 'not-installed'}, timeout=15)
     check('analysis refuses unavailable pipeline version', invalid_version.status_code == 400)
-    Path('docs/evidencias/api-edges.json').write_text(json.dumps({'checks': checks, 'count': len(checks)}, indent=2))
+    evidence_file('api-edges.json').write_text(json.dumps({'checks': checks, 'count': len(checks)}, indent=2))
 
 if __name__ == '__main__': main()

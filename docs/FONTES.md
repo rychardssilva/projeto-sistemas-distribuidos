@@ -1,5 +1,3 @@
-> Escopo atual: BME280 simulado, pressão em hPa e análise de cenas. Consulte [a especificação atual](MONITORAMENTO_AMBIENTAL.md). Critérios anteriores de etiquetas são históricos.
-
 # Fontes, atribuição e licenças
 
 ## Referência ambiental BME280
@@ -28,36 +26,28 @@ Registro de implementação em 14/11/2026. Nenhum código externo é apresentado
 | Pillow / python-pillow | 12.0.0 | https://pillow.readthedocs.io/ | MIT-CMU | Validação, EXIF, pré-processamento OCR e fixtures |
 | Gunicorn / contribuidores | 23.0.0 | https://gunicorn.org/ | MIT | WSGI, um processo e oito threads por API |
 | Ultralytics / Ultralytics | 8.3.228 | https://github.com/ultralytics/ultralytics/tree/v8.3.228 | AGPL-3.0 | Inferência CPU, sem treinamento ou alteração da biblioteca |
-| YOLO11n / Ultralytics | release assets v8.3.0 | https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt | AGPL-3.0 | Pesos COCO; SHA-256 em evidencias/yolo11n.json |
+| YOLO11n / Ultralytics | release assets v8.3.0 | https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt | AGPL-3.0 | Pesos COCO; hash conferido por scripts/prepare_model.py e registrado localmente |
 | PyTorch / PyTorch contributors | 2.9.1 CPU | https://pytorch.org/ | BSD-3-Clause | Inferência, distribuição CPU oficial |
 | torchvision / PyTorch contributors | 0.24.1 CPU | https://github.com/pytorch/vision | BSD-3-Clause | Operadores de visão |
 | Tesseract / contribuidores | pacote Debian, inventário | https://tesseract-ocr.github.io/tessdoc/ | Apache-2.0 | OCR por+eng, instalado no worker |
 | tessdata / Tesseract | pacote Debian, inventário | https://github.com/tesseract-ocr/tessdata | Apache-2.0 | Dados eng/por/osd |
 | pytesseract / madmaze | 0.3.13 | https://github.com/madmaze/pytesseract | Apache-2.0 | Wrapper Python; não substitui mecanismo OCR |
 | Nginx / contribuidores | 1.28.0-alpine | https://nginx.org/en/docs/ | BSD-2-Clause | Entrada única, configuração própria |
-| Docker / Moby e Compose | versões em AMBIENTE.md | https://docs.docker.com/compose/ | Apache-2.0 (Engine/Compose); termos próprios do Desktop | Orquestração local; sem hospedagem paga |
+| Docker / Moby e Compose | Docker e Compose instalados no host | https://docs.docker.com/compose/ | Apache-2.0 (Engine/Compose); termos próprios do Desktop | Orquestração local; sem hospedagem paga |
 | Debian | bookworm | https://www.debian.org/ | Múltiplas licenças por pacote | Base de contêiner, inventário dpkg |
 | pytest / pytest-dev | 8.4.2 | https://docs.pytest.org/ | MIT | Testes locais reais de Authlib/SQLite e domínio |
-| PyYAML / yaml | 6.0.3 | https://pyyaml.org/ | MIT | Ferramenta de desenvolvimento para contratos/configuração |
+| PyYAML / yaml | 6.0.3 | https://pyyaml.org/ | MIT | Dependência usada pela biblioteca de visão |
 | DejaVu / contribuidores | pacote Debian | https://dejavu-fonts.github.io/ | Bitstream Vera e domínio público conforme arquivo da fonte | Fixtures no Linux; no Windows script pode usar Arial local, sem redistribuir arquivo de fonte |
-| Fixtures / projeto | scripts/demo_dataset.py | datasets/demo/manifest.json | AGPL-3.0-or-later para código e imagens geradas | 12 imagens sintéticas; texto esperado declarado |
+| Fixtures / projeto | Pillow e código próprio com auxílio de Codex | tests/fixtures/README.md | AGPL-3.0-or-later | Três imagens sintéticas para teste de OCR e upload |
 
-Dependências transitivas (NumPy, OpenCV, SciPy, matplotlib, cryptography, botocore e outras): versões, URLs e declarações de licença coletadas diretamente dos metadados em `evidencias/auth-packages.json` e `evidencias/analysis-worker-packages.json`; arquivos freeze registram a resolução completa. Pacotes Debian em `evidencias/worker-debian-packages.txt`. As licenças completas permanecem nas distribuições instaladas; campos de metadados ausentes não significam ausência de licença.
+As versões completas de dependências Python estão em requirements-base.lock e requirements-vision.lock. As licenças dos pacotes permanecem nas distribuições instaladas. Os pacotes Debian e suas licenças são fornecidos pelo sistema da imagem; não foram reatribuídos ao grupo.
 
-Referências de projeto: [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), [PKCE RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html), [modelo YOLO11](https://docs.ultralytics.com/models/yolo11/), [licença Ultralytics](https://www.ultralytics.com/license). Citação acadêmica não substitui cumprimento das licenças.
+## Fotografias
 
-### Fotografia real de ensaio
+O [manifesto](../datasets/photos/manifest.json) e o [README das fotos](../datasets/photos/README.md) acompanham os arquivos e registram autor, origem, licença, alterações, hashes e prompts. Há 12 fotos autorizadas do Wikimedia Commons e quatro adaptações por OpenAI image_gen de fontes CC0. Não são fotos próprias do grupo nem prova de captura contemporânea. As alterações por IA foram identificadas; não se afirma que os fotógrafos originais criaram as etiquetas adicionadas.
 
-Atualização 15/11/2026: 12 fotografias do Wikimedia Commons e 4 adaptações por IA em [datasets/photos/README.md](../datasets/photos/README.md), com uma entrada por recurso. O [manifesto](../datasets/photos/manifest.json) registra autor, licença individual (CC0 ou CC BY-SA 4.0), URL original, URL do download/miniatura, SHA-256, data de acesso e alterações. API oficial consultada: https://commons.wikimedia.org/w/api.php. Scripts prepare_photo_dataset/finalize_photo_dataset são próprios. Nenhuma fotografia foi atribuída ao grupo.
+## Interface e testes
 
-As quatro etiquetas digitais foram criadas com a ferramenta integrada OpenAI image_gen, usando a skill imagegen, a partir de fontes CC0. Prompts completos e vínculo ao original estão no manifesto; imagens salvas no repositório, sem edição raster por Python. Outros pixels podem ter sido reconstruídos pela IA, por isso elas são classificadas como adaptações digitais, não fotografias físicas com etiqueta. O nome/versão interna do modelo de geração não foi exposto pela ferramenta e não foi inventado.
+Playwright 1.56.0, Microsoft, Apache-2.0: https://github.com/microsoft/playwright-python. Os testes usam o Microsoft Edge instalado, sem redistribuí-lo. O visual e a ilustração SVG da interface são código próprio com auxílio de Codex.
 
-- Autor: Iswaryadhamodharan2001; origem: https://commons.wikimedia.org/wiki/File:Plant_at_pot.jpg.
-- Licença: CC0-1.0, conferida na página de origem; acesso em 14/11/2026.
-- Arquivo inalterado: datasets/demo/real-plant-cc0.jpg; URL e SHA-256 no real-photo-manifest.json.
-- Finalidade: executar ambas as ferramentas em uma foto real autorizada. Horário de cenário explicitamente distinto da captura original. Não é foto própria do grupo.
-
-### Ferramentas de interface
-
-- Playwright Python 1.56.0, Microsoft, Apache-2.0: https://github.com/microsoft/playwright-python. Usado por scripts/browser_test.py, sem modificação da biblioteca; transitivas pyee/greenlet registradas no inventário host.
-- Microsoft Edge instalado no host, Microsoft, termos próprios: https://www.microsoft.com/edge. Usado somente para teste headless, não redistribuído.
+Referências de projeto: [OAuth RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), [PKCE RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html), [YOLO11](https://docs.ultralytics.com/models/yolo11/). Código próprio sob AGPL-3.0-or-later; dependências e imagens mantêm suas licenças.

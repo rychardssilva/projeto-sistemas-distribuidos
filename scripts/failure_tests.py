@@ -1,4 +1,5 @@
 """Interrompe apenas os contêineres deste projeto; sempre os reinicia nos blocos finally."""
+from scripts.support import evidence_dir, evidence_file
 import hashlib
 import json
 import subprocess
@@ -6,8 +7,8 @@ import time
 import uuid
 from pathlib import Path
 import requests
-from scripts.smoke import config
-from scripts.evaluate import api_token
+from scripts.support import config
+from scripts.support import api_token
 
 def dc(*args):
     subprocess.run(['docker', 'compose', *args], check=True, stdout=subprocess.DEVNULL)
@@ -35,7 +36,7 @@ def main():
         check('auth unavailable denies access with 503', client.get(base+'/api/medicoes/readings', timeout=10).status_code == 503)
     finally: dc('start', 'auth')
     ready('measurements')
-    fixture = Path('datasets/demo/fixture-02.png').read_bytes()
+    fixture = Path('tests/fixtures/fixture-02.png').read_bytes()
     key = 'failure-test-'+uuid.uuid4().hex
     def upload():
         return client.post(base+'/api/midia/images', headers={'Idempotency-Key': key}, data={'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('fixture.png', fixture, 'image/png')}, timeout=30)
@@ -77,6 +78,6 @@ def main():
         time.sleep(2)
     check('S3 bytes persist after restart', hashlib.sha256(response.content).digest() == hashlib.sha256(fixture).digest())
     check('analysis persists after restart', client.get(base+'/api/analises/jobs/'+job_id, timeout=10).json()['status'] == 'succeeded')
-    Path('docs/evidencias/failures.json').write_text(json.dumps({'checks': results, 'count': len(results)}, indent=2))
+    evidence_file('failures.json').write_text(json.dumps({'checks': results, 'count': len(results)}, indent=2))
 
 if __name__ == '__main__': main()
