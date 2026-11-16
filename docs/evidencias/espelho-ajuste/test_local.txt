@@ -1,0 +1,14 @@
+.................................................                        [100%]
+============================== warnings summary ===============================
+tests/test_auth.py::test_registration_persists_hash_and_reader_permissions
+tests/test_auth.py::test_registration_operator_permissions
+tests/test_auth.py::test_pkce_and_reuse
+tests/test_auth.py::test_bad_pkce_and_redirect
+tests/test_auth.py::test_expiry_and_csrf
+tests/test_auth.py::test_wrong_password_and_token_expiry
+  C:\Users\rycha\OneDrive\\ufffdrea de Trabalho\Trabalho de SD\.venv\Lib\site-packages\authlib\oauth2\rfc6749\hooks.py:27: AuthlibDeprecationWarning: The 'grant' parameter will become mandatory.
+  It will be compatible before version 1.8.
+    result = func(self, *args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+49 passed, 6 warnings in 99.72s (0:01:39)

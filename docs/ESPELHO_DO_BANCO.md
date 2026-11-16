@@ -6,11 +6,15 @@ O banco principal continua em `/data/auth.sqlite`, no volume Docker do serviço 
 
 Para visualizar os usuários, abra `usuarios.html` no navegador. A página mostra nome, perfil, quantidade de contas e horário da última exportação em UTC. Não contém senhas, hashes ou tokens. Recarrega a cada 10 segundos. Para consultar todas as tabelas, abra o arquivo SQLite em um visualizador SQLite, preferencialmente em modo somente leitura.
 
+Se o banco já estava aberto antes da atualização que passou a preservar o arquivo, feche e reabra `.local/banco/auth.sqlite` uma vez. Certifique-se de não estar consultando um arquivo `auth-consulta-...sqlite`, um backup ou um banco dentro das pastas de teste: esses arquivos não são o espelho em uso. Execute `python -m scripts.mirror_check` com o ambiente preparado para verificar um cadastro real com conexão local aberta; o teste preserva uma conta com prefixo `teste.espelho`.
+
 O serviço atualiza o espelho ao iniciar, após o preparo inicial e após cadastros bem-sucedidos. Uma rotina também repete a exportação a cada 10 segundos, cobrindo alterações administrativas e recuperando falhas temporárias de acesso à pasta. O arquivo SQLite completo contém informações privadas de autenticação; não compartilhe essa pasta. `.local/` já é ignorada pelo Git.
 
 A sincronização é **Docker → pasta local**. Alterações feitas no espelho não são importadas e serão substituídas na próxima exportação. Para apagar usuários do sistema é necessário operar no banco principal, não no espelho. Não há dois bancos independentes recebendo gravações de usuários.
 
-A cópia usa a API de backup do SQLite, com arquivo temporário e substituição do destino após conclusão. Não copia um arquivo de banco ativo diretamente. As exportações do processo são serializadas. Falhas são registradas no log e não apagam nem impedem o cadastro no banco principal; a rotina tenta novamente. Um visualizador que bloqueie o arquivo pode impedir a substituição: feche-o e aguarde a próxima tentativa.
+A cópia usa a API de backup do SQLite para atualizar o mesmo arquivo em uma transação, preservando as conexões abertas dos visualizadores. As exportações do processo são serializadas. No visualizador, atualize a consulta ou a tabela para recarregar as linhas; a atualização do arquivo não obriga um programa a redesenhar os resultados já exibidos.
+
+Se o visualizador mantiver uma transação de leitura ou escrita aberta, a exportação SQLite pode ficar bloqueada. A tentativa tem limite de tempo e será repetida automaticamente. A página `usuarios.html` continua sendo gerada diretamente do banco principal e informa quando a cópia SQLite não pôde ser atualizada. Encerre a transação aberta no visualizador ou feche e reabra o banco. O cadastro principal continua funcionando.
 
 Com Docker parado, a pasta mostra a última exportação. Esse espelho não substitui backup: exclusões no banco principal também aparecem nele na sincronização seguinte. O arquivo de sessões `auth.sqlite.sessions` não é espelhado.
 

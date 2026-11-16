@@ -1,4 +1,4 @@
-...............................................                          [100%]
+.................................................                        [100%]
 ============================== warnings summary ===============================
 tests/test_auth.py::test_registration_persists_hash_and_reader_permissions
 tests/test_auth.py::test_registration_operator_permissions
@@ -11,4 +11,4 @@ tests/test_auth.py::test_wrong_password_and_token_expiry
     result = func(self, *args, **kwargs)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-47 passed, 6 warnings in 104.35s (0:01:44)
+49 passed, 6 warnings in 99.72s (0:01:39)
