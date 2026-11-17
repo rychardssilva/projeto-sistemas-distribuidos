@@ -1,4 +1,11 @@
-from services.web.app import create_app
+from services.web.app import create_app, capture_time
+
+
+def test_capture_time_accepts_local_input_without_changing_existing_instants():
+    assert capture_time('2026-11-17T15:10:25') == '2026-11-17T18:10:25+00:00'
+    assert capture_time('2026-11-17T15:10') == '2026-11-17T18:10:00+00:00'
+    assert capture_time('2026-11-17T15:10:25-03:00') == '2026-11-17T18:10:25+00:00'
+    assert capture_time('2026-11-17T18:10:25Z') == '2026-11-17T18:10:25+00:00'
 
 def test_state_csrf_and_opaque_session(tmp_path, monkeypatch):
     monkeypatch.setenv('WEB_SECRET', 'test-only')

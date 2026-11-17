@@ -5,6 +5,7 @@ import os
 import secrets
 import time
 import uuid
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
@@ -16,6 +17,13 @@ from common.sessions import SQLiteSessions
 from common.sites import SITES
 
 READ = 'measurements:read media:read analysis:read'
+
+
+def capture_time(value):
+    parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=ZoneInfo('America/Sao_Paulo'))
+    return timestamp(parsed.isoformat()).isoformat()
 
 def create_app():
     app = app_base('web')
@@ -47,7 +55,7 @@ def create_app():
     def localtime(value):
         if not value: return '—'
         # A zona IANA também representa o horário do Rio de Janeiro.
-        return timestamp(value).astimezone(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S %z')
+        return timestamp(value).astimezone(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S')
     @app.template_filter('status_label')
     def status_label(value):
         return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'deleting': 'Exclusão pendente; tente excluir novamente', 'deleted': 'Excluída', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado'}.get(value, value)
@@ -99,7 +107,9 @@ def create_app():
     def images():
         if request.method == 'POST':
             upload = request.files['image']
-            response = call('media', '/images', method='POST', headers={'Idempotency-Key': request.form['upload_key']}, data={k: request.form[k] for k in ('site_id', 'captured_at', 'source', 'capture_id')}, files={'image': (upload.filename, upload.stream, upload.mimetype)})
+            fields = {k: request.form[k] for k in ('site_id', 'source', 'capture_id')}
+            fields['captured_at'] = capture_time(request.form['captured_at'])
+            response = call('media', '/images', method='POST', headers={'Idempotency-Key': request.form['upload_key']}, data=fields, files={'image': (upload.filename, upload.stream, upload.mimetype)})
             image_id = response.json()['image_id']
             try: call('analysis', '/jobs', method='POST', json={'image_id': image_id})
             except (APIError, requests.RequestException): flash('Foto salva. A análise não foi iniciada; use “Solicitar análise” no detalhe.')

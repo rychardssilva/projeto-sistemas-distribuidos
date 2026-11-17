@@ -71,7 +71,8 @@ def main():
             capture = scenario_capture(args.seed, site, at, args.interval)
             pressure = min(1030, max(990, pressure+rng.uniform(-0.05, 0.05)))
             body = {'site_id': site, 'sensor_id': 'bme280-simulado-01', 'captured_at': at.isoformat(), 'capture_id': capture, 'source': 'simulated' if args.realtime else 'simulated_scenario', 'temperature_c': round(rng.uniform(20, 30), 2), 'humidity_pct': round(rng.uniform(40, 80), 2), 'pressure_hpa': round(pressure, 2)}
-        summary = f"{n+1}/{args.count}: {body['site_id']} {body['captured_at']} | {body['temperature_c']} °C | {body['humidity_pct']} % | {body['pressure_hpa']} hPa"
+        display_time = timestamp(body['captured_at']).astimezone(LOCAL_ZONE).strftime('%d/%m/%Y %H:%M:%S')
+        summary = f"{n+1}/{args.count}: {body['site_id']} {display_time} | {body['temperature_c']} °C | {body['humidity_pct']} % | {body['pressure_hpa']} hPa"
         if args.preview:
             print(summary, flush=True)
             continue

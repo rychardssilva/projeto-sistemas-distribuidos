@@ -27,3 +27,5 @@ Detalhes de migração, modelos, unidades e histórico: [monitoramento ambiental
 A exclusão marca a foto como `deleting`, remove os trabalhos de análise, apaga o objeto S3 e remove os metadados da cena. Fica apenas um marcador técnico `deleted`, com identificador e impressão de idempotência, oculto das consultas normais. Falhas intermediárias permitem tentar a exclusão novamente. O worker não recria trabalhos removidos. A interface oferece confirmação e proteção CSRF; leitores não podem excluir.
 
 Usuários possuem `id` UUID como chave primária e `username` único. O `sub` dos tokens pessoais na introspecção é o ID, não o nome de login. Tokens de aplicação continuam identificando o cliente OAuth.
+
+A interface usa seletor de data e hora da captura e não exibe deslocamentos de fuso. A Web interpreta esse campo como horário local do Rio de Janeiro e converte automaticamente para o contrato das APIs, que continua exigindo instantes com fuso.
