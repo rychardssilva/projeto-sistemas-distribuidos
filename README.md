@@ -19,7 +19,7 @@ docker compose run --rm simulator
 Start-Process "http://127.0.0.1:8080"
 ```
 
-O simulador gera 10 leituras distribuídas pela semana atual de São Paulo (segunda a domingo), em horários variados e nos locais `estufa-01`, `estufa-02` e `estufa-03`. Inclui dias futuros como cenário fictício; não são medições reais. Repetir o comando na mesma semana não duplica o cenário. Os valores são demonstrativos, sem calibração física. Para fotografar com leituras contemporâneas:
+O simulador gera 10 leituras distribuídas pela semana atual do Rio de Janeiro (segunda a domingo), em horários variados e nos locais `estufa-01`, `estufa-02` e `estufa-03`. Inclui dias futuros como cenário fictício; não são medições reais. Repetir o comando na mesma semana não duplica o cenário. Os valores são demonstrativos, sem calibração física. Para fotografar com leituras contemporâneas:
 
 ```powershell
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10

@@ -106,7 +106,7 @@ docker compose run --rm simulator
 
 Atualize a página para ver os registros. É possível repetir o ciclo de limpeza e preenchimento. Apenas repetir o simulador sem limpar não duplica as mesmas leituras. Para execução sem a pergunta interativa, use `python scripts/clear_measurements.py --yes`.
 
-O cenário padrão tem 10 leituras em `estufa-01`, `estufa-02` e `estufa-03`, com horários variados ao longo da semana atual de São Paulo, de segunda a domingo. Os valores variam entre os registros; dias futuros fazem parte do cenário fictício. O comando envia tudo sem esperar os horários indicados. Para vincular uma foto, informe o local e o horário de uma leitura que aparece na tabela. Para fotos reaproveitadas, identifique a origem como reutilização no cenário.
+O cenário padrão tem 10 leituras em `estufa-01`, `estufa-02` e `estufa-03`, com horários variados ao longo da semana atual do Rio de Janeiro, de segunda a domingo. Os valores variam entre os registros; dias futuros fazem parte do cenário fictício. O comando envia tudo sem esperar os horários indicados. Para vincular uma foto, informe o local e o horário de uma leitura que aparece na tabela. Para fotos reaproveitadas, identifique a origem como reutilização no cenário.
 
 Uma nova execução na mesma semana, com a mesma semente e opções, não duplica as leituras. Na semana seguinte, gera outro conjunto; a limpeza é um comando separado. Use `docker compose run --rm simulator python -m simulator.run --preview` para visualizar o cenário sem gravar. Para fixar apenas uma estufa, acrescente `--site estufa-02`. Para um cenário de intervalo fixo, use `--start` com uma data ISO com fuso e `--interval` em segundos.
 

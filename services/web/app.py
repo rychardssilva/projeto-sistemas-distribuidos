@@ -46,6 +46,7 @@ def create_app():
     @app.template_filter('localtime')
     def localtime(value):
         if not value: return '—'
+        # A zona IANA também representa o horário do Rio de Janeiro.
         return timestamp(value).astimezone(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S %z')
     @app.template_filter('status_label')
     def status_label(value):

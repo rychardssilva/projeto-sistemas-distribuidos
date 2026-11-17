@@ -22,7 +22,7 @@ O BME280 mede três grandezas, representadas no projeto assim:
 | Umidade relativa do ar | `humidity_pct` | Porcentagem, % |
 | Pressão atmosférica absoluta | `pressure_hpa` | Hectopascal, hPa |
 
-As leituras desta entrega são **simuladas**. O cenário semanal gera 10 registros em três estufas, de segunda a domingo da semana atual de São Paulo, com temperatura aproximadamente entre 16,5 e 33,5 °C, umidade de 35 a 90% e pressão de 995 a 1025 hPa. Inclui dias futuros como cenário fictício. Os modos de intervalo fixo e tempo real mantêm temperatura de 20 a 30 °C, umidade de 40 a 80% e pressão entre 990 e 1030 hPa. São valores demonstrativos, sem calibração ou integração com sensor físico.
+As leituras desta entrega são **simuladas**. O cenário semanal gera 10 registros em três estufas, de segunda a domingo da semana atual do Rio de Janeiro, com temperatura aproximadamente entre 16,5 e 33,5 °C, umidade de 35 a 90% e pressão de 995 a 1025 hPa. Inclui dias futuros como cenário fictício. Os modos de intervalo fixo e tempo real mantêm temperatura de 20 a 30 °C, umidade de 40 a 80% e pressão entre 990 e 1030 hPa. São valores demonstrativos, sem calibração ou integração com sensor físico.
 
 ## 2. Checklist do que foi pedido
 
@@ -252,7 +252,7 @@ A correlação combina **local e tempo**. O mesmo horário em locais diferentes 
 3. Sem correspondência pelo identificador, procura a medição mais próxima, com diferença de até cinco segundos, incluindo os extremos.
 4. Sem registro elegível, informa que não encontrou uma medição correspondente. Não inventa valores.
 
-Por exemplo, para uma foto das 15:00:10, uma leitura das 15:00:08 está dentro da janela padrão. Uma leitura das 15:00:20 está fora dela. As datas são armazenadas em UTC e apresentadas no horário de São Paulo.
+Por exemplo, para uma foto das 15:00:10, uma leitura das 15:00:08 está dentro da janela padrão. Uma leitura das 15:00:20 está fora dela. As datas são armazenadas em UTC e apresentadas no horário do Rio de Janeiro.
 
 O sistema usa o horário de captura informado no envio, que pode ser diferente do horário do upload. Para demonstrar simultaneidade real, o grupo precisa registrar horários coerentes ao fotografar e simular/coletar as leituras. Fotos reaproveitadas da internet permitem testar o fluxo com um cenário temporal declarado, sem comprovar uma captura contemporânea ao sensor.
 

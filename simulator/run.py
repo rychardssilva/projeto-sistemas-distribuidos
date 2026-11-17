@@ -10,11 +10,12 @@ from common.domain import timestamp, utcnow
 from common.http import service_token
 from common.sites import SITES
 
+# Rio de Janeiro usa a zona IANA America/Sao_Paulo; o nome técnico não é o local da coleta.
 LOCAL_ZONE = ZoneInfo('America/Sao_Paulo')
 
 
 def weekly_readings(count=10, seed=42, site=None, now=None):
-    """Distribui um cenário sintético pela semana de São Paulo, de segunda a domingo."""
+    """Distribui um cenário sintético pela semana do Rio de Janeiro, de segunda a domingo."""
     today = (now or utcnow()).astimezone(LOCAL_ZONE).date()
     monday = today - timedelta(days=today.weekday())
     rng = random.Random(seed)

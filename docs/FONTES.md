@@ -13,7 +13,7 @@ Registro de implementação em 14/11/2026. Nenhum código externo é apresentado
 
 | Recurso / autor | Versão adotada | Origem oficial | Licença | Uso / adaptação |
 |---|---|---|---|---|
-| tzdata / Python Software Foundation | 2025.2 | https://pypi.org/project/tzdata/2025.2/ | Apache-2.0 | Base de fusos para calcular a semana de São Paulo também no Windows. |
+| tzdata / Python Software Foundation | 2025.2 | https://pypi.org/project/tzdata/2025.2/ | Apache-2.0 | Base de fusos para calcular a semana do Rio de Janeiro também no Windows. |
 | Python / PSF | 3.12.10 | https://www.python.org/ | PSF | Todos os serviços; sem modificação do runtime |
 | Flask / Pallets | 3.1.2 | https://flask.palletsprojects.com/ | BSD-3-Clause | APIs e páginas próprias |
 | Jinja / Pallets | 3.1.6 resolvida | https://jinja.palletsprojects.com/ | BSD-3-Clause | Templates próprios em services/web/templates |

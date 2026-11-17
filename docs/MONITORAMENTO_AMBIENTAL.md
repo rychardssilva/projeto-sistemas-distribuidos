@@ -40,7 +40,7 @@ docker compose up -d analysis-worker
 docker compose run --rm simulator
 ```
 
-O simulador gera por padrão 10 registros na semana atual de São Paulo, de segunda a domingo, alternando três estufas e horários de manhã, tarde e noite. Dias futuros são parte de um cenário fictício. As chaves `bme280-week-v1` incluem semente, local e instante; repetir a execução na mesma semana não duplica registros. `--preview` exibe sem gravar. O comando não apaga cenários de semanas anteriores.
+O simulador gera por padrão 10 registros na semana atual do Rio de Janeiro, de segunda a domingo, alternando três estufas e horários de manhã, tarde e noite. Dias futuros são parte de um cenário fictício. As chaves `bme280-week-v1` incluem semente, local e instante; repetir a execução na mesma semana não duplica registros. `--preview` exibe sem gravar. O comando não apaga cenários de semanas anteriores.
 
 `--start DATA_COM_FUSO` seleciona o cenário de intervalo fixo, com cadência `--interval` (10 segundos por padrão). Nesse modo a pressão parte de 1013,25 hPa e varia até 0,05 hPa por leitura. As chaves antigas BME280 v3 são preservadas para compatibilidade. Quantidade e intervalo devem ser positivos, e o intervalo deve ser finito. Para usar horário atual:
 
