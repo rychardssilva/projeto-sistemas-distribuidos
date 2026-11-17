@@ -116,7 +116,7 @@ Para fotografar agora, gere leituras contemporâneas:
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
-Fotografe durante a execução e envie como operador, informando local, origem e a data e hora no seletor da tela. A conversão para o formato interno é automática. Aceita JPEG/PNG até 10 MiB e 20 MP. A busca associa a medição mais próxima em até cinco segundos, priorizando um identificador de captura compartilhado. As fotos não medem temperatura, umidade ou pressão e não diagnosticam plantas.
+Fotografe durante a execução e envie como operador, informando local, origem e a data e hora no seletor da tela. A conversão para o formato interno é automática. Aceita JPEG/PNG até 10 MiB e 20 MP. A busca associa a medição mais próxima em até 60 segundos (um minuto), priorizando um identificador de captura compartilhado. As fotos não medem temperatura, umidade ou pressão e não diagnosticam plantas.
 
 Operadores podem usar **Excluir foto** na lista ou **Excluir foto e análises** no detalhe. Após a confirmação, o arquivo e todos os resultados associados são removidos. Leitores podem consultar, mas não excluir. Se uma dependência estiver indisponível, tente excluir novamente quando o serviço voltar; uma foto em exclusão não aceita novas análises.
 

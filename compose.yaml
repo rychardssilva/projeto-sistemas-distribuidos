@@ -67,7 +67,7 @@ services:
       <<: *auth-url
       MEASUREMENTS_SECRET: ${MEASUREMENTS_SECRET}
       MONGO_URI: mongodb://measurements:${MEASUREMENTS_DB_PASSWORD}@mongodb:27017/measurements
-      MATCH_WINDOW_SECONDS: ${MATCH_WINDOW_SECONDS:-5}
+      MATCH_WINDOW_SECONDS: ${MATCH_WINDOW_SECONDS:-60}
     depends_on:
       mongodb: {condition: service_healthy}
   media:

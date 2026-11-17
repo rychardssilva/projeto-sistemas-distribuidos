@@ -249,10 +249,10 @@ A correlação combina **local e tempo**. O mesmo horário em locais diferentes 
 
 1. O sistema considera o mesmo `site_id`, por exemplo `estufa-01`.
 2. Se houver `capture_id` compartilhado, essa correspondência tem prioridade. Uma diferença temporal acima da janela gera um alerta.
-3. Sem correspondência pelo identificador, procura a medição mais próxima, com diferença de até cinco segundos, incluindo os extremos.
+3. Sem correspondência pelo identificador, procura a medição mais próxima, com diferença de até 60 segundos (um minuto), incluindo os extremos.
 4. Sem registro elegível, informa que não encontrou uma medição correspondente. Não inventa valores.
 
-Por exemplo, para uma foto das 15:00:10, uma leitura das 15:00:08 está dentro da janela padrão. Uma leitura das 15:00:20 está fora dela. As datas são armazenadas em UTC e apresentadas no horário do Rio de Janeiro.
+Por exemplo, para uma foto das 15:00:10, uma leitura das 15:00:08 está dentro da janela padrão. Uma leitura das 15:02:00 está fora dela. As datas são armazenadas em UTC e apresentadas no horário do Rio de Janeiro.
 
 O sistema usa o horário de captura informado no envio, que pode ser diferente do horário do upload. Para demonstrar simultaneidade real, o grupo precisa registrar horários coerentes ao fotografar e simular/coletar as leituras. Fotos reaproveitadas da internet permitem testar o fluxo com um cenário temporal declarado, sem comprovar uma captura contemporânea ao sensor.
 

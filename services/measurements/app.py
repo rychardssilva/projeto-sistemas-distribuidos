@@ -85,7 +85,7 @@ def create_app():
         at = timestamp(request.args['captured_at'])
         site = request.args['site_id']
         capture = request.args.get('capture_id')
-        window = float(request.args.get('window', os.getenv('MATCH_WINDOW_SECONDS', '5')))
+        window = float(request.args.get('window', os.getenv('MATCH_WINDOW_SECONDS', '60')))
         finite(window, 0, 60)
         try:
             start, end = at-timedelta(seconds=window), at+timedelta(seconds=window)

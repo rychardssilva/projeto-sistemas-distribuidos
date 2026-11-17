@@ -478,7 +478,7 @@
               "type": "number",
               "minimum": 0,
               "maximum": 60,
-              "default": 5
+              "default": 60
             }
           }
         ],

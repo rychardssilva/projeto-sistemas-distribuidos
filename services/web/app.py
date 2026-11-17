@@ -15,6 +15,7 @@ from common.domain import timestamp
 from common.http import APIError, app_base
 from common.sessions import SQLiteSessions
 from common.sites import SITES
+from common.ocr import recognized_text
 
 READ = 'measurements:read media:read analysis:read'
 
@@ -56,6 +57,10 @@ def create_app():
         if not value: return '—'
         # A zona IANA também representa o horário do Rio de Janeiro.
         return timestamp(value).astimezone(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S')
+    @app.template_filter('ocr_text')
+    def ocr_text(result):
+        # Usa também os dados de confiança de análises antigas, sem alterar o histórico.
+        return recognized_text(result.get('ocr_words', []))
     @app.template_filter('status_label')
     def status_label(value):
         return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'deleting': 'Exclusão pendente; tente excluir novamente', 'deleted': 'Excluída', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado'}.get(value, value)

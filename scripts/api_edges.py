@@ -50,7 +50,7 @@ def main():
     later = reading({**body, 'captured_at': '2026-01-01T00:00:10+00:00'}, 'edges-environment-2026-01-01-10')
     later.raise_for_status()
     def nearest(seconds, vase='estufa-01', capture=None):
-        response = requests.get(base+'/api/medicoes/nearest', headers=headers, params={'site_id': vase, 'captured_at': f'2026-01-01T00:00:{seconds:02d}+00:00', 'capture_id': capture}, timeout=10)
+        response = requests.get(base+'/api/medicoes/nearest', headers=headers, params={'site_id': vase, 'captured_at': f'2026-01-01T00:00:{seconds:02d}+00:00', 'capture_id': capture, 'window': 5}, timeout=10)
         response.raise_for_status()
         return response.json()
     for seconds in (0, 3, 5): check('nearest boundary '+str(seconds), nearest(seconds)['measurement']['measurement_id'] == first.json()['measurement_id'])

@@ -8,7 +8,7 @@ Entrada local: http://127.0.0.1:8080. Contrato em [openapi.json](openapi.json). 
 | POST /api/medicoes/readings | Recebe local, sensor, horário com fuso, temperatura do ar, umidade relativa, pressão e origem simulada. |
 | GET /api/medicoes/readings | Filtra por site_id, from/to, limit e offset. |
 | GET /api/medicoes/readings/{id} | Consulta leitura imutável. |
-| GET /api/medicoes/nearest | Procura leitura do mesmo site_id em janela inclusiva de cinco segundos, priorizando capture_id. |
+| GET /api/medicoes/nearest | Procura leitura do mesmo site_id em janela inclusiva de 60 segundos (um minuto), priorizando capture_id. |
 | POST /api/midia/images | Multipart image, site_id, captured_at, source e capture_id opcional; JPEG/PNG até 10 MiB e 20 MP. |
 | GET /api/midia/images | Lista fotos e seus estados de armazenamento. |
 | GET /api/midia/images/{id}/content | Recupera bytes privados com conferência de hash. |
@@ -29,3 +29,5 @@ A exclusão marca a foto como `deleting`, remove os trabalhos de análise, apaga
 Usuários possuem `id` UUID como chave primária e `username` único. O `sub` dos tokens pessoais na introspecção é o ID, não o nome de login. Tokens de aplicação continuam identificando o cliente OAuth.
 
 A interface usa seletor de data e hora da captura e não exibe deslocamentos de fuso. A Web interpreta esse campo como horário local do Rio de Janeiro e converte automaticamente para o contrato das APIs, que continua exigindo instantes com fuso.
+
+A tolerância temporal padrão é de 60 segundos em ambos os sentidos; continua exigindo o mesmo local e escolhe a leitura mais próxima. A interface apresenta somente palavras OCR com confiança de pelo menos 80/100 e conteúdo alfanumérico, ocultando a seção quando vazia. A regra também se aplica aos resultados antigos; o retorno original e as versões continuam disponíveis pela API para diagnóstico. A filtragem reduz ruído, sem garantir que todo texto restante esteja correto.

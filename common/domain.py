@@ -24,7 +24,7 @@ def finite(value, minimum=None, maximum=None):
         raise ValueError('Valor fora do intervalo permitido')
     return value
 
-def correlate(readings, vase_id, captured_at, capture_id=None, window=5):
+def correlate(readings, vase_id, captured_at, capture_id=None, window=60):
     candidates = [r for r in readings if r['meta'].get('site_id', r['meta'].get('vase_id')) == vase_id]
     shared = [r for r in candidates if capture_id and r.get('capture_id') == capture_id]
     def delta(r):

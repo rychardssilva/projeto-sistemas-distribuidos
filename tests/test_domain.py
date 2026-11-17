@@ -13,10 +13,28 @@ def test_nearest(seconds, expected):
     assert result['measurement']['measurement_id'] == expected
 
 def test_outside_window_other_vase_and_capture_alert():
-    assert correlate([reading(0)], '01', reading(6)['captured_at'])['measurement'] is None
+    assert correlate([reading(0)], '01', reading(6)['captured_at'], window=5)['measurement'] is None
     assert correlate([reading(0, '02')], '01', reading(0)['captured_at'])['measurement'] is None
-    result = correlate([reading(0, capture='shared')], '01', reading(20)['captured_at'], 'shared')
+    result = correlate([reading(0, capture='shared')], '01', reading(20)['captured_at'], 'shared', window=5)
     assert result['temporal_warning'] and result['delta_ms'] == -20000
+
+
+@pytest.mark.parametrize('difference,matched', [(-61, False), (-60, True), (-56, True), (0, True), (56, True), (60, True), (61, False)])
+def test_default_matching_tolerance_on_both_sides(difference, matched):
+    from datetime import timedelta
+    at = timestamp('2026-11-22T17:39:00-03:00')
+    item = {'measurement_id': 'test', 'captured_at': at+timedelta(seconds=difference), 'meta': {'site_id': 'estufa-02'}}
+    assert bool(correlate([item], 'estufa-02', at)['measurement']) == matched
+    assert correlate([item], 'estufa-03', at)['measurement'] is None
+
+
+def test_default_tolerance_still_selects_closest_and_rejects_other_dates():
+    from datetime import timedelta
+    at = timestamp('2026-11-22T17:39:00-03:00')
+    def item(delta, mid):
+        return {'measurement_id': mid, 'captured_at': at+timedelta(seconds=delta), 'meta': {'site_id': 'estufa-01'}}
+    assert correlate([item(56, 'farther'), item(-20, 'closer')], 'estufa-01', at)['measurement']['measurement_id'] == 'closer'
+    assert correlate([item(86400, 'other-day')], 'estufa-01', at)['measurement'] is None
 
 def test_timestamp_and_numbers():
     assert timestamp('2026-11-14T12:00:00-03:00').hour == 15

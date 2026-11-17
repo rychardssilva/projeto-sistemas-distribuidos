@@ -11,7 +11,7 @@ O cenário semanal usa temperatura aproximadamente entre 16,5 e 33,5 °C, umidad
 1. Preparar `estufa-01`, `estufa-02` e `estufa-03` pelo bootstrap.
 2. Gerar leituras do simulador, com `site_id`, sensor, horário com fuso e as três grandezas.
 3. Enviar JPEG/PNG do mesmo local, com horário real ou origem de cenário identificada.
-4. Associar a medição mais próxima do mesmo local em até cinco segundos; `capture_id` compartilhado tem prioridade e mantém alerta temporal.
+4. Associar a medição mais próxima do mesmo local em até 60 segundos (um minuto); `capture_id` compartilhado tem prioridade e mantém alerta temporal.
 5. Executar YOLO para objetos das classes do modelo pré-treinado e Tesseract para qualquer texto encontrado na cena.
 6. Consultar imagem, caixas, pontuações, texto reconhecido e condições ambientais da ocasião.
 

@@ -25,7 +25,7 @@ O simulador gera 10 leituras distribuídas pela semana atual do Rio de Janeiro (
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
-Contas `operador` e `leitor`: senhas em `.local/credentials.txt`. Cadastro permite escolher os dois perfis; todos compartilham os dados do grupo. O operador envia fotos e solicita análises. A associação usa o local e a medição mais próxima em até cinco segundos; um `capture_id` compartilhado tem prioridade com alerta de diferença temporal. OCR não mede condições ambientais nem diagnostica plantas.
+Contas `operador` e `leitor`: senhas em `.local/credentials.txt`. Cadastro permite escolher os dois perfis; todos compartilham os dados do grupo. O operador envia fotos e solicita análises. A associação usa o local e a medição mais próxima em até 60 segundos (um minuto); um `capture_id` compartilhado tem prioridade com alerta de diferença temporal. OCR não mede condições ambientais nem diagnostica plantas.
 
 ## Uso diário
 
