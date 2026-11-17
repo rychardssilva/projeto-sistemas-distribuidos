@@ -47,6 +47,7 @@ Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho loca
 - `.local/`: configuração privada, espelho dos usuários e resultados locais de testes.
 - [Instalação e operação](LEIA-ME.md)
 - [Especificação ambiental](docs/MONITORAMENTO_AMBIENTAL.md)
+- [Arquitetura, autenticação, APIs e checklist dos requisitos](docs/AUTENTICACAO_E_REQUISITOS.md)
 - [API](docs/API.md), [espelho dos usuários](docs/ESPELHO_DO_BANCO.md)
 - [Testes](docs/TESTES.md), [demonstração](docs/DEMONSTRACAO.md), [fontes e licenças](docs/FONTES.md)
 
