@@ -86,6 +86,24 @@ Copiar o código não transfere as contas, fotos enviadas ou medições deste PC
 
 ## Medições e fotos
 
+### Demonstrar as medições vazias e depois preencher
+
+Encerre qualquer simulador em execução antes de limpar. No terminal, execute:
+
+```powershell
+python scripts/clear_measurements.py
+```
+
+Digite `LIMPAR` quando solicitado. O comando apaga todas as medições e os controles de ingestão, recria a coleção temporal e preserva usuários, locais, fotos e análises. A API de medições fica brevemente indisponível durante a operação. Atualize a página no navegador: a lista de medições estará vazia. Fotos e análises anteriores continuam aparecendo; fotos podem ficar sem medição correspondente até o cenário ser preenchido novamente.
+
+Para adicionar novamente as 120 leituras de demonstração:
+
+```powershell
+docker compose run --rm simulator
+```
+
+Atualize a página para ver os registros. É possível repetir o ciclo de limpeza e preenchimento. Apenas repetir o simulador sem limpar não duplica as mesmas leituras. Para execução sem a pergunta interativa, use `python scripts/clear_measurements.py --yes`.
+
 O cenário inicial tem 120 leituras de `estufa-01`, a cada dez segundos desde 14/11/2026 às 15h −03:00. Para fotos reutilizadas, informe esse relógio como cenário. Para fotografar agora, gere leituras contemporâneas:
 
 ```powershell
