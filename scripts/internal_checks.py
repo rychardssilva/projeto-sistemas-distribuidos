@@ -28,8 +28,8 @@ from common.http import database
 d = database('measurements')
 info = list(d.list_collections(filter={'name':'readings'}))[0]
 assert info['options']['timeseries']['timeField'] == 'captured_at'
-scenario = d.readings.count_documents({'meta.sensor_id':'bme280-simulado-01', 'pressure_hpa': {'$exists':True}})
-assert scenario >= 120
+scenario = d.readings.count_documents({'meta.sensor_id': {'$regex': '^bme280-simulado-'}, 'pressure_hpa': {'$exists':True}})
+assert scenario >= 10
 ids = list(d.readings.aggregate([{'$group': {'_id':'$measurement_id','n':{'$sum':1}}},{'$match': {'n':{'$gt':1}}}]))
 assert not ids
 print(json.dumps({'time_series': True, 'scenario_count': scenario, 'duplicate_ids': len(ids)}))

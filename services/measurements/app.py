@@ -8,6 +8,7 @@ from flask import g, request
 from pymongo.errors import CollectionInvalid
 from common.domain import correlate, finite, timestamp, utcnow
 from common.http import APIError, app_base, clean, database, page, protect
+from common.sites import SITES
 
 def location_filter(site):
     # Registros anteriores à mudança de tema guardam a localização em meta.vase_id.
@@ -23,7 +24,8 @@ def create_app():
         except CollectionInvalid: pass
         db.readings.create_index([('meta.site_id', 1), ('captured_at', 1)])
         db.readings.create_index('measurement_id')
-        db.sites.update_one({'_id': 'estufa-01'}, {'$setOnInsert': {'site_id': 'estufa-01', 'name': 'Ambiente de demonstracao', 'sensor_model': 'BME280', 'created_at': utcnow()}}, upsert=True)
+        for site_id, name in SITES.items():
+            db.sites.update_one({'_id': site_id}, {'$set': {'name': name}, '$setOnInsert': {'site_id': site_id, 'sensor_model': 'BME280', 'created_at': utcnow()}}, upsert=True)
     @app.cli.command('seed')
     def seed_command(): seed()
     @app.get('/health/ready')

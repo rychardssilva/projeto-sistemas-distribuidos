@@ -23,7 +23,7 @@ def main():
     folder=evidence_dir()
     folder.mkdir(parents=True,exist_ok=True)
     for number,interval in enumerate((10,20,20)):
-        result=subprocess.run(['docker','compose','run','--rm','--no-deps','simulator','python','-m','simulator.run','--count','3','--seed',str(seed),'--interval',str(interval)],capture_output=True,text=True,encoding='utf-8',errors='replace')
+        result=subprocess.run(['docker','compose','run','--rm','--no-deps','simulator','python','-m','simulator.run','--start','2026-11-14T15:00:00-03:00','--count','3','--seed',str(seed),'--interval',str(interval)],capture_output=True,text=True,encoding='utf-8',errors='replace')
         log='\n'.join(line.rstrip() for line in (result.stdout+result.stderr).splitlines())+'\n'
         (folder/f'simulador-{number+1}.txt').write_text(log,encoding='utf-8')
         assert result.returncode==0, 'Falha ao executar o simulador; consulte a evidência.'

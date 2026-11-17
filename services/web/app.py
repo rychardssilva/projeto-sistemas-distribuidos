@@ -13,6 +13,7 @@ from flask import g, redirect, render_template, request, session, Response, flas
 from common.domain import timestamp
 from common.http import APIError, app_base
 from common.sessions import SQLiteSessions
+from common.sites import SITES
 
 READ = 'measurements:read media:read analysis:read'
 
@@ -41,7 +42,7 @@ def create_app():
             raise APIError(400, 'csrf_invalid', 'Formulário expirado. Recarregue a página.')
     @app.context_processor
     def context():
-        return {'csrf': session.get('csrf'), 'logged_in': session.get('expires', 0) > time.time(), 'writer': 'media:write' in session.get('scope', '').split()}
+        return {'csrf': session.get('csrf'), 'logged_in': session.get('expires', 0) > time.time(), 'writer': 'media:write' in session.get('scope', '').split(), 'sites': SITES}
     @app.template_filter('localtime')
     def localtime(value):
         if not value: return '—'
@@ -90,7 +91,7 @@ def create_app():
         return render_template('dashboard.html', readings=readings, images=images, jobs=jobs)
     @app.get('/readings')
     def readings():
-        filters = {k: v for k, v in request.args.items() if k in ('site_id', 'from', 'to', 'offset') and v}
+        filters = {k: v for k, v in request.args.items() if k in ('site_id', 'offset') and v}
         data = call('measurements', '/readings', params=filters).json()
         return render_template('readings.html', data=data, filters=filters)
     @app.route('/images', methods=['GET', 'POST'])

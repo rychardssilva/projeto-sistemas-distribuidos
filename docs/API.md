@@ -4,7 +4,7 @@ Entrada local: http://127.0.0.1:8080. Contrato em [openapi.json](openapi.json). 
 
 | Método e rota | Função |
 |---|---|
-| GET /api/medicoes/sites | Lista locais monitorados; o inicial é estufa-01. |
+| GET /api/medicoes/sites | Lista locais monitorados; estufa-01, estufa-02 e estufa-03 são preparados pelo bootstrap. |
 | POST /api/medicoes/readings | Recebe local, sensor, horário com fuso, temperatura do ar, umidade relativa, pressão e origem simulada. |
 | GET /api/medicoes/readings | Filtra por site_id, from/to, limit e offset. |
 | GET /api/medicoes/readings/{id} | Consulta leitura imutável. |

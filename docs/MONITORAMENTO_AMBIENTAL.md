@@ -4,11 +4,11 @@ Esta especificação substitui o foco anterior em vasos etiquetados. O sistema r
 
 O BME280 é a referência para as grandezas. O simulador não se conecta a hardware nem representa uma estação calibrada. A [Bosch](https://www.bosch-sensortec.com/en/products/environmental-sensors/humidity-sensors-bme280) informa pressão de 300 a 1100 hPa e temperatura de −40 a 85 °C. Umidade relativa é expressa em %. O contrato usa `pressure_hpa`; 1 hPa = 100 Pa. Um futuro adaptador de hardware deve conferir a unidade retornada pela biblioteca e converter uma única vez. Não há correção automática para nível do mar.
 
-O cenário sintético usa temperatura entre 20 e 30 °C, umidade entre 40 e 80 % e pressão entre 990 e 1030 hPa. Essa pressão é uma escolha demonstrativa dentro da faixa do sensor, não uma faixa universal para todos os terrenos ou altitudes. Local, clima e altitude influenciam a pressão real. Os valores aleatórios não modelam evolução meteorológica nem precisão física.
+O cenário semanal usa temperatura aproximadamente entre 16,5 e 33,5 °C, umidade entre 35 e 90 % e pressão entre 995 e 1025 hPa. A temperatura depende do horário com uma perturbação pseudoaleatória; a umidade varia em relação à temperatura, e a pressão tem valores demonstrativos variados. No modo de intervalo fixo/tempo real, permanecem temperatura de 20 a 30 °C, umidade de 40 a 80 % e pressão de 990 a 1030 hPa. Essas faixas não são universais para todos os terrenos ou altitudes. Não há calibração nem modelo meteorológico validado.
 
 ## Fluxo
 
-1. Preparar o local `estufa-01` pelo bootstrap.
+1. Preparar `estufa-01`, `estufa-02` e `estufa-03` pelo bootstrap.
 2. Gerar leituras do simulador, com `site_id`, sensor, horário com fuso e as três grandezas.
 3. Enviar JPEG/PNG do mesmo local, com horário real ou origem de cenário identificada.
 4. Associar a medição mais próxima do mesmo local em até cinco segundos; `capture_id` compartilhado tem prioridade e mantém alerta temporal.
@@ -21,7 +21,7 @@ Não é obrigatório haver planta, vaso ou etiqueta. OCR vazio e ausência de de
 
 `GET /api/medicoes/sites` lista locais. `POST /api/medicoes/readings` recebe `site_id`, `sensor_id`, `captured_at`, `temperature_c` (−40 a 85), `humidity_pct` (0 a 100), `pressure_hpa` (300 a 1100), `source` (`simulated` ou `simulated_scenario`) e `capture_id` opcional. Todos os números devem ser finitos. A chave de idempotência é obrigatória. Leituras antigas não recebem pressão inventada.
 
-Upload usa `site_id=estufa-01`. A API mantém temporariamente `vase_id` em metadados de fotos para compatibilidade de tarefas antigas. A interface usa local monitorado. O armazenamento antigo permanece para consulta; uma nova foto ambiental não é automaticamente associada a medições antigas de um vaso.
+Upload aceita os três locais preparados: `estufa-01`, `estufa-02` e `estufa-03`. A API mantém temporariamente `vase_id` em metadados de fotos para compatibilidade de tarefas antigas. A interface usa local monitorado. Uma nova foto ambiental não é automaticamente associada a medições antigas de um vaso.
 
 A nova versão é `scene-yolo11n-ocr-v2`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
 
@@ -40,10 +40,12 @@ docker compose up -d analysis-worker
 docker compose run --rm simulator
 ```
 
-O simulador gera 120 instantes de um local, separados por 10 segundos desde 14/11/2026 às 15h −03:00. A pressão parte de 1013,25 hPa, com passos de até 0,05 hPa por leitura e limites de 990 a 1030 hPa. O cenário padrão usa chaves BME280 v3; outros intervalos têm identificações próprias para evitar conflitos. Repetir um cenário mantém a idempotência. Quantidade e intervalo devem ser positivos, e o intervalo deve ser finito. Para usar horário atual:
+O simulador gera por padrão 10 registros na semana atual de São Paulo, de segunda a domingo, alternando três estufas e horários de manhã, tarde e noite. Dias futuros são parte de um cenário fictício. As chaves `bme280-week-v1` incluem semente, local e instante; repetir a execução na mesma semana não duplica registros. `--preview` exibe sem gravar. O comando não apaga cenários de semanas anteriores.
+
+`--start DATA_COM_FUSO` seleciona o cenário de intervalo fixo, com cadência `--interval` (10 segundos por padrão). Nesse modo a pressão parte de 1013,25 hPa e varia até 0,05 hPa por leitura. As chaves antigas BME280 v3 são preservadas para compatibilidade. Quantidade e intervalo devem ser positivos, e o intervalo deve ser finito. Para usar horário atual:
 
 ```powershell
-docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 12 --interval 10
+docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
 Não use `down -v`. O nome técnico Compose `sd-vasos` permanece para preservar os volumes existentes; ele não define o tema apresentado ao usuário.

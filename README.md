@@ -19,10 +19,10 @@ docker compose run --rm simulator
 Start-Process "http://127.0.0.1:8080"
 ```
 
-O simulador gera 120 leituras de `estufa-01` a cada 10 segundos, começando em 14/11/2026 às 15h −03:00. Os valores são demonstrativos, sem calibração física. Para fotografar com leituras contemporâneas:
+O simulador gera 10 leituras distribuídas pela semana atual de São Paulo (segunda a domingo), em horários variados e nos locais `estufa-01`, `estufa-02` e `estufa-03`. Inclui dias futuros como cenário fictício; não são medições reais. Repetir o comando na mesma semana não duplica o cenário. Os valores são demonstrativos, sem calibração física. Para fotografar com leituras contemporâneas:
 
 ```powershell
-docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 12 --interval 10
+docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
 Contas `operador` e `leitor`: senhas em `.local/credentials.txt`. Cadastro permite escolher os dois perfis; todos compartilham os dados do grupo. O operador envia fotos e solicita análises. A associação usa o local e a medição mais próxima em até cinco segundos; um `capture_id` compartilhado tem prioridade com alerta de diferença temporal. OCR não mede condições ambientais nem diagnostica plantas.

@@ -98,7 +98,7 @@ python scripts/clear_measurements.py
 
 Digite `LIMPAR` quando solicitado. O comando apaga todas as medições e os controles de ingestão, recria a coleção temporal e preserva usuários, locais, fotos e análises. A API de medições fica brevemente indisponível durante a operação. Atualize a página no navegador: a lista de medições estará vazia. Fotos e análises anteriores continuam aparecendo; fotos podem ficar sem medição correspondente até o cenário ser preenchido novamente.
 
-Para adicionar novamente as 120 leituras de demonstração:
+Para adicionar novamente as 10 leituras de demonstração:
 
 ```powershell
 docker compose run --rm simulator
@@ -106,10 +106,14 @@ docker compose run --rm simulator
 
 Atualize a página para ver os registros. É possível repetir o ciclo de limpeza e preenchimento. Apenas repetir o simulador sem limpar não duplica as mesmas leituras. Para execução sem a pergunta interativa, use `python scripts/clear_measurements.py --yes`.
 
-O cenário inicial tem 120 leituras de `estufa-01`, a cada dez segundos desde 14/11/2026 às 15h −03:00. Para fotos reutilizadas, informe esse relógio como cenário. Para fotografar agora, gere leituras contemporâneas:
+O cenário padrão tem 10 leituras em `estufa-01`, `estufa-02` e `estufa-03`, com horários variados ao longo da semana atual de São Paulo, de segunda a domingo. Os valores variam entre os registros; dias futuros fazem parte do cenário fictício. O comando envia tudo sem esperar os horários indicados. Para vincular uma foto, informe o local e o horário de uma leitura que aparece na tabela. Para fotos reaproveitadas, identifique a origem como reutilização no cenário.
+
+Uma nova execução na mesma semana, com a mesma semente e opções, não duplica as leituras. Na semana seguinte, gera outro conjunto; a limpeza é um comando separado. Use `docker compose run --rm simulator python -m simulator.run --preview` para visualizar o cenário sem gravar. Para fixar apenas uma estufa, acrescente `--site estufa-02`. Para um cenário de intervalo fixo, use `--start` com uma data ISO com fuso e `--interval` em segundos.
+
+Para fotografar agora, gere leituras contemporâneas:
 
 ```powershell
-docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 12 --interval 10
+docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
 Fotografe durante a execução e envie como operador, informando local, origem e horário com fuso. Aceita JPEG/PNG até 10 MiB e 20 MP. A busca associa a medição mais próxima em até cinco segundos, priorizando um identificador de captura compartilhado. As fotos não medem temperatura, umidade ou pressão e não diagnosticam plantas.

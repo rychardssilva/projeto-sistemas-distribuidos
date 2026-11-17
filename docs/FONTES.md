@@ -7,12 +7,13 @@ Documentação primária Bosch Sensortec consultada para a nova versão:
 - [Produto BME280](https://www.bosch-sensortec.com/en/products/environmental-sensors/humidity-sensors-bme280): grandezas, pressão 300–1100 hPa e temperatura −40 a 85 °C.
 - [Datasheet BME280](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf): especificações e condições das medições.
 
-O cenário de 990–1030 hPa é escolha do simulador, não dado coletado pelo Victor nem afirmação de calibração. Não foi usado driver de hardware nesta implementação. A umidade é relativa do ar, não umidade do solo.
+As faixas sintéticas de pressão (995–1025 hPa no cenário semanal e 990–1030 hPa no modo de intervalo fixo/tempo real) são escolhas do simulador, não dados coletados pelo Victor nem afirmações de calibração. Não foi usado driver de hardware nesta implementação. A umidade é relativa do ar, não umidade do solo.
 
 Registro de implementação em 14/11/2026. Nenhum código externo é apresentado como criação original do grupo. Código de integração escrito com auxílio de OpenAI Codex; revisão humana acadêmica pendente. Documentação consultada e APIs inspecionadas na instalação real. URLs de documentação Authlib retornaram 404 na ferramenta de navegação; contratos foram conferidos no código instalado da versão 1.6.5.
 
 | Recurso / autor | Versão adotada | Origem oficial | Licença | Uso / adaptação |
 |---|---|---|---|---|
+| tzdata / Python Software Foundation | 2025.2 | https://pypi.org/project/tzdata/2025.2/ | Apache-2.0 | Base de fusos para calcular a semana de São Paulo também no Windows. |
 | Python / PSF | 3.12.10 | https://www.python.org/ | PSF | Todos os serviços; sem modificação do runtime |
 | Flask / Pallets | 3.1.2 | https://flask.palletsprojects.com/ | BSD-3-Clause | APIs e páginas próprias |
 | Jinja / Pallets | 3.1.6 resolvida | https://jinja.palletsprojects.com/ | BSD-3-Clause | Templates próprios em services/web/templates |

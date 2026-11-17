@@ -1548,7 +1548,7 @@
         "properties": {
           "site_id": {
             "type": "string",
-            "description": "Local monitorado; inicialmente estufa-01"
+            "description": "Local monitorado: estufa-01, estufa-02 ou estufa-03"
           },
           "captured_at": {
             "type": "string",
@@ -1599,7 +1599,7 @@
         "properties": {
           "site_id": {
             "type": "string",
-            "description": "Local monitorado; inicialmente estufa-01"
+            "description": "Local monitorado: estufa-01, estufa-02 ou estufa-03"
           },
           "captured_at": {
             "type": "string",

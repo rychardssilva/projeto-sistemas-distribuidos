@@ -13,6 +13,7 @@ from flask import g, request, send_file
 from PIL import Image, UnidentifiedImageError
 from common.domain import timestamp, utcnow
 from common.http import APIError, app_base, clean, database, page, protect
+from common.sites import SITES
 
 Image.MAX_IMAGE_PIXELS = 20_000_000
 
@@ -64,7 +65,7 @@ def create_app():
         data = request.files['image'].read(10*1024*1024+1)
         mime = validate_image(data)
         vase = request.form.get('site_id') or request.form.get('vase_id')
-        if vase not in ('estufa-01', '01', '02'): raise ValueError('Local monitorado desconhecido')
+        if vase not in (*SITES, '01', '02'): raise ValueError('Local monitorado desconhecido')
         source = request.form['source']
         if source not in ('own_photo', 'authorized_photo', 'reused_demo', 'synthetic_fixture', 'digitally_edited'): raise ValueError('Origem inválida')
         captured = timestamp(request.form['captured_at'])
