@@ -226,6 +226,7 @@ Uma leitura contém `site_id`, `sensor_id`, `captured_at`, `temperature_c`, `hum
 | `GET /api/midia/images` | Listar fotos e seus estados. | `media:read` |
 | `GET /api/midia/images/{id}` | Consultar metadados de uma foto. | `media:read` |
 | `GET /api/midia/images/{id}/content` | Recuperar o arquivo com verificação de integridade. | `media:read` |
+| `DELETE /api/midia/images/{id}` | Excluir foto e suas análises, com confirmação na interface. | `media:write` e `analysis:write` |
 
 São aceitos JPEG e PNG, até 10 MiB e 20 megapixels. O bucket de imagens é privado. Os envios de leituras e fotos exigem `Idempotency-Key`: repetir uma mesma operação não deve criar outro registro; reutilizar a chave com conteúdo incompatível retorna conflito `409`.
 
@@ -294,9 +295,9 @@ O banco principal de autenticação fica no volume Docker. A cópia `.local/banc
 
 Alterar a cópia não altera o banco principal. O espelho também não substitui uma estratégia de backup.
 
-A tabela das pessoas chama-se `users`; `username` é sua chave primária, sem uma coluna numérica `id`. A coluna `password` contém um hash, e `scope` contém permissões. A tabela `attempts` registra tentativas de autenticação/cadastro e não é a tabela de usuários. As tabelas `clients`, `codes` e `tokens` dão suporte ao OAuth.
+A tabela das pessoas chama-se `users`; `id` é sua chave primária UUID, e `username` é único para o login. Sessões, códigos e tokens pessoais referenciam o ID. A coluna `password` contém um hash, e `scope` contém permissões. A tabela `attempts` registra tentativas de autenticação/cadastro e não é a tabela de usuários. As tabelas `clients`, `codes` e `tokens` dão suporte ao OAuth.
 
-A página HTML exibe nomes e perfis. O SQLite contém dados privados de autenticação, portanto `.local`, `.env`, bancos e backups não devem ser publicados. Veja [como consultar o espelho](ESPELHO_DO_BANCO.md).
+A página HTML exibe IDs, nomes e perfis. O SQLite contém dados privados de autenticação, portanto `.local`, `.env`, bancos e backups não devem ser publicados. Veja [como consultar o espelho](ESPELHO_DO_BANCO.md).
 
 ## 10. Por que SeaweedFS no lugar do MinIO?
 

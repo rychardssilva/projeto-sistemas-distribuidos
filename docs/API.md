@@ -12,6 +12,8 @@ Entrada local: http://127.0.0.1:8080. Contrato em [openapi.json](openapi.json). 
 | POST /api/midia/images | Multipart image, site_id, captured_at, source e capture_id opcional; JPEG/PNG até 10 MiB e 20 MP. |
 | GET /api/midia/images | Lista fotos e seus estados de armazenamento. |
 | GET /api/midia/images/{id}/content | Recupera bytes privados com conferência de hash. |
+| DELETE /api/midia/images/{id} | Exclui arquivo e análises associadas; exige media:write e analysis:write. Repetir uma exclusão concluída retorna 204. |
+| DELETE /api/analises/images/{id}/jobs | Remove trabalhos de uma foto marcada como deleting; exige analysis:write e acesso de leitura à foto. Usada na coordenação da exclusão pela API de mídia. |
 | POST /api/analises/jobs | Solicita processamento para image_id na versão disponível. |
 | GET /api/analises/jobs/{id} | Estado e resultado: objetos, caixas, pontuações e texto OCR genérico. |
 | POST /api/analises/jobs/{id}/retry | Retoma falha dentro do limite de tentativas. |
@@ -21,3 +23,7 @@ Leituras usam temperature_c de −40 a 85, humidity_pct de 0 a 100 e pressure_hp
 GET/POST /auth/register oferece cadastro com username, password, password_confirm, role (operador/leitor) e csrf. Sucesso redireciona ao login do perfil escolhido. Operadores recebem escrita nos dados compartilhados. Duplicidade: 409; limite de tentativas: 429. Login OAuth usa PKCE, consentimento e token opaco. Introspecção é interna. Contas e espelho SQLite preservam a configuração anterior.
 
 Detalhes de migração, modelos, unidades e histórico: [monitoramento ambiental](MONITORAMENTO_AMBIENTAL.md).
+
+A exclusão marca a foto como `deleting`, remove os trabalhos de análise, apaga o objeto S3 e remove os metadados da cena. Fica apenas um marcador técnico `deleted`, com identificador e impressão de idempotência, oculto das consultas normais. Falhas intermediárias permitem tentar a exclusão novamente. O worker não recria trabalhos removidos. A interface oferece confirmação e proteção CSRF; leitores não podem excluir.
+
+Usuários possuem `id` UUID como chave primária e `username` único. O `sub` dos tokens pessoais na introspecção é o ID, não o nome de login. Tokens de aplicação continuam identificando o cliente OAuth.

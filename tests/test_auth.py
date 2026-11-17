@@ -32,7 +32,7 @@ def test_registration_persists_hash_and_reader_permissions(auth):
     assert response.status_code == 303
     assert response.location == '/login?profile=reader'
     with sqlite3.connect(app.config['DB_PATH']) as db:
-        name, password, scope = db.execute('SELECT * FROM users WHERE username=?', ('nova.conta',)).fetchone()
+        name, password, scope = db.execute('SELECT username,password,scope FROM users WHERE username=?', ('nova.conta',)).fetchone()
     assert check_password_hash(password, 'test-only-secret')
     assert password != 'test-only-secret' and ':write' not in scope
     response, verifier = code(client, user=name)
@@ -190,3 +190,39 @@ def test_introspection_clients_and_revocation_ownership(auth):
     assert client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': token}).json['active']
     client.post('/oauth/revoke', auth=('simulator', 'test-only-secret'), data={'token': token})
     assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': token}).json['active']
+
+
+def test_user_id_remains_stable_after_username_change(auth):
+    app, client = auth
+    response, verifier = code(client)
+    token = exchange(client, response, verifier).json['access_token']
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        user_id = db.execute('SELECT id FROM users WHERE username="operador"').fetchone()[0]
+        import uuid
+        assert str(uuid.UUID(user_id)) == user_id
+        db.execute('UPDATE users SET username="outro.nome" WHERE id=?', (user_id,))
+        assert db.execute('SELECT user_id FROM tokens WHERE hash=?', (hashlib.sha256(token.encode()).hexdigest(),)).fetchone()[0] == user_id
+    info = client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': token}).json
+    assert info['active'] and info['sub'] == user_id
+    response, verifier = code(client, user='outro.nome')
+    assert exchange(client, response, verifier).status_code == 200
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        db.execute('DELETE FROM users WHERE id=?', (user_id,))
+    assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': token}).json['active']
+
+
+def test_legacy_schema_is_reset_once(auth):
+    app, _ = auth
+    path = app.config['DB_PATH']
+    with sqlite3.connect(path) as db:
+        db.executescript('DROP TABLE codes; DROP TABLE tokens; DROP TABLE users; CREATE TABLE users(username TEXT PRIMARY KEY,password TEXT,scope TEXT); INSERT INTO users VALUES("antigo","hash","media:read");')
+    migrated = create_app({'TESTING': True, 'SECRET_KEY': 'test', 'DB_PATH': path})
+    migrated.seed()
+    with sqlite3.connect(path) as db:
+        assert db.execute('SELECT count(*) FROM users WHERE username="antigo"').fetchone()[0] == 0
+        ids = db.execute('SELECT id FROM users ORDER BY username').fetchall()
+        assert len(ids) == 2
+        assert db.execute('PRAGMA table_info(users)').fetchall()[0][1] == 'id'
+    create_app({'TESTING': True, 'SECRET_KEY': 'test', 'DB_PATH': path}).seed()
+    with sqlite3.connect(path) as db:
+        assert db.execute('SELECT id FROM users ORDER BY username').fetchall() == ids

@@ -7,6 +7,7 @@ import re
 import secrets
 import sqlite3
 import time
+import uuid
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -33,7 +34,7 @@ class Record:
 
 class User(Record):
     def get_user_id(self):
-        return self.username
+        return self.id
 
 class Client(Record):
     def get_client_id(self): return self.client_id
@@ -62,12 +63,19 @@ def create_app(test_config=None):
     def db():
         connection = sqlite3.connect(path, timeout=10)
         connection.row_factory = sqlite3.Row
+        connection.execute('PRAGMA foreign_keys=ON')
         return connection
     with db() as conn:
-        conn.executescript('''CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY,password TEXT,scope TEXT);
+        columns = {row['name'] for row in conn.execute('PRAGMA table_info(users)')}
+        if columns and 'id' not in columns:
+            # A troca de esquema reinicia as contas antigas, conforme a instalação acadêmica.
+            conn.executescript('DROP TABLE IF EXISTS codes; DROP TABLE IF EXISTS tokens; DROP TABLE users; DROP TABLE IF EXISTS attempts;')
+            with sqlite3.connect(path + '.sessions') as sessions:
+                sessions.execute('DELETE FROM sessions')
+        conn.executescript('''CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY NOT NULL,username TEXT UNIQUE NOT NULL,password TEXT NOT NULL,scope TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS clients(client_id TEXT PRIMARY KEY,secret TEXT,scope TEXT,grant_type TEXT,redirect_uri TEXT);
-        CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY,client_id TEXT,username TEXT,redirect_uri TEXT,scope TEXT,created REAL,code_challenge TEXT,code_challenge_method TEXT);
-        CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,client_id TEXT,username TEXT,scope TEXT,expires REAL,revoked INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY,client_id TEXT,user_id TEXT REFERENCES users(id) ON DELETE CASCADE,redirect_uri TEXT,scope TEXT,created REAL,code_challenge TEXT,code_challenge_method TEXT);
+        CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,client_id TEXT,user_id TEXT REFERENCES users(id) ON DELETE CASCADE,scope TEXT,expires REAL,revoked INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY,count INTEGER,reset REAL);''')
     mirror_directory = os.getenv('AUTH_MIRROR_DIR')
     mirror = DatabaseMirror(path, mirror_directory) if mirror_directory else None
@@ -76,12 +84,15 @@ def create_app(test_config=None):
     def user(name):
         with db() as conn: row = conn.execute('SELECT * FROM users WHERE username=?', (name,)).fetchone()
         return User(dict(row)) if row else None
+    def user_by_id(user_id):
+        with db() as conn: row = conn.execute('SELECT * FROM users WHERE id=?', (user_id,)).fetchone()
+        return User(dict(row)) if row else None
     def query_client(client_id):
         with db() as conn: row = conn.execute('SELECT * FROM clients WHERE client_id=?', (client_id,)).fetchone()
         return Client(dict(row)) if row else None
     def save_token(token, req):
         with db() as conn:
-            conn.execute('INSERT INTO tokens(hash,client_id,username,scope,expires) VALUES(?,?,?,?,?)', (digest(token['access_token']), req.client.client_id, req.user.username if req.user else None, token.get('scope', ''), time.time()+token['expires_in']))
+            conn.execute('INSERT INTO tokens(hash,client_id,user_id,scope,expires) VALUES(?,?,?,?,?)', (digest(token['access_token']), req.client.client_id, req.user.id if req.user else None, token.get('scope', ''), time.time()+token['expires_in']))
     server = AuthorizationServer(app, query_client=query_client, save_token=save_token)
     @app.errorhandler(OAuth2Error)
     def oauth_error(exc):
@@ -90,14 +101,14 @@ def create_app(test_config=None):
         TOKEN_ENDPOINT_AUTH_METHODS = ['client_secret_basic']
         def save_authorization_code(self, code, req):
             with db() as conn:
-                conn.execute('INSERT INTO codes VALUES(?,?,?,?,?,?,?,?)', (digest(code), req.client.client_id, req.user.username, req.payload.redirect_uri, req.payload.scope, time.time(), req.payload.data.get('code_challenge'), req.payload.data.get('code_challenge_method')))
+                conn.execute('INSERT INTO codes VALUES(?,?,?,?,?,?,?,?)', (digest(code), req.client.client_id, req.user.id, req.payload.redirect_uri, req.payload.scope, time.time(), req.payload.data.get('code_challenge'), req.payload.data.get('code_challenge_method')))
         def query_authorization_code(self, code, client):
             # Consome o código uma única vez, atomicamente, mesmo se a troca pelo token falhar depois.
             with db() as conn:
                 row = conn.execute('DELETE FROM codes WHERE code=? AND client_id=? AND created>? RETURNING *', (digest(code), client.client_id, time.time()-60)).fetchone()
             return Code(dict(row)) if row else None
         def delete_authorization_code(self, authorization_code): pass
-        def authenticate_user(self, authorization_code): return user(authorization_code.username)
+        def authenticate_user(self, authorization_code): return user_by_id(authorization_code.user_id)
     server.register_grant(AuthorizationCode, [CodeChallenge(required=True)])
     server.register_grant(grants.ClientCredentialsGrant)
     def csrf():
@@ -135,7 +146,7 @@ def create_app(test_config=None):
             else:
                 try:
                     with db() as conn:
-                        conn.execute('INSERT INTO users VALUES(?,?,?)', (username, generate_password_hash(password, method='scrypt'), ALL if role == 'operador' else READ))
+                        conn.execute('INSERT INTO users(id,username,password,scope) VALUES(?,?,?,?)', (str(uuid.uuid4()), username, generate_password_hash(password, method='scrypt'), ALL if role == 'operador' else READ))
                 except sqlite3.IntegrityError:
                     message, status = 'Esse nome de usuário já está em uso. Escolha outro.', 409
                 else:
@@ -143,7 +154,7 @@ def create_app(test_config=None):
                         mirror.refresh()
                     session['registered'] = True
                     session.pop('authorize_query', None)
-                    session.pop('username', None)
+                    session.pop('user_id', None)
                     return redirect('/login' if role == 'operador' else '/login?profile=reader', code=303)
         return render_template('access.html', title='Crie sua conta', register=True, csrf=token, message=message, username=username, role=role, button='Criar conta'), status
 
@@ -158,7 +169,7 @@ def create_app(test_config=None):
             found = user(request.form.get('username', '').strip().lower())
             if found and check_password_hash(found.password, request.form.get('password', '')):
                 app.session_interface.regenerate(session)
-                session['username'] = found.username
+                session['user_id'] = found.id
                 query = session.pop('authorize_query', '')
                 return redirect('/auth/oauth/authorize?' + query if query else '/login?profile=reader')
             message = 'Usuário ou senha inválidos'
@@ -166,7 +177,7 @@ def create_app(test_config=None):
     @app.route('/oauth/authorize', methods=['GET', 'POST'])
     def authorize():
         token = csrf()
-        current = user(session.get('username'))
+        current = user_by_id(session.get('user_id'))
         if not current:
             session['authorize_query'] = request.query_string.decode()
             return redirect('/auth/login')
@@ -198,7 +209,8 @@ def create_app(test_config=None):
         with db() as conn:
             row = conn.execute('SELECT * FROM tokens WHERE hash=? AND expires>? AND revoked=0', (digest(request.form.get('token', '')), time.time())).fetchone()
         if not row: return {'active': False}
-        return {'active': True, 'client_id': row['client_id'], 'sub': row['username'] or row['client_id'], 'principal_type': 'user' if row['username'] else 'client', 'scope': row['scope'], 'exp': int(row['expires']), 'resources': sorted(set(s.split(':')[0] for s in row['scope'].split()))}
+        if row['user_id'] and not user_by_id(row['user_id']): return {'active': False}
+        return {'active': True, 'client_id': row['client_id'], 'sub': row['user_id'] or row['client_id'], 'principal_type': 'user' if row['user_id'] else 'client', 'scope': row['scope'], 'exp': int(row['expires']), 'resources': sorted(set(s.split(':')[0] for s in row['scope'].split()))}
     @app.post('/oauth/revoke')
     def revoke():
         client = authenticate_client()
@@ -221,7 +233,7 @@ def create_app(test_config=None):
     def seed():
         with db() as conn:
             for name, env, scope in [('operador', 'OPERATOR_PASSWORD', ALL), ('leitor', 'READER_PASSWORD', READ)]:
-                conn.execute('INSERT OR IGNORE INTO users VALUES(?,?,?)', (name, generate_password_hash(os.environ[env], method='scrypt'), scope))
+                conn.execute('INSERT OR IGNORE INTO users(id,username,password,scope) VALUES(?,?,?,?)', (str(uuid.uuid4()), name, generate_password_hash(os.environ[env], method='scrypt'), scope))
             for name, scope, grant_type in [('web', ALL, 'authorization_code'), ('simulator', 'measurements:write', 'client_credentials'), ('worker', 'media:read', 'client_credentials'), ('measurements', '', ''), ('media', '', ''), ('analysis', '', '')]:
                 secret = os.environ['WEB_CLIENT_SECRET' if name == 'web' else name.upper()+'_SECRET']
                 conn.execute('INSERT OR IGNORE INTO clients VALUES(?,?,?,?,?)', (name, generate_password_hash(secret), scope, grant_type, os.getenv('PUBLIC_URL', 'http://127.0.0.1:8080')+'/callback' if name == 'web' else ''))

@@ -33,14 +33,14 @@ class DatabaseMirror:
                         copied = True
                     except (OSError, sqlite3.Error):
                         logging.getLogger(__name__).warning('Cópia SQLite local indisponível; nova tentativa automática em até 10 segundos.')
-                    rows = source.execute('SELECT username, scope FROM users ORDER BY username').fetchall()
+                    rows = source.execute('SELECT id, username, scope FROM users ORDER BY username').fetchall()
                 updated = datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M:%S UTC')
-                body = ''.join('<tr><td>'+html.escape(name)+'</td><td>'+('Operador' if ':write' in scope else 'Leitor')+'</td></tr>' for name, scope in rows)
+                body = ''.join('<tr><td>'+html.escape(user_id)+'</td><td>'+html.escape(name)+'</td><td>'+('Operador' if ':write' in scope else 'Leitor')+'</td></tr>' for user_id, name, scope in rows)
                 page = '''<!doctype html><html lang="pt-BR"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="10">
 <title>Usuários do Observatório Ambiental</title><style>body{font:16px/1.6 system-ui;background:#f4f6f0;color:#193e31;max-width:850px;margin:40px auto;padding:24px}table{border-collapse:collapse;width:100%;background:white}th,td{text-align:left;padding:12px;border-bottom:1px solid #dce4d9;overflow-wrap:anywhere}th{background:#193e31;color:white}p{color:#52675a}</style>
 <h1>Usuários cadastrados</h1><p>Espelho para consulta. Alterações neste arquivo não modificam o sistema.</p>
-<p>Atualização: '''+updated+''' · Total: '''+str(len(rows))+'''</p><p>'''+('Cópia SQLite atualizada. No visualizador, atualize a consulta para recarregar as linhas.' if copied else 'A lista abaixo está atualizada, mas a cópia SQLite não foi atualizada nesta rodada. Libere transações abertas no visualizador e confira o acesso à pasta.')+'''</p><table><thead><tr><th>Usuário</th><th>Perfil</th></tr></thead><tbody>'''+body+'''</tbody></table><p>A página recarrega a cada 10 segundos. Com o Docker parado, mostra a última cópia disponível.</p></html>'''
+<p>Atualização: '''+updated+''' · Total: '''+str(len(rows))+'''</p><p>'''+('Cópia SQLite atualizada. No visualizador, atualize a consulta para recarregar as linhas.' if copied else 'A lista abaixo está atualizada, mas a cópia SQLite não foi atualizada nesta rodada. Libere transações abertas no visualizador e confira o acesso à pasta.')+'''</p><table><thead><tr><th>ID</th><th>Usuário</th><th>Perfil</th></tr></thead><tbody>'''+body+'''</tbody></table><p>A página recarrega a cada 10 segundos. Com o Docker parado, mostra a última cópia disponível.</p></html>'''
                 preview = self.directory/'usuarios.proximo.html'
                 preview.write_text(page, encoding='utf-8')
                 preview.replace(self.directory/'usuarios.html')

@@ -1397,6 +1397,93 @@
           }
         }
       }
+    },
+    "/api/midia/images/{id}": {
+      "delete": {
+        "summary": "Excluir foto e analises associadas",
+        "security": [
+          {
+            "oauth2": [
+              "media:write",
+              "analysis:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Exclusao concluida"
+          },
+          "401": {
+            "description": "Token invalido"
+          },
+          "403": {
+            "description": "Permissao insuficiente"
+          },
+          "404": {
+            "description": "Foto nao encontrada"
+          },
+          "409": {
+            "description": "Estado incompativel"
+          },
+          "503": {
+            "description": "Dependencia indisponivel; tente novamente"
+          }
+        }
+      }
+    },
+    "/api/analises/images/{id}/jobs": {
+      "delete": {
+        "summary": "Remover analises de foto em exclusao",
+        "security": [
+          {
+            "oauth2": [
+              "analysis:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Exclusao concluida"
+          },
+          "401": {
+            "description": "Token invalido"
+          },
+          "403": {
+            "description": "Permissao insuficiente"
+          },
+          "404": {
+            "description": "Foto nao encontrada"
+          },
+          "409": {
+            "description": "Estado incompativel"
+          },
+          "503": {
+            "description": "Dependencia indisponivel; tente novamente"
+          }
+        }
+      }
     }
   },
   "components": {

@@ -33,7 +33,22 @@ def create_app():
         job = {'job_id': str(uuid.uuid4()), 'image_id': image_id, 'vase_id': image['vase_id'], 'pipeline_version': version, 'status': 'queued', 'attempts': 0, 'lease_until': utcnow(), 'created_at': utcnow(), 'updated_at': utcnow(), 'error_code': None}
         try: db.jobs.insert_one(job)
         except DuplicateKeyError: return clean(db.jobs.find_one({'image_id': image_id, 'pipeline_version': version})), 200
+        # A foto pode ter sido excluída entre a consulta inicial e a inserção.
+        response = requests.get(os.getenv('MEDIA_URL', 'http://media:8000')+'/images/'+image_id, headers={'Authorization': request.headers['Authorization']}, timeout=5)
+        if response.status_code == 404 or (response.status_code == 200 and response.json()['status'] != 'ready'):
+            db.jobs.delete_many({'image_id': image_id})
+            raise APIError(409, 'image_not_ready', 'Foto excluída ou indisponível')
+        if response.status_code != 200: raise APIError(503, 'image_check_failed', 'Não foi possível confirmar o estado da foto')
         return clean(job), 202
+    @app.delete('/images/<image_id>/jobs')
+    @protect('analysis', 'analysis:write')
+    def delete_image_jobs(image_id):
+        # Não aceite apagar histórico de uma foto que continua ativa.
+        response = requests.get(os.getenv('MEDIA_URL', 'http://media:8000')+'/images/'+image_id, headers={'Authorization': request.headers['Authorization']}, timeout=5)
+        if response.status_code != 200: raise APIError(response.status_code, 'image_access_failed', 'Não foi possível consultar a foto')
+        if response.json()['status'] != 'deleting': raise APIError(409, 'image_not_deleting', 'Inicie a exclusão pela API de fotos')
+        db.jobs.delete_many({'image_id': image_id})
+        return '', 204
     @app.get('/jobs')
     @protect('analysis', 'analysis:read')
     def jobs():

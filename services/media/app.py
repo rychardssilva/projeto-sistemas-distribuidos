@@ -4,6 +4,7 @@ import os
 import threading
 import uuid
 import warnings
+import requests
 import boto3
 import click
 from botocore.config import Config
@@ -74,6 +75,7 @@ def create_app():
         control = hashlib.sha256((g.identity['client_id']+'\0'+key).encode()).hexdigest()
         with lock:
             doc = db.images.find_one({'_id': control})
+            if doc and doc['status'] in ('deleting', 'deleted'): raise APIError(409, 'image_deleted', 'Foto excluída; envie novamente com uma nova chave')
             if doc and doc['fingerprint'] != fingerprint: raise APIError(409, 'idempotency_conflict', 'Chave já usada com outros dados')
             if doc and doc['status'] == 'ready': return clean(doc), 200
             if not doc:
@@ -92,14 +94,37 @@ def create_app():
     @protect('media', 'media:read')
     def images():
         limit, offset = page()
-        return {'items': [clean(r) for r in db.images.find().sort('uploaded_at', -1).skip(offset).limit(limit)], 'total': db.images.count_documents({}), 'offset': offset, 'limit': limit}
+        query = {'status': {'$ne': 'deleted'}}
+        return {'items': [clean(r) for r in db.images.find(query).sort('uploaded_at', -1).skip(offset).limit(limit)], 'total': db.images.count_documents(query), 'offset': offset, 'limit': limit}
+    def find_image(image_id):
+        doc = db.images.find_one({'image_id': image_id, 'status': {'$ne': 'deleted'}})
+        if not doc: raise APIError(404, 'image_not_found', 'Foto não encontrada')
+        return clean(doc)
     @app.get('/images/<image_id>')
     @protect('media', 'media:read')
-    def image(image_id): return clean(db.images.find_one({'image_id': image_id}))
+    def image(image_id): return find_image(image_id)
+    @app.delete('/images/<image_id>')
+    @protect('media', 'media:write')
+    def delete(image_id):
+        if 'analysis:write' not in g.identity.get('scope', '').split():
+            raise APIError(403, 'insufficient_scope', 'Excluir fotos requer media:write e analysis:write')
+        # O marcador bloqueia novas análises e permite retomar uma exclusão parcial.
+        with lock:
+            doc = db.images.find_one({'image_id': image_id})
+            if not doc: raise APIError(404, 'image_not_found', 'Foto não encontrada')
+            if doc['status'] == 'deleted': return '', 204
+            db.images.update_one({'_id': doc['_id']}, {'$set': {'status': 'deleting'}})
+            response = requests.delete(os.getenv('ANALYSIS_URL', 'http://analysis:8000')+'/images/'+image_id+'/jobs', headers={'Authorization': request.headers['Authorization']}, timeout=10)
+            if response.status_code != 204:
+                raise APIError(response.status_code, 'analysis_delete_failed', 'Não foi possível excluir as análises. Tente excluir a foto novamente.')
+            s3.delete_object(Bucket=bucket, Key=doc['object_key'])
+            # Retém somente o controle de idempotência, sem arquivo ou metadados da cena.
+            db.images.replace_one({'_id': doc['_id']}, {'_id': doc['_id'], 'image_id': image_id, 'status': 'deleted', 'fingerprint': doc['fingerprint']})
+        return '', 204
     @app.get('/images/<image_id>/content')
     @protect('media', 'media:read')
     def content(image_id):
-        doc = clean(db.images.find_one({'image_id': image_id}))
+        doc = find_image(image_id)
         if doc['status'] != 'ready': raise APIError(409, 'image_not_ready', 'Foto ainda não está pronta')
         obj = s3.get_object(Bucket=bucket, Key=doc['object_key'])
         data = obj['Body'].read()
@@ -111,6 +136,7 @@ def create_app():
         # Repara apenas metadados após validar o hash completo; nunca exclui os bytes originais.
         known = set()
         for doc in db.images.find():
+            if doc['status'] in ('deleting', 'deleted'): continue
             known.add(doc['object_key'])
             if doc['status'] != 'ready':
                 try:

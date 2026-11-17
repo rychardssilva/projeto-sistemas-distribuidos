@@ -48,7 +48,7 @@ def create_app():
         return timestamp(value).astimezone(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S %z')
     @app.template_filter('status_label')
     def status_label(value):
-        return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado'}.get(value, value)
+        return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'deleting': 'Exclusão pendente; tente excluir novamente', 'deleted': 'Excluída', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado'}.get(value, value)
     @app.errorhandler(APIError)
     def friendly(exc): return render_template('error.html', message=exc.message, request_id=g.request_id), exc.status
     @app.errorhandler(requests.RequestException)
@@ -134,4 +134,9 @@ def create_app():
         job_id = request.form.get('job_id')
         call('analysis', '/jobs/'+job_id+'/retry' if job_id else '/jobs', method='POST', json={'image_id': image_id})
         return redirect('/images/'+image_id)
+    @app.post('/images/<image_id>/delete')
+    def delete_image(image_id):
+        call('media', '/images/'+image_id, method='DELETE')
+        flash('Foto e análises associadas excluídas.')
+        return redirect('/images')
     return app

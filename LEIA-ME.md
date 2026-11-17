@@ -80,6 +80,8 @@ Abra `.local/credentials.txt` para consultar as senhas das contas de demonstraç
 
 Nomes: 3–32 caracteres, começando por letra ou número, com letras sem acento, números, ponto, hífen ou sublinhado. Senhas: 12–128 caracteres, com confirmação. Se atingir o limite de tentativas, aguarde um minuto. Quando a sessão expirar, entre novamente.
 
+Cada conta possui um ID UUID independente do nome de login. Ao atualizar uma instalação antiga sem esse ID, o Auth reinicia as contas antigas uma única vez; rode `python scripts/bootstrap.py` para recriar as contas iniciais e entre novamente. Contas criadas no esquema novo são preservadas nas próximas inicializações.
+
 Para consultar os usuários locais, abra `.local/banco/usuarios.html`. O SQLite correspondente é `.local/banco/auth.sqlite`; selecione a tabela `users` e atualize a consulta no visualizador. A sincronização é Docker → pasta local; alterar o espelho não modifica o sistema. [Detalhes](docs/ESPELHO_DO_BANCO.md).
 
 Copiar o código não transfere as contas, fotos enviadas ou medições deste PC. Esses dados ficam em volumes Docker.
@@ -111,6 +113,8 @@ docker compose run --rm simulator python -m simulator.run --realtime --site estu
 ```
 
 Fotografe durante a execução e envie como operador, informando local, origem e horário com fuso. Aceita JPEG/PNG até 10 MiB e 20 MP. A busca associa a medição mais próxima em até cinco segundos, priorizando um identificador de captura compartilhado. As fotos não medem temperatura, umidade ou pressão e não diagnosticam plantas.
+
+Operadores podem usar **Excluir foto** na lista ou **Excluir foto e análises** no detalhe. Após a confirmação, o arquivo e todos os resultados associados são removidos. Leitores podem consultar, mas não excluir. Se uma dependência estiver indisponível, tente excluir novamente quando o serviço voltar; uma foto em exclusão não aceita novas análises.
 
 O conjunto opcional `datasets/photos` contém 12 fotos autorizadas e quatro adaptações por IA, com autores e licenças. Para enviá-lo automaticamente, prepare as ferramentas locais abaixo e execute `python -m scripts.evaluate_photos` usando o Python da `.venv`.
 
