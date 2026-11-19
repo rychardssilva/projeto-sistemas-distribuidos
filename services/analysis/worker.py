@@ -13,7 +13,7 @@ from services.analysis.pipeline import Pipeline
 def main():
     db = database('analysis')
     pipeline = Pipeline()
-    version = os.getenv('PIPELINE_VERSION', 'scene-yolo11n-ocr-v2')
+    version = os.getenv('PIPELINE_VERSION', 'scene-yolov8n-ocr-v3')
     while True:
         now = utcnow()
         # Uma queda na última tentativa deve se tornar uma falha final visível.

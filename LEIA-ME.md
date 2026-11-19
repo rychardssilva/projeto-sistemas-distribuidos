@@ -45,7 +45,7 @@ python scripts/configure.py
 docker compose build
 docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx
 python scripts/bootstrap.py
-docker compose run --rm --no-deps analysis-worker python -m scripts.prepare_model
+docker compose run --rm model-prepare
 docker compose up -d analysis-worker
 docker compose run --rm simulator
 Start-Process "http://127.0.0.1:8080"
@@ -53,7 +53,7 @@ Start-Process "http://127.0.0.1:8080"
 
 `configure` gera credenciais privadas; `build` prepara os ambientes; `bootstrap` prepara contas, local e armazenamento; `prepare_model` baixa e confere o detector; o simulador envia as leituras. Esses comandos preservam dados existentes. Se algum falhar, corrija o erro antes de continuar.
 
-Em instalação antiga, confira no `.env` que `PIPELINE_VERSION=scene-yolo11n-ocr-v2` antes de reconstruir e reiniciar. Não gere senhas novas sobre volumes antigos: o preparo preserva contas já existentes.
+Em instalação antiga, confira no `.env` que `PIPELINE_VERSION=scene-yolov8n-ocr-v3` antes de reconstruir e reiniciar. Não gere senhas novas sobre volumes antigos: o preparo preserva contas já existentes.
 
 ## Abrir nas próximas vezes
 
@@ -87,6 +87,8 @@ Para consultar os usuários locais, abra `.local/banco/usuarios.html`. O SQLite 
 Copiar o código não transfere as contas, fotos enviadas ou medições deste PC. Esses dados ficam em volumes Docker.
 
 ## Medições e fotos
+
+O MongoDB e a simulação continuam disponíveis. Para consultar e importar dados do InfluxDB 2 do professor, há um conector opcional, executado separadamente. Configure o acesso e os nomes reais dos campos conforme [INFLUXDB.md](docs/INFLUXDB.md). O sistema não acessa automaticamente esse banco sem configuração.
 
 ### Demonstrar as medições vazias e depois preencher
 

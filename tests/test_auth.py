@@ -10,7 +10,7 @@ from werkzeug.security import check_password_hash
 @pytest.fixture
 def auth(tmp_path, monkeypatch):
     monkeypatch.setenv('AUTHLIB_INSECURE_TRANSPORT', '1')
-    for name in ['AUTH_SECRET', 'WEB_CLIENT_SECRET', 'SIMULATOR_SECRET', 'WORKER_SECRET', 'MEASUREMENTS_SECRET', 'MEDIA_SECRET', 'ANALYSIS_SECRET', 'OPERATOR_PASSWORD', 'READER_PASSWORD']:
+    for name in ['AUTH_SECRET', 'WEB_CLIENT_SECRET', 'SIMULATOR_SECRET', 'COLLECTOR_SECRET', 'WORKER_SECRET', 'MEASUREMENTS_SECRET', 'MEDIA_SECRET', 'ANALYSIS_SECRET', 'OPERATOR_PASSWORD', 'READER_PASSWORD']:
         monkeypatch.setenv(name, 'test-only-secret')
     app = create_app({'TESTING': True, 'SECRET_KEY': 'test', 'DB_PATH': str(tmp_path/'auth.sqlite')})
     app.seed()
@@ -136,6 +136,14 @@ def test_machine_and_reader(auth):
     assert info['resources'] == ['measurements'] and info['principal_type'] == 'client'
     response, _ = code(client, user='leitor', scope='media:write')
     assert response.status_code == 403
+
+
+def test_influx_collector_can_only_write_measurements(auth):
+    _, client = auth
+    result = client.post('/oauth/token', auth=('collector', 'test-only-secret'), data={'grant_type': 'client_credentials', 'scope': 'measurements:write media:write'})
+    assert result.status_code == 200 and result.json['scope'] == 'measurements:write'
+    info = client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': result.json['access_token']}).json
+    assert info['sub'] == 'collector' and info['resources'] == ['measurements']
 
 def test_expiry_and_csrf(auth):
     app, client = auth

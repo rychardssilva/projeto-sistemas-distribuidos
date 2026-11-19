@@ -8,6 +8,8 @@ O cenário semanal usa temperatura aproximadamente entre 16,5 e 33,5 °C, umidad
 
 ## Fluxo
 
+Além da simulação, há um [conector opcional para InfluxDB 2](INFLUXDB.md). O banco externo é consultado com token de leitura, e os registros são importados pela API OAuth para o MongoDB. O esquema real do professor permanece pendente de confirmação; nenhuma conexão externa é presumida. O MongoDB continua sendo o banco local do sistema.
+
 1. Preparar `estufa-01`, `estufa-02` e `estufa-03` pelo bootstrap.
 2. Gerar leituras do simulador, com `site_id`, sensor, horário com fuso e as três grandezas.
 3. Enviar JPEG/PNG do mesmo local, com horário real ou origem de cenário identificada.
@@ -23,19 +25,19 @@ Não é obrigatório haver planta, vaso ou etiqueta. OCR vazio e ausência de de
 
 Upload aceita os três locais preparados: `estufa-01`, `estufa-02` e `estufa-03`. A API mantém temporariamente `vase_id` em metadados de fotos para compatibilidade de tarefas antigas. A interface usa local monitorado. Uma nova foto ambiental não é automaticamente associada a medições antigas de um vaso.
 
-A nova versão é `scene-yolo11n-ocr-v2`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
+A nova versão é `scene-yolov8n-ocr-v3`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
 
 A consulta por local também reconhece registros antigos que possuem somente `meta.vase_id`. Essa compatibilidade vale para listagem e associação temporal, inclusive por `capture_id`. Quando `meta.site_id` existe, ele tem prioridade: um campo antigo divergente não faz a medição pertencer a outro local. As fotos antigas conservam assim suas associações, e pressão ausente continua ausente.
 
 ## Atualizar instalação existente
 
-Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolo11n-ocr-v2`. Então execute com Docker aberto:
+Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolov8n-ocr-v3`. Então execute com Docker aberto:
 
 ```powershell
 docker compose build
 docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx
 python scripts/bootstrap.py
-docker compose run --rm --no-deps analysis-worker python -m scripts.prepare_model
+docker compose run --rm model-prepare
 docker compose up -d analysis-worker
 docker compose run --rm simulator
 ```
@@ -52,7 +54,7 @@ Não use `down -v`. O nome técnico Compose `sd-vasos` permanece para preservar 
 
 ## Tecnologias e limites
 
-Flask/Jinja apresentam páginas e APIs; Authlib implementa OAuth; MongoDB guarda séries temporais, metadados e tarefas; SeaweedFS guarda fotos por S3; SQLite guarda autenticação e sessões; Nginx encaminha requisições. YOLO11n/PyTorch e Tesseract executam no worker CPU. Docker Compose organiza serviços e volumes.
+Flask/Jinja apresentam páginas e APIs; Authlib implementa OAuth; MongoDB guarda séries temporais, metadados e tarefas; SeaweedFS guarda fotos por S3; SQLite guarda autenticação e sessões; Nginx encaminha requisições. YOLOv8n/PyTorch e Tesseract executam no worker CPU. Docker Compose organiza serviços e volumes.
 
 O ambiente usa um host, uma réplica por componente e dados compartilhados pelo grupo. Não oferece alta disponibilidade nem isolamento por organização. A ingestão usa um processo escritor por serviço; aumentar réplicas exige revisar os controles de concorrência. Sessões usam cookies opacos e tokens no servidor. Instalação pública exige revisão de HTTPS e configuração.
 

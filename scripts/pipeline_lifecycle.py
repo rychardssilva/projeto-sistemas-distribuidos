@@ -49,7 +49,7 @@ def main():
         finally: dc('start', 'media')
         state = wait(first)
         check('transient media outage recovers', state['status'] == 'succeeded' and state['attempts'] >= 2)
-        version = 'yolo11n-ocr-validation-v2'
+        version = 'yolov8n-ocr-validation-v2'
         environment = {**os.environ, 'PIPELINE_VERSION': version}
         dc('up', '-d', '--no-build', 'analysis', 'analysis-worker', environment=environment)
         for _ in range(60):

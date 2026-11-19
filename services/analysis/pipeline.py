@@ -11,7 +11,7 @@ class Pipeline:
         import pytesseract
         import ultralytics
         from ultralytics import YOLO
-        self.path = Path(os.getenv('YOLO_MODEL', '/models/yolo11n.pt'))
+        self.path = Path(os.getenv('YOLO_MODEL', '/models/yolov8n.pt'))
         if not self.path.is_file(): raise RuntimeError('Prepare weights using scripts.prepare_model')
         self.model = YOLO(str(self.path))
         self.versions = {'ultralytics': ultralytics.__version__, 'tesseract': str(pytesseract.get_tesseract_version()), 'weights': self.path.name, 'sha256': hashlib.sha256(self.path.read_bytes()).hexdigest(), 'ocr_languages': 'por+eng'}

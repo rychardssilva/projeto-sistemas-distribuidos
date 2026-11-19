@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir -r requirements-base.lock
 COPY common common
 COPY services services
 COPY simulator simulator
+COPY integrations integrations
 COPY scripts/prepare_model.py scripts/object_backup.py ./scripts/
 RUN mkdir -p /data && useradd -u 10001 app && chown app:app /data
 USER app

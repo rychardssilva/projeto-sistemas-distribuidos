@@ -29,7 +29,7 @@ As leituras desta entrega são **simuladas**. O cenário semanal gera 10 registr
 | Pedido nas anotações | Situação no projeto | Como foi atendido e qual é o limite |
 |---|---|---|
 | Banco não relacional com série temporal | Implementado | MongoDB com uma coleção de séries temporais para as leituras, usando horário e metadados de local/sensor. |
-| Dados reais ou simulados do sensor | Implementado com simulação | O simulador produz temperatura, umidade relativa e pressão. A alternativa simulada atende à opção descrita nas anotações. |
+| Dados reais ou simulados do sensor | Simulação e conector opcional | O simulador continua funcionando. O conector para InfluxDB 2 permite importar medições externas, após configurar o acesso e o esquema real do professor. |
 | Microsserviço de login e autenticação para acessar os dados | Implementado | O serviço `auth` autentica pessoas e emite tokens OAuth. A API de medições valida esses tokens antes de liberar acesso. |
 | Reutilizar a autenticação para o segundo armazenamento | Implementado | A API de fotos usa o mesmo servidor OAuth, com permissões próprias. A API de análises também o reutiliza. |
 | Guardar fotos em armazenamento específico, citado como MinIO | Implementado com substituição | Os arquivos ficam no SeaweedFS, acessado pela API S3. **Não é uma instalação do MinIO**; a equivalência precisa ser aceita pelo professor. |
@@ -75,6 +75,9 @@ flowchart TD
     Worker -->|Obtém token de serviço| Auth
     Simulador["Simulador ambiental"] -->|Obtém token de serviço| Auth
     Simulador -->|Envia leituras| Medicoes
+    Coletor["Conector opcional influx-import"] -->|Consulta Flux| Externo["InfluxDB 2 do professor"]
+    Coletor -->|Token de serviço collector| Auth
+    Coletor -->|Importa leituras autorizadas| Medicoes
 ```
 
 ### Como ler cada parte
@@ -184,6 +187,7 @@ O ambiente local usa HTTP e uma configuração que permite OAuth nesse ambiente.
 |---|---|---|
 | `web` | Age em nome do usuário que autorizou o acesso. | Escopos concedidos e permitidos ao perfil. |
 | `simulator` | Envia leituras simuladas. | Somente `measurements:write`. |
+| `collector` | Importa leituras consultadas no InfluxDB 2 externo. | Somente `measurements:write`; origem obrigatória `influxdb`. |
 | `worker` | Recupera imagens para processamento. | Somente `media:read`. |
 | `measurements`, `media`, `analysis` | Consultam a validade dos tokens recebidos. | Credenciais de introspecção; não são contas de pessoas. |
 
@@ -216,7 +220,9 @@ Internamente existe `POST http://auth:8000/oauth/introspect`. Não é uma rota p
 | `GET /api/medicoes/readings/{id}` | Consultar uma leitura pelo identificador. | `measurements:read` |
 | `GET /api/medicoes/nearest` | Encontrar a leitura correspondente a um local e horário. | `measurements:read` |
 
-Uma leitura contém `site_id`, `sensor_id`, `captured_at`, `temperature_c`, `humidity_pct`, `pressure_hpa` e `source`, com `capture_id` opcional. O horário precisa informar o fuso. As origens aceitas para leituras nesta versão são `simulated` e `simulated_scenario`.
+Uma leitura contém `site_id`, `sensor_id`, `captured_at`, `temperature_c`, `humidity_pct`, `pressure_hpa` e `source`, com `capture_id` opcional. O horário precisa informar o fuso. As origens aceitas para leituras nesta versão são `simulated`, `simulated_scenario` e `influxdb`.
+
+A origem `influxdb` também é aceita, exclusivamente para o cliente OAuth `collector`. O conector opcional consulta o InfluxDB 2 com um token externo de leitura e importa pela API, mantendo MongoDB e simulação. O acesso e o esquema real do professor ainda precisam ser configurados. Veja [INFLUXDB.md](INFLUXDB.md).
 
 ### Fotos
 
@@ -258,7 +264,7 @@ O sistema usa o horário de captura informado no envio, que pode ser diferente d
 
 ## 8. O que YOLO e Tesseract entregam ao usuário?
 
-**YOLO11n**, executado com Ultralytics/PyTorch em CPU, detecta objetos pertencentes às classes que o modelo conhece. O resultado inclui nome da classe, pontuação de confiança e caixa delimitadora. Não significa reconhecer qualquer objeto possível ou avaliar a saúde de uma planta.
+**YOLOv8n**, executado com Ultralytics/PyTorch em CPU, detecta objetos pertencentes às classes que o modelo conhece. O resultado inclui nome da classe, pontuação de confiança e caixa delimitadora. Não significa reconhecer qualquer objeto possível ou avaliar a saúde de uma planta.
 
 **Tesseract OCR**, com idiomas português e inglês, procura texto na imagem inteira, independentemente de o YOLO ter detectado um objeto. O resultado inclui o texto extraído, palavras, posições e informações de confiança. Texto pequeno, desfocado, inclinado ou com sombras pode sair incorreto ou não ser lido.
 
@@ -319,7 +325,7 @@ SeaweedFS é outro projeto, não um fork do MinIO. Ele cumpre o papel de armazen
 | MongoDB e PyMongo | Documentos, séries temporais e acesso a eles em Python. |
 | SeaweedFS e S3 | Armazenamento privado dos arquivos de imagem. |
 | boto3 | Cliente Python para as operações S3. |
-| Ultralytics/YOLO11n e PyTorch | Detecção de objetos nas fotografias. |
+| Ultralytics/YOLOv8n e PyTorch | Detecção de objetos nas fotografias. |
 | Tesseract OCR | Reconhecimento dos textos presentes nas imagens. |
 | Nginx | Entrada HTTP e encaminhamento aos serviços internos. |
 | Docker e Compose | Empacotamento, execução conjunta, rede e volumes. |

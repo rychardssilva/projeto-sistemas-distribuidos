@@ -63,7 +63,7 @@ def create_app():
         return recognized_text(result.get('ocr_words', []))
     @app.template_filter('status_label')
     def status_label(value):
-        return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'deleting': 'Exclusão pendente; tente excluir novamente', 'deleted': 'Excluída', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado'}.get(value, value)
+        return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'deleting': 'Exclusão pendente; tente excluir novamente', 'deleted': 'Excluída', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado', 'influxdb': 'InfluxDB'}.get(value, value)
     @app.errorhandler(APIError)
     def friendly(exc): return render_template('error.html', message=exc.message, request_id=g.request_id), exc.status
     @app.errorhandler(requests.RequestException)

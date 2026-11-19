@@ -13,7 +13,7 @@ python scripts/configure.py
 docker compose build
 docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx
 python scripts/bootstrap.py
-docker compose run --rm --no-deps analysis-worker python -m scripts.prepare_model
+docker compose run --rm model-prepare
 docker compose up -d analysis-worker
 docker compose run --rm simulator
 Start-Process "http://127.0.0.1:8080"
@@ -34,7 +34,7 @@ docker compose up -d
 docker compose stop
 ```
 
-Não use `down -v` para desligar: remove volumes. O nome técnico `sd-vasos` é preservado para manter dados de instalações anteriores. Em `.env` existente, use `PIPELINE_VERSION=scene-yolo11n-ocr-v2` antes de reconstruir/reiniciar API e worker. A interface informa pressão não registrada em leituras antigas.
+Não use `down -v` para desligar: remove volumes. O nome técnico `sd-vasos` é preservado para manter dados de instalações anteriores. Em `.env` existente, use `PIPELINE_VERSION=scene-yolov8n-ocr-v3` antes de reconstruir/reiniciar API e worker. A interface informa pressão não registrada em leituras antigas.
 
 Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho local](docs/ESPELHO_DO_BANCO.md) atualiza automaticamente. Não compartilhe `.env`, `.local`, bancos ou backups.
 
@@ -47,6 +47,7 @@ Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho loca
 - `.local/`: configuração privada, espelho dos usuários e resultados locais de testes.
 - [Instalação e operação](LEIA-ME.md)
 - [Especificação ambiental](docs/MONITORAMENTO_AMBIENTAL.md)
+- [Conexão opcional com InfluxDB 2](docs/INFLUXDB.md)
 - [Arquitetura, autenticação, APIs e checklist dos requisitos](docs/AUTENTICACAO_E_REQUISITOS.md)
 - [API](docs/API.md), [espelho dos usuários](docs/ESPELHO_DO_BANCO.md)
 - [Testes](docs/TESTES.md), [demonstração](docs/DEMONSTRACAO.md), [fontes e licenças](docs/FONTES.md)

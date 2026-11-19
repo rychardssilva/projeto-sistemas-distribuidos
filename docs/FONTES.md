@@ -2,6 +2,8 @@
 
 ## Referência ambiental BME280
 
+Integração externa opcional: [API Flux do InfluxDB 2](https://docs.influxdata.com/influxdb/v2/query-data/execute-queries/influx-api/), usando Requests e CSV da biblioteca padrão Python. Validação de compatibilidade feita em contêiner temporário oficial `influxdb:2.7.12`; não substitui o teste com o banco do professor. Nenhum driver InfluxDB adicional foi copiado ou necessário.
+
 Documentação primária Bosch Sensortec consultada para a nova versão:
 
 - [Produto BME280](https://www.bosch-sensortec.com/en/products/environmental-sensors/humidity-sensors-bme280): grandezas, pressão 300–1100 hPa e temperatura −40 a 85 °C.
@@ -27,7 +29,7 @@ Registro de implementação em 14/11/2026. Nenhum código externo é apresentado
 | Pillow / python-pillow | 12.0.0 | https://pillow.readthedocs.io/ | MIT-CMU | Validação, EXIF, pré-processamento OCR e fixtures |
 | Gunicorn / contribuidores | 23.0.0 | https://gunicorn.org/ | MIT | WSGI, um processo e oito threads por API |
 | Ultralytics / Ultralytics | 8.3.228 | https://github.com/ultralytics/ultralytics/tree/v8.3.228 | AGPL-3.0 | Inferência CPU, sem treinamento ou alteração da biblioteca |
-| YOLO11n / Ultralytics | release assets v8.3.0 | https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt | AGPL-3.0 | Pesos COCO; hash conferido por scripts/prepare_model.py e registrado localmente |
+| YOLOv8n / Ultralytics | release assets v8.3.0 | https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt | AGPL-3.0 | Pesos COCO; hash conferido por scripts/prepare_model.py e registrado localmente |
 | PyTorch / PyTorch contributors | 2.9.1 CPU | https://pytorch.org/ | BSD-3-Clause | Inferência, distribuição CPU oficial |
 | torchvision / PyTorch contributors | 0.24.1 CPU | https://github.com/pytorch/vision | BSD-3-Clause | Operadores de visão |
 | Tesseract / contribuidores | pacote Debian, inventário | https://tesseract-ocr.github.io/tessdoc/ | Apache-2.0 | OCR por+eng, instalado no worker |
@@ -51,4 +53,4 @@ O [manifesto](../datasets/photos/manifest.json) e o [README das fotos](../datase
 
 Playwright 1.56.0, Microsoft, Apache-2.0: https://github.com/microsoft/playwright-python. Os testes usam o Microsoft Edge instalado, sem redistribuí-lo. O visual e a ilustração SVG da interface são código próprio com auxílio de Codex.
 
-Referências de projeto: [OAuth RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), [PKCE RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html), [YOLO11](https://docs.ultralytics.com/models/yolo11/). Código próprio sob AGPL-3.0-or-later; dependências e imagens mantêm suas licenças.
+Referências de projeto: [OAuth RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), [PKCE RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html), [YOLOv8](https://docs.ultralytics.com/models/yolov8/). Código próprio sob AGPL-3.0-or-later; dependências e imagens mantêm suas licenças.

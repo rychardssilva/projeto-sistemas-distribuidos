@@ -8,6 +8,8 @@ def main():
     names = subprocess.check_output(['git', '-c', 'safe.directory='+str(root), 'ls-files', '-z'], cwd=root).decode('utf-8').split('\0')
     config = dict(line.split('=', 1) for line in (root/'.env').read_text().splitlines() if '=' in line and not line.startswith('#'))
     secrets = [value.encode() for value in config.values() if re.fullmatch('[a-f0-9]{48}', value)]
+    if config.get('INFLUX_TOKEN'):
+        secrets.append(config['INFLUX_TOKEN'].encode())
     violations = []
     for name in filter(None, names):
         path = root/name

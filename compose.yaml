@@ -50,6 +50,7 @@ services:
       PUBLIC_URL: ${PUBLIC_URL}
       WEB_CLIENT_SECRET: ${WEB_CLIENT_SECRET}
       SIMULATOR_SECRET: ${SIMULATOR_SECRET}
+      COLLECTOR_SECRET: ${COLLECTOR_SECRET:?run configure}
       WORKER_SECRET: ${WORKER_SECRET}
       MEASUREMENTS_SECRET: ${MEASUREMENTS_SECRET}
       MEDIA_SECRET: ${MEDIA_SECRET}
@@ -89,7 +90,7 @@ services:
       <<: *auth-url
       ANALYSIS_SECRET: ${ANALYSIS_SECRET}
       MONGO_URI: mongodb://analysis:${ANALYSIS_DB_PASSWORD}@mongodb:27017/analysis
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolo11n-ocr-v2}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-ocr-v3}
     depends_on:
       mongodb: {condition: service_healthy}
   analysis-worker:
@@ -98,7 +99,7 @@ services:
     build: {context: ., target: vision}
     command: [python, -m, services.analysis.worker]
     healthcheck:
-      test: [CMD, python, -c, "import os; from common.http import database; assert b'services.analysis.worker' in open('/proc/1/cmdline','rb').read(); assert os.path.isfile('/models/yolo11n.pt'); database('analysis').command('ping')"]
+      test: [CMD, python, -c, "import os; from common.http import database; assert b'services.analysis.worker' in open('/proc/1/cmdline','rb').read(); assert os.path.isfile(os.environ['YOLO_MODEL']); database('analysis').command('ping')"]
       interval: 15s
       timeout: 5s
       start_period: 60s
@@ -107,9 +108,9 @@ services:
       <<: *auth-url
       WORKER_SECRET: ${WORKER_SECRET}
       MONGO_URI: mongodb://analysis:${ANALYSIS_DB_PASSWORD}@mongodb:27017/analysis
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolo11n-ocr-v2}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-ocr-v3}
       YOLO_CONFIDENCE: ${YOLO_CONFIDENCE:-0.25}
-      YOLO_MODEL: /models/yolo11n.pt
+      YOLO_MODEL: /models/yolov8n.pt
     volumes: [models:/models]
     depends_on:
       mongodb: {condition: service_healthy}
@@ -137,6 +138,31 @@ services:
     environment:
       <<: *auth-url
       SIMULATOR_SECRET: ${SIMULATOR_SECRET}
+  model-prepare:
+    <<: *app
+    profiles: [tools]
+    restart: 'no'
+    command: [python, -m, scripts.prepare_model]
+    healthcheck: {disable: true}
+    environment:
+      YOLO_MODEL: /models/yolov8n.pt
+    volumes: [models:/models]
+  influx-import:
+    <<: *app
+    profiles: [tools]
+    restart: 'no'
+    command: [python, -m, integrations.influxdb, --dry-run]
+    healthcheck: {disable: true}
+    environment:
+      <<: *auth-url
+      COLLECTOR_SECRET: ${COLLECTOR_SECRET}
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-}
+    volumes:
+      - type: bind
+        source: ./.local/influx.json
+        target: /config/influx.json
+        read_only: true
+        bind: {create_host_path: false}
 networks:
   backend:
 volumes:

@@ -234,7 +234,7 @@ def create_app(test_config=None):
         with db() as conn:
             for name, env, scope in [('operador', 'OPERATOR_PASSWORD', ALL), ('leitor', 'READER_PASSWORD', READ)]:
                 conn.execute('INSERT OR IGNORE INTO users(id,username,password,scope) VALUES(?,?,?,?)', (str(uuid.uuid4()), name, generate_password_hash(os.environ[env], method='scrypt'), scope))
-            for name, scope, grant_type in [('web', ALL, 'authorization_code'), ('simulator', 'measurements:write', 'client_credentials'), ('worker', 'media:read', 'client_credentials'), ('measurements', '', ''), ('media', '', ''), ('analysis', '', '')]:
+            for name, scope, grant_type in [('web', ALL, 'authorization_code'), ('simulator', 'measurements:write', 'client_credentials'), ('collector', 'measurements:write', 'client_credentials'), ('worker', 'media:read', 'client_credentials'), ('measurements', '', ''), ('media', '', ''), ('analysis', '', '')]:
                 secret = os.environ['WEB_CLIENT_SECRET' if name == 'web' else name.upper()+'_SECRET']
                 conn.execute('INSERT OR IGNORE INTO clients VALUES(?,?,?,?,?)', (name, generate_password_hash(secret), scope, grant_type, os.getenv('PUBLIC_URL', 'http://127.0.0.1:8080')+'/callback' if name == 'web' else ''))
         if mirror:

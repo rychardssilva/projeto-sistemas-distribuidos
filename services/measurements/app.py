@@ -44,7 +44,11 @@ def create_app():
         if not key or len(key) > 128: raise ValueError('Idempotency-Key obrigatório')
         if set(body) - {'site_id', 'sensor_id', 'temperature_c', 'humidity_pct', 'pressure_hpa', 'captured_at', 'capture_id', 'source'}: raise ValueError('Campos desconhecidos')
         if not isinstance(body.get('site_id'), str) or not db.sites.find_one({'_id': body['site_id']}): raise ValueError('Local monitorado inválido')
-        if body.get('source') not in ('simulated', 'simulated_scenario'): raise ValueError('Origem inválida')
+        if body.get('source') not in ('simulated', 'simulated_scenario', 'influxdb'): raise ValueError('Origem inválida')
+        if body.get('source') == 'influxdb' and g.identity['client_id'] != 'collector':
+            raise APIError(403, 'source_not_allowed', 'Somente o coletor pode registrar dados do InfluxDB')
+        if g.identity['client_id'] == 'collector' and body.get('source') != 'influxdb':
+            raise APIError(403, 'source_not_allowed', 'O coletor deve identificar a origem InfluxDB')
         if not isinstance(body.get('sensor_id'), str) or not 1 <= len(body['sensor_id']) <= 100: raise ValueError('Sensor inválido')
         captured = timestamp(body['captured_at'])
         finite(body['temperature_c'], -40, 85)

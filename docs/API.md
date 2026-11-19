@@ -18,7 +18,7 @@ Entrada local: http://127.0.0.1:8080. Contrato em [openapi.json](openapi.json). 
 | GET /api/analises/jobs/{id} | Estado e resultado: objetos, caixas, pontuações e texto OCR genérico. |
 | POST /api/analises/jobs/{id}/retry | Retoma falha dentro do limite de tentativas. |
 
-Leituras usam temperature_c de −40 a 85, humidity_pct de 0 a 100 e pressure_hpa de 300 a 1100. Pressure_hpa é obrigatório; não há conversão implícita de Pa. Escopos são measurements/media/analysis:read ou :write. Idempotency-Key é obrigatório em ingestão e upload; conflito retorna 409. Campos desconhecidos e valores inválidos retornam 400. As fontes de leitura continuam simulated e simulated_scenario: não há integração com hardware nesta entrega.
+Leituras usam temperature_c de −40 a 85, humidity_pct de 0 a 100 e pressure_hpa de 300 a 1100. Pressure_hpa é obrigatório; não há conversão implícita de Pa. Escopos são measurements/media/analysis:read ou :write. Idempotency-Key é obrigatório em ingestão e upload; conflito retorna 409. Campos desconhecidos e valores inválidos retornam 400. As fontes de leitura são simulated, simulated_scenario e influxdb. Somente o cliente OAuth collector pode enviar a origem influxdb. O conector opcional consulta InfluxDB 2 e importa pela API; não há conexão direta com hardware.
 
 GET/POST /auth/register oferece cadastro com username, password, password_confirm, role (operador/leitor) e csrf. Sucesso redireciona ao login do perfil escolhido. Operadores recebem escrita nos dados compartilhados. Duplicidade: 409; limite de tentativas: 429. Login OAuth usa PKCE, consentimento e token opaco. Introspecção é interna. Contas e espelho SQLite preservam a configuração anterior.
 
