@@ -10,3 +10,8 @@
 8. Explicar armazenamento de objetos SeaweedFS compatível com S3, MongoDB temporal, OAuth, Nginx e processamento assíncrono.
 
 As imagens licenciadas em datasets/photos podem demonstrar processamento, mas são reutilizadas e seu horário precisa ser identificado como cenário. Não afirmar que foram fotografadas no momento ou que comprovam precisão de campo.
+
+9. Consultar uma data e um intervalo em **Consultar período**, mostrando as medições, fotos e identificações.
+10. Mostrar JWT de 15 minutos e o cadastro público sem escolha de operador. Demonstrar concessão interna com set-role e a coleção Bruno.
+
+Na avaliação final, usar as leituras reais do InfluxDB do professor e fotos próprias originais. A simulação serve para desenvolvimento; acesso externo, rssi, consulta direta/importação, regra temporal e credenciais S3 separadas permanecem nos pontos adiados do relatório.

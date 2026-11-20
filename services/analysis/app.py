@@ -13,6 +13,7 @@ def create_app():
         db.jobs.create_index([('image_id', 1), ('pipeline_version', 1)], unique=True)
         db.jobs.create_index('job_id', unique=True)
         db.jobs.create_index([('status', 1), ('lease_until', 1)])
+        db.jobs.update_many({'pipeline_version': {'$ne': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4')}, 'status': {'$in': ['queued', 'running']}}, {'$set': {'status': 'failed', 'error_code': 'pipeline_retired', 'updated_at': utcnow()}})
     @app.get('/health/ready')
     def ready():
         db.command('ping')
@@ -24,8 +25,8 @@ def create_app():
         if not isinstance(body, dict) or not isinstance(body.get('image_id'), str): raise ValueError('image_id deve ser uma string UUID')
         if set(body) - {'image_id', 'pipeline_version'}: raise ValueError('Campos desconhecidos')
         image_id = str(uuid.UUID(body['image_id']))
-        version = body.get('pipeline_version', os.getenv('PIPELINE_VERSION', 'scene-yolov8n-ocr-v3'))
-        if version != os.getenv('PIPELINE_VERSION', 'scene-yolov8n-ocr-v3'): raise ValueError('Versão de pipeline não disponível')
+        version = body.get('pipeline_version', os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4'))
+        if version != os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4'): raise ValueError('Versão de pipeline não disponível')
         response = requests.get(os.getenv('MEDIA_URL', 'http://media:8000')+'/images/'+image_id, headers={'Authorization': request.headers['Authorization']}, timeout=5)
         if response.status_code != 200: raise APIError(response.status_code, 'image_access_failed', 'Não foi possível acessar a foto')
         image = response.json()
@@ -63,6 +64,8 @@ def create_app():
     @protect('analysis', 'analysis:write')
     def retry(job_id):
         found = clean(db.jobs.find_one({'job_id': job_id}))
+        if found['pipeline_version'] != os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4'):
+            raise APIError(409, 'pipeline_retired', 'Análise de versão anterior; solicite uma nova análise da foto')
         if found['status'] != 'failed': return found, 200
         if found['attempts'] >= 3: raise APIError(409, 'attempts_exhausted', 'Limite de três tentativas; corrija a causa e prepare nova versão de pipeline')
         db.jobs.update_one({'job_id': job_id, 'status': 'failed'}, {'$set': {'status': 'queued', 'lease_until': utcnow(), 'updated_at': utcnow(), 'error_code': None}})

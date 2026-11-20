@@ -5,7 +5,7 @@
   <a class="button secondary" href="">Atualizar resultados</a>
 </div>
 <p>Captura: {{ photo.captured_at|localtime }} · Envio: {{ photo.uploaded_at|localtime }} · {{ photo.source|status_label }}</p>
-<div class="grid">
+<p class="small muted">{% if photo.captured_at_source == 'exif' %}Data de captura obtida dos metadados originais da câmera.{% elif photo.captured_at_source == 'manual_scenario' %}Data informada para um cenário de teste.{% else %}Registro anterior à leitura automática de metadados.{% endif %}</p><div class="grid">
   <div class="card"><img class="photo" src="/images/{{ photo.image_id }}/content" alt="Fotografia original"></div>
   <div class="card">
     <h2>Associação temporal</h2>
@@ -40,7 +40,7 @@
   <h2>Análise · {{ {'queued':'Na fila','running':'Processando','succeeded':'Concluída','failed':'Falhou'}[job.status] }}</h2>
   {% if job.error_code %}
     <p class="notice">Não foi possível concluir esta análise. Tentativa {{ job.attempts }}/3.</p>
-    {% if writer %}<form method="post" action="/images/{{ photo.image_id }}/analyze"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="job_id" value="{{ job.job_id }}"><button>Tentar novamente</button></form>{% endif %}
+    {% if writer and job.pipeline_version == pipeline_version %}<form method="post" action="/images/{{ photo.image_id }}/analyze"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="job_id" value="{{ job.job_id }}"><button>Tentar novamente</button></form>{% endif %}
   {% endif %}
   {% if job.result %}
     {% set text = job.result|ocr_text %}

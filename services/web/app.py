@@ -5,17 +5,18 @@ import os
 import secrets
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, date, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 import requests
 from flask import g, redirect, render_template, request, session, Response, flash
-from common.domain import timestamp
+from common.domain import timestamp, utcnow
 from common.http import APIError, app_base
 from common.sessions import SQLiteSessions
 from common.sites import SITES
 from common.ocr import recognized_text
+from common.vision import TARGET_CLASSES
 
 READ = 'measurements:read media:read analysis:read'
 
@@ -25,6 +26,21 @@ def capture_time(value):
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=ZoneInfo('America/Sao_Paulo'))
     return timestamp(parsed.isoformat()).isoformat()
+
+
+def period_query(arguments):
+    filters = {key: value for key, value in arguments.items() if key in ('site_id', 'start_date', 'end_date', 'offset') and value}
+    query = {key: value for key, value in filters.items() if key in ('site_id', 'offset')}
+    try:
+        start = date.fromisoformat(filters['start_date']) if filters.get('start_date') else None
+        end = date.fromisoformat(filters['end_date']) if filters.get('end_date') else start
+        if start and end and start > end: raise ValueError('Data inicial posterior à final')
+        zone = ZoneInfo('America/Sao_Paulo')
+        if start: query['from'] = datetime.combine(start, datetime.min.time(), zone).isoformat()
+        if end: query['to'] = (datetime.combine(end+timedelta(days=1), datetime.min.time(), zone)-timedelta(microseconds=1)).isoformat()
+    except (ValueError, OverflowError):
+        raise APIError(400, 'invalid_period', 'Escolha um período válido, com início anterior ou igual ao fim')
+    return filters, query
 
 def create_app():
     app = app_base('web')
@@ -51,7 +67,7 @@ def create_app():
             raise APIError(400, 'csrf_invalid', 'Formulário expirado. Recarregue a página.')
     @app.context_processor
     def context():
-        return {'csrf': session.get('csrf'), 'logged_in': session.get('expires', 0) > time.time(), 'writer': 'media:write' in session.get('scope', '').split(), 'sites': SITES}
+        return {'csrf': session.get('csrf'), 'logged_in': session.get('expires', 0) > time.time(), 'writer': 'media:write' in session.get('scope', '').split(), 'sites': SITES, 'target_classes': TARGET_CLASSES, 'pipeline_version': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4')}
     @app.template_filter('localtime')
     def localtime(value):
         if not value: return '—'
@@ -60,6 +76,7 @@ def create_app():
     @app.template_filter('ocr_text')
     def ocr_text(result):
         # Usa também os dados de confiança de análises antigas, sem alterar o histórico.
+        if not any(item.get('class') in TARGET_CLASSES for item in result.get('detections', [])): return ''
         return recognized_text(result.get('ocr_words', []))
     @app.template_filter('status_label')
     def status_label(value):
@@ -105,22 +122,36 @@ def create_app():
         return render_template('dashboard.html', readings=readings, images=images, jobs=jobs)
     @app.get('/readings')
     def readings():
-        filters = {k: v for k, v in request.args.items() if k in ('site_id', 'offset') and v}
-        data = call('measurements', '/readings', params=filters).json()
+        filters, query = period_query(request.args)
+        data = call('measurements', '/readings', params=query).json()
         return render_template('readings.html', data=data, filters=filters)
     @app.route('/images', methods=['GET', 'POST'])
     def images():
         if request.method == 'POST':
             upload = request.files['image']
             fields = {k: request.form[k] for k in ('site_id', 'source', 'capture_id')}
-            fields['captured_at'] = capture_time(request.form['captured_at'])
+            if request.form.get('captured_at'): fields['captured_at'] = capture_time(request.form['captured_at'])
             response = call('media', '/images', method='POST', headers={'Idempotency-Key': request.form['upload_key']}, data=fields, files={'image': (upload.filename, upload.stream, upload.mimetype)})
             image_id = response.json()['image_id']
             try: call('analysis', '/jobs', method='POST', json={'image_id': image_id})
             except (APIError, requests.RequestException): flash('Foto salva. A análise não foi iniciada; use “Solicitar análise” no detalhe.')
             return redirect('/images/'+image_id)
-        data = call('media', '/images', params={'offset': request.args.get('offset', 0)}).json()
-        return render_template('images.html', data=data, upload_key=str(uuid.uuid4()))
+        filters, query = period_query(request.args)
+        data = call('media', '/images', params=query).json()
+        return render_template('images.html', data=data, filters=filters, upload_key=str(uuid.uuid4()))
+    @app.get('/consulta')
+    def consultation():
+        args = request.args.to_dict()
+        if not args.get('start_date') and not args.get('end_date'):
+            args['start_date'] = utcnow().astimezone(ZoneInfo('America/Sao_Paulo')).date().isoformat()
+        filters, query = period_query(args)
+        readings = call('measurements', '/readings', params={**query, 'limit': 10}).json()
+        photos = call('media', '/images', params={**query, 'limit': 10}).json()
+        for photo in photos['items']:
+            photo['match'] = call('measurements', '/nearest', params={'site_id': photo.get('site_id', photo.get('vase_id')), 'captured_at': photo['captured_at'], **({'capture_id': photo['capture_id']} if photo.get('capture_id') else {})}).json()
+            history = call('analysis', '/jobs', params={'image_id': photo['image_id'], 'limit': 1}).json()['items']
+            photo['analysis'] = call('analysis', '/jobs/'+history[0]['job_id']).json() if history else None
+        return render_template('consultation.html', filters=filters, readings=readings, photos=photos)
     @app.get('/images/<image_id>')
     def detail(image_id):
         photo = call('media', '/images/'+image_id).json()

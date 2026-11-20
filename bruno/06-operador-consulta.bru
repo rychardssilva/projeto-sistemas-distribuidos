@@ -1,0 +1,19 @@
+meta {
+  name: Administracao consulta fotografias
+  type: http
+  seq: 6
+}
+get {
+  url: {{base_url}}/api/midia/images
+  body: none
+  auth: none
+}
+headers {
+  Authorization: Bearer {{operator_token}}
+}
+tests {
+  test("Conta do grupo acessa fotos", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().items).to.be.an("array");
+  });
+}

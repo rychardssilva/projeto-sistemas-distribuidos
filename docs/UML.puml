@@ -1,0 +1,115 @@
+@startuml casos_de_uso
+!pragma layout smetana
+left to right direction
+title Observatório Ambiental — casos de uso
+actor "Cliente / leitor" as Cliente
+actor "Administração do grupo" as Admin
+actor "InfluxDB 2 externo" as Influx
+rectangle "Observatório Ambiental" {
+  usecase "Autenticar e autorizar\nOAuth + JWT" as Login
+  usecase "Consultar período" as Consultar
+  usecase "Ver medições, fotos\ne resultados" as Resultados
+  usecase "Enviar foto original\ncom data EXIF" as Enviar
+  usecase "Detectar objetos-alvo\ne executar OCR nos recortes" as Analisar
+  usecase "Excluir foto e análises" as Excluir
+  usecase "Importar leituras\n(somente consulta externa)" as Importar
+}
+Cliente --> Login
+Cliente --> Consultar
+Consultar ..> Resultados : <<include>>
+Admin --> Login
+Admin --> Consultar
+Admin --> Enviar
+Admin --> Excluir
+Enviar ..> Analisar : <<include>>
+Admin --> Importar
+Importar --> Influx
+note bottom of Importar
+  Configuração externa pendente.
+  Simulação mantida para desenvolvimento.
+end note
+@enduml
+
+@startuml componentes
+!pragma layout smetana
+title Observatório Ambiental — componentes
+actor "Pessoa usuária" as Pessoa
+node "Docker Compose — rede interna" {
+  component Nginx
+  component "Web Flask" as Web
+  component "Auth\nOAuth + JWT" as Auth
+  component "API medições" as Medicoes
+  component "API fotos" as Fotos
+  component "API análises" as Analises
+  component "Worker\nYOLOv8n + Tesseract 5.5.4" as Worker
+  component "Simulador" as Simulador
+  component "Conector InfluxDB 2\nopcional" as Coletor
+  database "SQLite Auth" as SQLiteAuth
+  database "SQLite sessões Web" as SQLiteWeb
+  database "MongoDB\nmeasurements / media / analysis" as Mongo
+  database "SeaweedFS\narquivos das fotos" as Seaweed
+}
+database "InfluxDB 2 do professor\nbucket horticultura" as Influx
+Pessoa --> Nginx : HTTP local
+Nginx --> Web
+Nginx --> Auth
+Nginx --> Medicoes
+Nginx --> Fotos
+Nginx --> Analises
+Web --> Auth : OAuth / PKCE
+Web --> SQLiteWeb
+Web --> Medicoes : Bearer JWT
+Web --> Fotos : Bearer JWT
+Web --> Analises : Bearer JWT
+Medicoes --> Auth : introspecção
+Fotos --> Auth : introspecção
+Analises --> Auth : introspecção
+Auth --> SQLiteAuth
+Medicoes --> Mongo
+Fotos --> Mongo
+Fotos --> Seaweed : S3
+Analises --> Mongo
+Worker --> Mongo : trabalhos / resultados
+Worker --> Fotos : obtém imagem autorizada
+Simulador --> Medicoes : leituras de teste
+Coletor --> Influx : Flux / token externo de leitura
+Coletor --> Medicoes : importação via OAuth
+@enduml
+
+@startuml sequencia_fotografia
+title Observatório Ambiental — envio e processamento de foto
+actor "Administração" as Admin
+participant Web
+participant Auth
+participant "API fotos" as Fotos
+database SeaweedFS
+participant "API análises" as Analises
+database MongoDB
+participant Worker
+Admin -> Web : Envia arquivo original e local
+Web -> Fotos : Upload com Bearer JWT
+Fotos -> Auth : Valida assinatura, validade, escopos e revogação
+Auth --> Fotos : Permissões
+Fotos -> Fotos : Valida imagem e extrai data EXIF
+alt Foto própria sem data EXIF
+  Fotos --> Web : 400 — solicitar original da câmera
+else Foto válida
+  Fotos -> SeaweedFS : Guarda arquivo privado
+  Fotos -> MongoDB : Guarda metadados e data de captura
+  Fotos --> Web : Identificador da foto
+  Web -> Analises : Solicita análise autorizada
+  Analises -> MongoDB : Cria trabalho na fila
+  Analises --> Web : 202
+  Web --> Admin : Foto salva
+  Worker -> MongoDB : Reserva trabalho
+  Worker -> Fotos : Obtém a imagem com token de serviço
+  Fotos --> Worker : Arquivo
+  Worker -> Worker : YOLOv8n — cup, vase, potted plant
+  alt Encontrou objeto-alvo
+    Worker -> Worker : Recorta objetos e executa Tesseract
+  else Nenhum objeto-alvo
+    Worker -> Worker : Não executa OCR
+  end
+  Worker -> MongoDB : Salva resultado e finaliza trabalho
+end
+@enduml

@@ -47,7 +47,7 @@ def app_base(name):
         if isinstance(exc, APIError):
             status, code, message = exc.status, exc.code, exc.message
         elif isinstance(exc, (ValueError, KeyError, TypeError)):
-            status, code, message = 400, 'invalid_request', 'Dados inválidos; confira campos, valores e fuso horário.'
+            status, code, message = 400, 'invalid_request', 'Dados inválidos; confira campos, valores e datas.'
         elif isinstance(exc, HTTPException):
             status, code, message = exc.code, 'http_error', exc.description
         elif isinstance(exc, (PyMongoError, requests.RequestException)):

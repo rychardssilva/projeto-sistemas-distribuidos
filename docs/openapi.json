@@ -589,6 +589,30 @@
               "maximum": 9223372036854775807,
               "default": 0
             }
+          },
+          {
+            "name": "site_id",
+            "in": "query",
+            "description": "Local monitorado",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Inicio da captura ISO com fuso",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Fim inclusivo da captura ISO com fuso",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1594,7 +1618,6 @@
         "required": [
           "image",
           "site_id",
-          "captured_at",
           "source"
         ],
         "properties": {
@@ -1605,7 +1628,7 @@
           "captured_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Fuso obrigatório"
+            "description": "Somente cenario de teste sem EXIF. Foto propria exige DateTimeOriginal da camera."
           },
           "capture_id": {
             "type": "string",

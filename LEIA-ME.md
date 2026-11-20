@@ -2,7 +2,7 @@
 
 ## O que ele faz
 
-Relaciona fotos do ambiente das plantas com temperatura do ar, umidade relativa e pressão atmosférica pelo local e horário. As leituras são simuladas com referência no BME280. YOLO detecta objetos e Tesseract reconhece textos na cena. Não é necessário fotografar vasos ou etiquetas.
+Relaciona fotos do ambiente das plantas com temperatura do ar, umidade relativa e pressão atmosférica pelo local e horário. As leituras são simuladas com referência no BME280. YOLOv8n identifica copos, vasos e vasos com planta. Tesseract 5.5.4 reconhece texto somente nos recortes desses objetos.
 
 ## Programas necessários
 
@@ -53,7 +53,7 @@ Start-Process "http://127.0.0.1:8080"
 
 `configure` gera credenciais privadas; `build` prepara os ambientes; `bootstrap` prepara contas, local e armazenamento; `prepare_model` baixa e confere o detector; o simulador envia as leituras. Esses comandos preservam dados existentes. Se algum falhar, corrija o erro antes de continuar.
 
-Em instalação antiga, confira no `.env` que `PIPELINE_VERSION=scene-yolov8n-ocr-v3` antes de reconstruir e reiniciar. Não gere senhas novas sobre volumes antigos: o preparo preserva contas já existentes.
+Em instalação antiga, confira no `.env` que `PIPELINE_VERSION=scene-yolov8n-target-ocr-v4` antes de reconstruir e reiniciar. Não gere senhas novas sobre volumes antigos: o preparo preserva contas já existentes.
 
 ## Abrir nas próximas vezes
 
@@ -76,7 +76,25 @@ Não use `docker compose down -v`: isso remove volumes. O grupo continua chamado
 
 ## Contas e dados
 
-Abra `.local/credentials.txt` para consultar as senhas das contas de demonstração. `operador` consulta, envia fotos e solicita análises; `leitor` consulta. O cadastro permite escolher esses dois perfis. Todos compartilham os dados do grupo, sem área privada por pessoa. A senha de cada instalação é própria.
+### Cadastro e administração do grupo
+
+O cadastro público cria apenas contas de consulta. A conta `operador`, preparada pelo bootstrap, representa a administração do grupo. Para conceder escrita a outra conta já cadastrada, use o terminal na pasta do projeto:
+
+```powershell
+docker compose exec -T auth flask --app services.auth.app set-role nome.usuario --role operador
+```
+
+Para retirar a escrita:
+
+```powershell
+docker compose exec -T auth flask --app services.auth.app set-role nome.usuario --role leitor
+```
+
+O comando exige acesso ao Docker do grupo, revoga os tokens da conta e pede novo login. Não existe promoção pública pela tela de cadastro. Nesta atualização, contas antigas são preservadas; a escrita concedida pelo antigo cadastro público é retirada uma única vez, exceto da conta inicial `operador`. Novas concessões por comando são preservadas.
+
+O login usa OAuth com PKCE e emite JWT assinado com validade de 15 minutos. A assinatura, emissor, audiência, expiração e revogação são verificados pelo Auth. JWT não é criptografia: suas informações de identificação e permissões são legíveis, sem incluir senhas. Tokens da versão anterior deixam de funcionar; entre novamente após atualizar.
+
+Abra `.local/credentials.txt` para consultar as senhas das contas de demonstração. `operador` consulta, envia fotos e solicita análises; `leitor` consulta. O cadastro público cria somente leitores. A escrita é concedida pelo grupo, por comando interno. Todos compartilham os dados do grupo, sem área privada por pessoa. A senha de cada instalação é própria.
 
 Nomes: 3–32 caracteres, começando por letra ou número, com letras sem acento, números, ponto, hífen ou sublinhado. Senhas: 12–128 caracteres, com confirmação. Se atingir o limite de tentativas, aguarde um minuto. Quando a sessão expirar, entre novamente.
 
@@ -87,6 +105,18 @@ Para consultar os usuários locais, abra `.local/banco/usuarios.html`. O SQLite 
 Copiar o código não transfere as contas, fotos enviadas ou medições deste PC. Esses dados ficam em volumes Docker.
 
 ## Medições e fotos
+
+### Consultar uma data ou período
+
+No menu **Consultar período**, selecione a data inicial e, se necessário, a final. Apenas a data inicial consulta aquele dia inteiro. A tela reúne medições, fotografias, leitura associada e resultados de visão, com paginação. O último dia é incluído por completo. As páginas Medições e Fotografias também oferecem esses calendários, sem exigir ISO ou fuso na interface.
+
+### Enviar uma foto original
+
+Use o JPEG original da câmera. Fotos próprias precisam conter `DateTimeOriginal` no EXIF; o sistema extrai automaticamente a captura e não permite substituí-la pelo campo manual. Capturas de tela e arquivos reenviados por aplicativos podem perder os metadados. Se a foto própria não tiver essa informação, o envio é recusado com orientação.
+
+Para desenvolvimento, imagens marcadas como teste/reutilização podem usar data e hora de cenário quando não têm EXIF. Esse uso fica identificado e não substitui fotos próprias e dados reais na avaliação. Fotos antigas permanecem acessíveis com a identificação de registro anterior à extração automática.
+
+YOLOv8n procura somente `cup`, `vase` e `potted plant`. O Tesseract 5.5.4 executa somente nos recortes desses objetos. Se não houver objeto-alvo, não há OCR. Se não houver texto confiável, a seção de texto não aparece. O processamento usa `scene-yolov8n-target-ocr-v4`; resultados antigos ficam no histórico.
 
 O MongoDB e a simulação continuam disponíveis. Para consultar e importar dados do InfluxDB 2 do professor, há um conector opcional, executado separadamente. Configure o acesso e os nomes reais dos campos conforme [INFLUXDB.md](docs/INFLUXDB.md). O sistema não acessa automaticamente esse banco sem configuração.
 
@@ -118,13 +148,35 @@ Para fotografar agora, gere leituras contemporâneas:
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
-Fotografe durante a execução e envie como operador, informando local, origem e a data e hora no seletor da tela. A conversão para o formato interno é automática. Aceita JPEG/PNG até 10 MiB e 20 MP. A busca associa a medição mais próxima em até 60 segundos (um minuto), priorizando um identificador de captura compartilhado. As fotos não medem temperatura, umidade ou pressão e não diagnosticam plantas.
+Fotografe durante a execução e envie o JPEG original como operador, informando local e origem. A data e hora de foto própria vêm automaticamente do EXIF da câmera. O campo manual é somente para cenários de teste sem metadados. Aceita JPEG/PNG até 10 MiB e 20 MP. A busca associa a medição mais próxima em até 60 segundos (um minuto), priorizando um identificador de captura compartilhado. As fotos não medem temperatura, umidade ou pressão e não diagnosticam plantas.
 
 Operadores podem usar **Excluir foto** na lista ou **Excluir foto e análises** no detalhe. Após a confirmação, o arquivo e todos os resultados associados são removidos. Leitores podem consultar, mas não excluir. Se uma dependência estiver indisponível, tente excluir novamente quando o serviço voltar; uma foto em exclusão não aceita novas análises.
 
 O conjunto opcional `datasets/photos` contém 12 fotos autorizadas e quatro adaptações por IA, com autores e licenças. Para enviá-lo automaticamente, prepare as ferramentas locais abaixo e execute `python -m scripts.evaluate_photos` usando o Python da `.venv`.
 
 ## Testes e manutenção — opcionais para o uso normal
+
+### Testar no Bruno
+
+A coleção está na pasta `bruno`. Com o sistema iniciado, gere um ambiente privado de tokens:
+
+```powershell
+.venv\Scripts\python -m scripts.bruno_env
+```
+
+O arquivo `.local/bruno/local.bru` pode ser importado como ambiente no Bruno. Ele contém tokens de curta duração e não deve ser publicado. Para executar pelo CLI, com Node.js/npm instalados como ferramentas opcionais:
+
+```powershell
+cd bruno
+npx.cmd --yes @usebruno/cli@4.3.0 run --env-file ../.local/bruno/local.bru
+cd ..
+```
+
+Regere o ambiente quando os tokens expirarem. Os testes da coleção verificam acessos permitidos e recusados, JWT, isolamento de aplicações, introspecção interna e período inválido, sem apagar dados reais.
+
+### Relatório e diagramas
+
+O [relatório técnico](docs/RELATORIO.md) explica o funcionamento atual e os pontos adiados. Os diagramas UML estão em [UML.puml](docs/UML.puml), com arquivos SVG de [casos de uso](docs/casos_de_uso.svg), [componentes](docs/componentes.svg) e [sequência](docs/sequencia_fotografia.svg). Não é preciso Java ou PlantUML para abrir os SVG no navegador.
 
 ```powershell
 python -m venv .venv

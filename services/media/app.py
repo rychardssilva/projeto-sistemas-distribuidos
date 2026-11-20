@@ -14,6 +14,7 @@ from PIL import Image, UnidentifiedImageError
 from common.domain import timestamp, utcnow
 from common.http import APIError, app_base, clean, database, page, protect
 from common.sites import SITES
+from common.photo_metadata import camera_capture
 
 Image.MAX_IMAGE_PIXELS = 20_000_000
 
@@ -68,7 +69,14 @@ def create_app():
         if vase not in (*SITES, '01', '02'): raise ValueError('Local monitorado desconhecido')
         source = request.form['source']
         if source not in ('own_photo', 'authorized_photo', 'reused_demo', 'synthetic_fixture', 'digitally_edited'): raise ValueError('Origem inválida')
-        captured = timestamp(request.form['captured_at'])
+        metadata = camera_capture(data)
+        if not metadata and source == 'own_photo':
+            raise APIError(400, 'capture_metadata_missing', 'A foto própria precisa da data original nos metadados. Envie o JPEG original da câmera, sem conversão ou captura de tela.')
+        if not metadata:
+            if not request.form.get('captured_at'):
+                raise APIError(400, 'scenario_time_missing', 'Imagem de teste sem metadados: informe a data e hora do cenário')
+            metadata = {'captured_at': timestamp(request.form['captured_at']), 'captured_at_source': 'manual_scenario', 'camera_offset_present': False}
+        captured = metadata['captured_at']
         sha = hashlib.sha256(data).hexdigest()
         capture = request.form.get('capture_id') or None
         if capture is not None and len(capture) > 128: raise ValueError('capture_id inválido')
@@ -81,7 +89,7 @@ def create_app():
             if doc and doc['status'] == 'ready': return clean(doc), 200
             if not doc:
                 image_id = str(uuid.uuid4())
-                doc = {'_id': control, 'image_id': image_id, 'site_id': vase, 'vase_id': vase, 'capture_id': capture, 'captured_at': captured, 'uploaded_at': utcnow(), 'source': source, 'object_key': 'images/'+image_id, 'sha256': sha, 'size_bytes': len(data), 'content_type': mime, 'status': 'uploading', 'fingerprint': fingerprint}
+                doc = {'_id': control, 'image_id': image_id, 'site_id': vase, 'vase_id': vase, 'capture_id': capture, **metadata, 'uploaded_at': utcnow(), 'source': source, 'object_key': 'images/'+image_id, 'sha256': sha, 'size_bytes': len(data), 'content_type': mime, 'status': 'uploading', 'fingerprint': fingerprint}
                 db.images.insert_one(doc)
             try:
                 s3.put_object(Bucket=bucket, Key=doc['object_key'], Body=data, ContentType=mime, Metadata={'sha256': sha})
@@ -96,6 +104,12 @@ def create_app():
     def images():
         limit, offset = page()
         query = {'status': {'$ne': 'deleted'}}
+        if request.args.get('site_id'): query['site_id'] = request.args['site_id']
+        bounds = {}
+        if request.args.get('from'): bounds['$gte'] = timestamp(request.args['from'])
+        if request.args.get('to'): bounds['$lte'] = timestamp(request.args['to'])
+        if '$gte' in bounds and '$lte' in bounds and bounds['$gte'] > bounds['$lte']: raise ValueError('Período inválido')
+        if bounds: query['captured_at'] = bounds
         return {'items': [clean(r) for r in db.images.find(query).sort('uploaded_at', -1).skip(offset).limit(limit)], 'total': db.images.count_documents(query), 'offset': offset, 'limit': limit}
     def find_image(image_id):
         doc = db.images.find_one({'image_id': image_id, 'status': {'$ne': 'deleted'}})

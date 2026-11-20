@@ -1,0 +1,16 @@
+meta {
+  name: Autenticador apresenta formulario de login
+  type: http
+  seq: 10
+}
+get {
+  url: {{base_url}}/auth/login
+  body: none
+  auth: none
+}
+tests {
+  test("Formulario tem protecao CSRF", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include('name="csrf"');
+  });
+}

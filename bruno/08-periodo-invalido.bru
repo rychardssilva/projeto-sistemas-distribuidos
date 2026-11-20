@@ -1,0 +1,18 @@
+meta {
+  name: Periodo invertido e rejeitado
+  type: http
+  seq: 8
+}
+get {
+  url: {{base_url}}/api/medicoes/readings?from=2026-11-22T00:00:00Z&to=2026-11-20T00:00:00Z
+  body: none
+  auth: none
+}
+headers {
+  Authorization: Bearer {{reader_token}}
+}
+tests {
+  test("Validacao do periodo", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

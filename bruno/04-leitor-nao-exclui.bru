@@ -1,0 +1,18 @@
+meta {
+  name: Leitor nao exclui fotografias
+  type: http
+  seq: 4
+}
+delete {
+  url: {{base_url}}/api/midia/images/00000000-0000-0000-0000-000000000000
+  body: none
+  auth: none
+}
+headers {
+  Authorization: Bearer {{reader_token}}
+}
+tests {
+  test("Exclusao recusada por permissao", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

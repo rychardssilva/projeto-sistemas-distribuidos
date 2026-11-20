@@ -32,7 +32,7 @@ Registro de implementação em 14/11/2026. Nenhum código externo é apresentado
 | YOLOv8n / Ultralytics | release assets v8.3.0 | https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt | AGPL-3.0 | Pesos COCO; hash conferido por scripts/prepare_model.py e registrado localmente |
 | PyTorch / PyTorch contributors | 2.9.1 CPU | https://pytorch.org/ | BSD-3-Clause | Inferência, distribuição CPU oficial |
 | torchvision / PyTorch contributors | 0.24.1 CPU | https://github.com/pytorch/vision | BSD-3-Clause | Operadores de visão |
-| Tesseract / contribuidores | pacote Debian, inventário | https://tesseract-ocr.github.io/tessdoc/ | Apache-2.0 | OCR por+eng, instalado no worker |
+| Tesseract / contribuidores | 5.5.4 | https://github.com/tesseract-ocr/tesseract/releases/tag/5.5.4 | Apache-2.0 | Fonte compilada no Docker; OCR por+eng nos recortes |
 | tessdata / Tesseract | pacote Debian, inventário | https://github.com/tesseract-ocr/tessdata | Apache-2.0 | Dados eng/por/osd |
 | pytesseract / madmaze | 0.3.13 | https://github.com/madmaze/pytesseract | Apache-2.0 | Wrapper Python; não substitui mecanismo OCR |
 | Nginx / contribuidores | 1.28.0-alpine | https://nginx.org/en/docs/ | BSD-2-Clause | Entrada única, configuração própria |
@@ -54,3 +54,11 @@ O [manifesto](../datasets/photos/manifest.json) e o [README das fotos](../datase
 Playwright 1.56.0, Microsoft, Apache-2.0: https://github.com/microsoft/playwright-python. Os testes usam o Microsoft Edge instalado, sem redistribuí-lo. O visual e a ilustração SVG da interface são código próprio com auxílio de Codex.
 
 Referências de projeto: [OAuth RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), [PKCE RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html), [YOLOv8](https://docs.ultralytics.com/models/yolov8/). Código próprio sob AGPL-3.0-or-later; dependências e imagens mantêm suas licenças.
+
+## Ferramentas e requisitos da atualização de novembro
+
+- JWT: [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519), implementado com Authlib existente, algoritmo HS256 fixado e validação centralizada.
+- Tesseract [5.5.4](https://github.com/tesseract-ocr/tesseract/releases/tag/5.5.4), Apache-2.0: fonte oficial compilada no Docker com SHA256 `a8dbf8b8c8ee427ff6ad1d99116502feaf59440af1adb893caf60a6576826cf4`.
+- [Bruno CLI 4.3.0](https://github.com/usebruno/bruno), MIT: testes em arquivos .bru; [opções oficiais do CLI](https://docs.usebruno.com/bru-cli/run/options). Dependência de desenvolvimento, não de execução dos microsserviços.
+- [PlantUML 1.2026.10](https://github.com/plantuml/plantuml/releases/tag/v1.2026.10), GPL-3.0: renderização local dos diagramas UML em SVG. Não é serviço da aplicação.
+- Requisitos acadêmicos: planejamento da turma, versão 6 de 17/11/2026, fornecido pelo grupo. Escolhas de outros grupos não foram tratadas como obrigação de trocar Python, MongoDB ou SQLite.

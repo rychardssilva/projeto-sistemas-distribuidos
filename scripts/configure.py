@@ -17,8 +17,8 @@ def main():
         original = target.read_text(encoding='utf-8')
         existing = dict(line.split('=', 1) for line in original.splitlines() if '=' in line and not line.startswith('#'))
         updated = original
-        if existing.get('PIPELINE_VERSION') == 'scene-yolo11n-ocr-v2':
-            updated = updated.replace('PIPELINE_VERSION=scene-yolo11n-ocr-v2', 'PIPELINE_VERSION=scene-yolov8n-ocr-v3')
+        if existing.get('PIPELINE_VERSION') in ('scene-yolo11n-ocr-v2', 'scene-yolov8n-ocr-v3'):
+            updated = updated.replace('PIPELINE_VERSION='+existing['PIPELINE_VERSION'], 'PIPELINE_VERSION=scene-yolov8n-target-ocr-v4')
         missing = {key: value for key, value in values.items() if key not in existing}
         if missing:
             updated = updated.rstrip()+'\n'+''.join(f'{key}={value}\n' for key, value in missing.items())

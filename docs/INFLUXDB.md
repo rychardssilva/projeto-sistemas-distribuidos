@@ -20,7 +20,7 @@ Não há escrita, exclusão ou alteração no banco do professor. O conector faz
 - Unidade da pressão: `Pa` ou `hPa`.
 - Valores usados para identificar os locais, para mapear às nossas estufas.
 
-Os nomes em `infra/influx.example.json` são **exemplos**, não a estrutura confirmada do professor. Ainda precisamos receber os tipos e nomes reais. Não publique o token ou o arquivo preenchido no GitHub.
+O bucket escolhido é **horticultura**. O exemplo usa measurement `measurements`, campos `temperature`, `humidity`, `pressure` e unidade `Pa`, conforme o planejamento recebido. Os valores de organização, endereço, tags e mapeamento dos locais continuam sendo **exemplos pendentes**. Ainda precisamos confirmar a estrutura real e o eventual uso de `rssi`. Não publique o token ou o arquivo preenchido no GitHub.
 
 ## Preparar
 
@@ -66,6 +66,8 @@ O comando informa quantas leituras foram criadas e quantas já existiam. `--star
 Depois da importação, consulte as medições no site. A origem aparece como **InfluxDB**. O local mapeado e o instante original são preservados, permitindo a associação normal com as fotos, com tolerância padrão de um minuto.
 
 ## Validação e limites
+
+Por decisão do grupo, a definição entre consulta direta e importação continua adiada. O funcionamento atual permanece como descrito acima: importação para MongoDB. A tolerância temporal também permanece em um minuto até decidir a regra para a cadência real de dez minutos. A simulação é somente para desenvolvimento; a avaliação final deverá usar os dados reais do professor.
 
 - A conexão de consulta usa a API Flux do InfluxDB 2, não a API SQL do InfluxDB 3.
 - Temperatura em °C e umidade em % são esperadas. A pressão em Pa é dividida por 100 uma única vez; em hPa é mantida.

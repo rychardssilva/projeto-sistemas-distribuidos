@@ -22,6 +22,7 @@ def test_existing_results_are_filtered_and_technical_details_are_not_rendered(tm
         assert 'Texto reconhecido' not in html and 'lixo antigo' not in html
         assert 'hash-secreto' not in html and 'Versões e hash' not in html
         assert 'Nenhum objeto acima' not in html
+        result['detections'] = [{'class': 'cup', 'confidence': 0.9, 'box': [0,0,10,10]}]
         result['ocr_words'] = [{'text': 'ESTUFA', 'confidence': 96}, {'text': '02', 'confidence': 92}]
         html = render_template('detail.html', photo=photo, jobs=[job], match=None)
         assert 'Texto reconhecido' in html and 'ESTUFA 02' in html

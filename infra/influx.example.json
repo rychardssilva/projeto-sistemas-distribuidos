@@ -1,14 +1,14 @@
 {
   "url": "http://ENDERECO_DO_PROFESSOR:8086",
   "org": "ORGANIZACAO_DO_PROFESSOR",
-  "bucket": "BUCKET_DO_PROFESSOR",
-  "measurement": "NOME_DA_MEDICAO",
+  "bucket": "horticultura",
+  "measurement": "measurements",
   "fields": {
     "temperature_c": "temperature",
     "humidity_pct": "humidity",
     "pressure_hpa": "pressure"
   },
-  "pressure_unit": "hPa",
+  "pressure_unit": "Pa",
   "tags": {"site": "site_id", "sensor": "sensor_id"},
   "site_map": {
     "LOCAL_EXTERNO_01": "estufa-01",

@@ -1,0 +1,15 @@
+meta {
+  name: Sem token nao consulta medicoes
+  type: http
+  seq: 1
+}
+get {
+  url: {{base_url}}/api/medicoes/readings
+  body: none
+  auth: none
+}
+tests {
+  test("API exige autenticacao", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

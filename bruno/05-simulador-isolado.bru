@@ -1,0 +1,18 @@
+meta {
+  name: Simulador nao acessa fotografias
+  type: http
+  seq: 5
+}
+get {
+  url: {{base_url}}/api/midia/images
+  body: none
+  auth: none
+}
+headers {
+  Authorization: Bearer {{simulator_token}}
+}
+tests {
+  test("Token de servico respeita seus escopos", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

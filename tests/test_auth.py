@@ -41,16 +41,22 @@ def test_registration_persists_hash_and_reader_permissions(auth):
     assert response.status_code == 403
 
 
-def test_registration_operator_permissions(auth):
+def test_registration_operator_requires_internal_promotion(auth):
     app, client = auth
-    response = register(client, role='operador', scope='admin:all')
-    assert response.status_code == 303 and response.location == '/login'
+    assert register(client, role='operador').status_code == 403
+    assert register(client).status_code == 303
+    response, verifier = code(client, user='nova.conta', scope='media:write')
+    assert response.status_code == 403
+    result = app.test_cli_runner().invoke(args=['set-role', 'nova.conta', '--role', 'operador'])
+    assert result.exit_code == 0
     response, verifier = code(client, user='nova.conta', scope='media:write analysis:write')
     token = exchange(client, response, verifier)
     assert token.status_code == 200
     assert set(token.json['scope'].split()) == {'media:write', 'analysis:write'}
-    with sqlite3.connect(app.config['DB_PATH']) as db:
-        assert 'admin' not in db.execute('SELECT scope FROM users WHERE username=?', ('nova.conta',)).fetchone()[0]
+    result = app.test_cli_runner().invoke(args=['set-role', 'nova.conta', '--role', 'leitor'])
+    assert result.exit_code == 0
+    info = client.post('/oauth/introspect', auth=('media', 'test-only-secret'), data={'token': token.json['access_token']})
+    assert not info.json['active']
 
 
 @pytest.mark.parametrize('changes', [
@@ -60,7 +66,7 @@ def test_registration_operator_permissions(auth):
 ])
 def test_registration_validation(auth, changes):
     app, client = auth
-    assert register(client, **changes).status_code == 400
+    assert register(client, **changes).status_code == (403 if 'role' in changes else 400)
     with sqlite3.connect(app.config['DB_PATH']) as db:
         assert db.execute('SELECT count(*) FROM users').fetchone()[0] == 2
 
@@ -120,6 +126,44 @@ def test_pkce_and_reuse(auth):
     assert info.json['active'] and info.json['principal_type'] == 'user'
     client.post('/oauth/revoke', auth=('web', 'test-only-secret'), data={'token': value})
     assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': value}).json['active']
+
+
+def test_jwt_has_signed_identity_role_and_fifteen_minute_lifetime(auth):
+    import json
+    app, client = auth
+    response, verifier = code(client)
+    token = exchange(client, response, verifier).json['access_token']
+    parts = token.split('.')
+    assert len(parts) == 3
+    claims = json.loads(base64.urlsafe_b64decode(parts[1]+'='*(-len(parts[1])%4)))
+    assert claims['exp']-claims['iat'] == 900
+    assert claims['aud'] == 'observatorio-api' and claims['iss'].endswith('/auth')
+    assert claims['role'] == 'administrador'
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        assert claims['sub'] == db.execute('SELECT id FROM users WHERE username="operador"').fetchone()[0]
+    claims['scope'] = 'admin:all'
+    parts[1] = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip('=')
+    forged = '.'.join(parts)
+    assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': forged}).json['active']
+    parts[0] = base64.urlsafe_b64encode(b'{"alg":"none","typ":"at+jwt"}').decode().rstrip('=')
+    assert not client.post('/oauth/introspect', auth=('measurements', 'test-only-secret'), data={'token': '.'.join(parts)}).json['active']
+
+
+def test_old_public_operators_are_demoted_once_and_internal_grants_persist(auth):
+    app, client = auth
+    assert register(client, 'conta.antiga').status_code == 303
+    path = app.config['DB_PATH']
+    with sqlite3.connect(path) as db:
+        db.execute('UPDATE users SET scope=? WHERE username="conta.antiga"', ('media:read media:write',))
+        db.execute('DELETE FROM settings WHERE key="restricted_registration"')
+    migrated = create_app({'TESTING': True, 'SECRET_KEY': 'test', 'DB_PATH': path})
+    with sqlite3.connect(path) as db:
+        assert ':write' not in db.execute('SELECT scope FROM users WHERE username="conta.antiga"').fetchone()[0]
+        assert ':write' in db.execute('SELECT scope FROM users WHERE username="operador"').fetchone()[0]
+    assert migrated.test_cli_runner().invoke(args=['set-role', 'conta.antiga', '--role', 'operador']).exit_code == 0
+    create_app({'TESTING': True, 'SECRET_KEY': 'test', 'DB_PATH': path})
+    with sqlite3.connect(path) as db:
+        assert ':write' in db.execute('SELECT scope FROM users WHERE username="conta.antiga"').fetchone()[0]
 
 def test_bad_pkce_and_redirect(auth):
     _, client = auth

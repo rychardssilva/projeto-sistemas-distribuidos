@@ -1,4 +1,4 @@
-from services.web.app import create_app, capture_time
+from services.web.app import create_app, capture_time, period_query
 
 
 def test_capture_time_accepts_local_input_without_changing_existing_instants():
@@ -6,6 +6,18 @@ def test_capture_time_accepts_local_input_without_changing_existing_instants():
     assert capture_time('2026-11-17T15:10') == '2026-11-17T18:10:00+00:00'
     assert capture_time('2026-11-17T15:10:25-03:00') == '2026-11-17T18:10:25+00:00'
     assert capture_time('2026-11-17T18:10:25Z') == '2026-11-17T18:10:25+00:00'
+
+
+def test_period_uses_capture_calendar_and_includes_entire_last_day():
+    import pytest
+    from common.http import APIError
+    filters, query = period_query({'start_date': '2026-11-20', 'site_id': 'estufa-02'})
+    assert query['from'] == '2026-11-20T00:00:00-03:00'
+    assert query['to'] == '2026-11-20T23:59:59.999999-03:00'
+    assert query['site_id'] == 'estufa-02'
+    _, query = period_query({'start_date': '2026-11-20', 'end_date': '2026-11-22'})
+    assert query['to'].startswith('2026-11-22T23:59:59')
+    with pytest.raises(APIError): period_query({'start_date': '2026-11-22', 'end_date': '2026-11-20'})
 
 def test_state_csrf_and_opaque_session(tmp_path, monkeypatch):
     monkeypatch.setenv('WEB_SECRET', 'test-only')

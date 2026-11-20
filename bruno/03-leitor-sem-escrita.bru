@@ -1,0 +1,22 @@
+meta {
+  name: Leitor nao registra medicoes
+  type: http
+  seq: 3
+}
+post {
+  url: {{base_url}}/api/medicoes/readings
+  body: json
+  auth: none
+}
+headers {
+  Authorization: Bearer {{reader_token}}
+  Content-Type: application/json
+}
+body:json {
+  {}
+}
+tests {
+  test("Escrita recusada antes de processar o corpo", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

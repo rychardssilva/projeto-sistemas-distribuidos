@@ -1,6 +1,6 @@
 # Observatório Ambiental: arquitetura, autenticação e requisitos
 
-Este documento explica o sistema implementado, suas APIs, a comunicação entre os serviços e a correspondência com as anotações do trabalho. É uma descrição da implementação atual; a aceitação acadêmica de escolhas como a substituição do MinIO depende do professor.
+Este documento explica o sistema implementado, suas APIs, a comunicação entre os serviços e a correspondência com as anotações do trabalho. A implementação atual acompanha o planejamento da turma; as pendências adiadas estão no relatório técnico.
 
 Para instalar e executar, siga o [LEIA-ME](../LEIA-ME.md). Aqui o foco é entender e apresentar o projeto.
 
@@ -10,7 +10,7 @@ O Observatório Ambiental reúne medições ambientais e fotografias de um mesmo
 
 Por exemplo: uma fotografia de uma estufa é registrada às 15h, junto de uma leitura de temperatura, umidade e pressão daquele local. A interface permite consultar a foto, a medição correspondente e o resultado da análise visual. Se houver uma anotação legível na cena, o OCR pode recuperá-la; se houver objetos reconhecidos pelo modelo, o YOLO pode indicar suas classes e posições.
 
-O sistema não depende de vasos etiquetados. O exemplo de texto preto em um vaso branco ilustra um caso possível de leitura, sem limitar quais cenas podem ser enviadas. Também não faz diagnóstico de plantas nem transforma automaticamente textos fotografados em medições do sensor.
+O cenário da avaliação usa fotos de copos, vasos e vasos com planta, com ou sem texto, sem treinamento adicional. A aplicação não faz diagnóstico de plantas nem transforma texto em medição ambiental.
 
 ### O sensor de referência
 
@@ -32,7 +32,7 @@ As leituras desta entrega são **simuladas**. O cenário semanal gera 10 registr
 | Dados reais ou simulados do sensor | Simulação e conector opcional | O simulador continua funcionando. O conector para InfluxDB 2 permite importar medições externas, após configurar o acesso e o esquema real do professor. |
 | Microsserviço de login e autenticação para acessar os dados | Implementado | O serviço `auth` autentica pessoas e emite tokens OAuth. A API de medições valida esses tokens antes de liberar acesso. |
 | Reutilizar a autenticação para o segundo armazenamento | Implementado | A API de fotos usa o mesmo servidor OAuth, com permissões próprias. A API de análises também o reutiliza. |
-| Guardar fotos em armazenamento específico, citado como MinIO | Implementado com substituição | Os arquivos ficam no SeaweedFS, acessado pela API S3. **Não é uma instalação do MinIO**; a equivalência precisa ser aceita pelo professor. |
+| Guardar fotos em armazenamento específico, citado como MinIO | Implementado com substituição | Os arquivos ficam no SeaweedFS, acessado pela API S3. O planejamento da turma registra SeaweedFS como a solução definida pelo professor. |
 | Comparar medições e fotos pelo instante da captura | Implementado | A associação usa o mesmo local, horário e, quando disponível, um identificador compartilhado de captura. O horário informado não comprova sozinho a simultaneidade real. |
 | Processar fotos com Tesseract OCR e YOLO | Implementado | O worker executa ambos e disponibiliza textos, objetos, posições e pontuações para consulta. A qualidade depende da imagem e das classes conhecidas pelo modelo. |
 | Nginx como proxy reverso | Implementado | É a entrada HTTP da aplicação e encaminha cada caminho para o serviço correspondente. |
@@ -100,7 +100,7 @@ O GitHub renderiza os blocos Mermaid deste Markdown. Em outro editor, use uma vi
 
 | Conceito | Pergunta que responde | Aplicação no projeto |
 |---|---|---|
-| Cadastro | Quem pode ter uma conta? | Cria o usuário e associa o perfil escolhido. |
+| Cadastro | Quem pode ter uma conta? | Cria uma conta de consulta; administração é concedida internamente. |
 | Autenticação | Quem está tentando entrar? | Confere usuário e senha no serviço Auth. |
 | Autorização | O que essa identidade pode fazer? | Confere as permissões do token antes de liberar uma operação. |
 
@@ -108,14 +108,14 @@ O OAuth participa da autorização do acesso às APIs. O cadastro de usuário é
 
 ### Cadastro e perfis
 
-A tela de criação de conta permite escolher **leitor** ou **operador**. O usuário tem nome único, senha confirmada e perfil. A senha precisa ter de 12 a 128 caracteres; o nome de usuário é normalizado para minúsculas e validado.
+O cadastro público cria somente leitores. O operador é a administração do grupo e recebe escrita por comando interno. Nome único, UUID e senha de 12 a 128 caracteres continuam sendo usados.
 
 | Perfil | Permissões OAuth, chamadas de escopos | Uso |
 |---|---|---|
 | Leitor | `measurements:read`, `media:read`, `analysis:read` | Consultar medições, fotos e resultados. |
 | Operador | Todas as permissões de leitura, mais `measurements:write`, `media:write`, `analysis:write` | Também enviar dados/fotos e solicitar processamento. |
 
-A escolha livre de operador no cadastro é uma decisão da versão acadêmica. Os dados são compartilhados pelo grupo; não há separação dos registros em espaços privados de cada usuário.
+A concessão de escrita exige acesso ao Docker do grupo: `flask --app services.auth.app set-role USUARIO --role operador`. A mudança de perfil revoga tokens existentes. Os dados continuam compartilhados pelo grupo.
 
 As senhas são armazenadas como **hash scrypt**. O sistema compara o hash ao autenticar; não guarda a senha original para exibi-la depois.
 
@@ -138,7 +138,7 @@ Não existe dependência de conta Google ou de outro provedor externo. Também n
 6. A Web guarda o token na sessão do servidor. O navegador recebe um cookie de identificação de sessão, sem carregar o token de API nesse cookie.
 7. Quando precisa de dados, a Web envia `Authorization: Bearer <token>` à API correspondente. A API consulta o Auth internamente e verifica validade e escopos antes de atender.
 
-O token é **opaco**, sem informações legíveis como em um JWT. Sua validade é de 15 minutos. O Auth guarda um hash SHA-256 do token para consultar sua existência, expiração e revogação; a Web precisa manter o token utilizável em seu armazenamento privado de sessão. Não há refresh token: após expirar, é necessário autenticar novamente.
+O access token é **JWT assinado com HS256**, com validade de 15 minutos. Inclui sub, role, scope, iss, aud, iat, nbf, exp e jti. A introspecção verifica assinatura, algoritmo fixo, emissor, audiência e validade, além do hash e da revogação no SQLite. O conteúdo é legível, não criptografado; não inclui senhas. O token permanece na sessão privada do servidor Web, e o navegador recebe apenas o identificador de sessão. Não há refresh token.
 
 ### Diagrama de sequência do acesso
 
@@ -260,13 +260,13 @@ A correlação combina **local e tempo**. O mesmo horário em locais diferentes 
 
 Por exemplo, para uma foto das 15:00:10, uma leitura das 15:00:08 está dentro da janela padrão. Uma leitura das 15:02:00 está fora dela. As datas são armazenadas em UTC e apresentadas no horário do Rio de Janeiro.
 
-O sistema usa o horário de captura informado no envio, que pode ser diferente do horário do upload. Para demonstrar simultaneidade real, o grupo precisa registrar horários coerentes ao fotografar e simular/coletar as leituras. Fotos reaproveitadas da internet permitem testar o fluxo com um cenário temporal declarado, sem comprovar uma captura contemporânea ao sensor.
+Fotos próprias usam DateTimeOriginal do EXIF, e são recusadas se essa informação estiver ausente. Imagens de desenvolvimento declaradas como cenário podem usar horário manual quando não têm EXIF. O horário de envio não substitui o da captura.
 
 ## 8. O que YOLO e Tesseract entregam ao usuário?
 
 **YOLOv8n**, executado com Ultralytics/PyTorch em CPU, detecta objetos pertencentes às classes que o modelo conhece. O resultado inclui nome da classe, pontuação de confiança e caixa delimitadora. Não significa reconhecer qualquer objeto possível ou avaliar a saúde de uma planta.
 
-**Tesseract OCR**, com idiomas português e inglês, procura texto na imagem inteira, independentemente de o YOLO ter detectado um objeto. O resultado inclui o texto extraído, palavras, posições e informações de confiança. Texto pequeno, desfocado, inclinado ou com sombras pode sair incorreto ou não ser lido.
+**Tesseract 5.5.4** executa OCR em português e inglês somente nos recortes de objetos-alvo detectados pelo YOLOv8n: cup, vase e potted plant. Sem objeto-alvo, não executa OCR. Sem texto confiável, a interface não mostra a seção de texto.
 
 Os resultados ficam associados à foto e ao trabalho de análise no MongoDB, com versão do processamento e dados de execução. A interface permite consultá-los junto da cena e de suas condições ambientais. Essa consulta é a finalidade implementada: auxiliar a observação e recuperar informações visuais. As anotações do trabalho não definem uma ação automática posterior, como irrigar, disparar diagnóstico ou modificar as medições.
 
@@ -311,7 +311,7 @@ A implementação atual usa **SeaweedFS com API compatível com S3**, acessada p
 
 Na consulta de 16/11/2026, o [repositório comunitário oficial do MinIO](https://github.com/minio/minio) informa que foi arquivado em 25/04/2026 e está em modo somente leitura. O código continua acessível; isso não significa que todas as formas de usar MinIO desapareceram.
 
-SeaweedFS é outro projeto, não um fork do MinIO. Ele cumpre o papel de armazenamento privado de arquivos por S3 nesta aplicação. Se o requisito for literalmente usar MinIO, essa substituição precisa ser discutida com o professor; não podemos declarar esse item atendido literalmente.
+SeaweedFS é outro projeto, não um fork do MinIO. Ele cumpre o papel de armazenamento privado de arquivos por S3 nesta aplicação. O planejamento da turma de 17/11/2026 registra SeaweedFS como definido para o trabalho. A separação de credenciais técnicas S3 foi adiada pelo grupo.
 
 ## 11. O papel das tecnologias
 
@@ -336,7 +336,7 @@ Não há API paga de inteligência artificial executando a análise das fotos: o
 
 ## 12. O que ainda precisa ser confirmado na apresentação?
 
-- **Aceitação do armazenamento:** confirmar se o professor aceita SeaweedFS/S3 como alternativa ao MinIO nominalmente citado.
+- **Credenciais do armazenamento:** a separação de credenciais técnicas de leitura e escrita do SeaweedFS foi adiada; as permissões das APIs continuam separadas.
 - **Validação no cenário real:** fotografar cenas próprias com anotações e iluminação variadas e conferir a qualidade do OCR/YOLO. Passar nos testes do fluxo não garante acerto visual em toda foto.
 - **Horários de captura:** mostrar como as fotos e as leituras foram registradas no mesmo local e instante, distinguindo isso de cenários simulados ou imagens reaproveitadas.
 - **Finalidade dos resultados:** apresentar a consulta contextual de imagem, texto, objetos e condições ambientais como a solução implementada, confirmando se o professor espera alguma ação adicional.

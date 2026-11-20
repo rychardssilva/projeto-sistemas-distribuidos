@@ -78,6 +78,7 @@ def create_app():
         times = {}
         for arg, op in [('from', '$gte'), ('to', '$lte')]:
             if request.args.get(arg): times[op] = timestamp(request.args[arg])
+        if '$gte' in times and '$lte' in times and times['$gte'] > times['$lte']: raise ValueError('Período inválido')
         if times: query['captured_at'] = times
         return {'items': [clean(r) for r in db.readings.find(query).sort([('captured_at', -1), ('measurement_id', 1)]).skip(offset).limit(limit)], 'total': db.readings.count_documents(query), 'offset': offset, 'limit': limit}
     @app.get('/readings/<measurement_id>')

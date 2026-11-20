@@ -8,6 +8,7 @@ import secrets
 import sqlite3
 import time
 import uuid
+import click
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -15,6 +16,8 @@ from authlib.integrations.flask_oauth2 import AuthorizationServer
 from authlib.oauth2.rfc6749 import grants
 from authlib.oauth2.rfc6749.errors import OAuth2Error
 from authlib.oauth2.rfc7636 import CodeChallenge
+from authlib.oauth2.rfc6750 import BearerTokenGenerator
+from authlib.jose import JsonWebToken, JoseError
 from flask import redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -77,6 +80,13 @@ def create_app(test_config=None):
         CREATE TABLE IF NOT EXISTS codes(code TEXT PRIMARY KEY,client_id TEXT,user_id TEXT REFERENCES users(id) ON DELETE CASCADE,redirect_uri TEXT,scope TEXT,created REAL,code_challenge TEXT,code_challenge_method TEXT);
         CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY,client_id TEXT,user_id TEXT REFERENCES users(id) ON DELETE CASCADE,scope TEXT,expires REAL,revoked INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS attempts(key TEXT PRIMARY KEY,count INTEGER,reset REAL);''')
+        conn.execute('CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)')
+        if not conn.execute('SELECT 1 FROM settings WHERE key="restricted_registration"').fetchone():
+            # Contas públicas antigas não recebem administração automaticamente.
+            conn.execute('UPDATE users SET scope=? WHERE username<>? AND scope LIKE ?', (READ, 'operador', '%:write%'))
+            conn.execute('DELETE FROM tokens')
+            conn.execute('DELETE FROM codes')
+            conn.execute('INSERT INTO settings VALUES(?,?)', ('restricted_registration', '1'))
     mirror_directory = os.getenv('AUTH_MIRROR_DIR')
     mirror = DatabaseMirror(path, mirror_directory) if mirror_directory else None
     if mirror:
@@ -94,6 +104,17 @@ def create_app(test_config=None):
         with db() as conn:
             conn.execute('INSERT INTO tokens(hash,client_id,user_id,scope,expires) VALUES(?,?,?,?,?)', (digest(token['access_token']), req.client.client_id, req.user.id if req.user else None, token.get('scope', ''), time.time()+token['expires_in']))
     server = AuthorizationServer(app, query_client=query_client, save_token=save_token)
+    jwt = JsonWebToken(['HS256'])
+    signing_key = app.config.get('JWT_SECRET') or os.getenv('AUTH_JWT_SECRET') or app.config['SECRET_KEY']
+    issuer = os.getenv('PUBLIC_URL', 'http://127.0.0.1:8080').rstrip('/')+'/auth'
+    def generate_access_token(client, grant_type, user=None, scope=None):
+        now = int(time.time())
+        claims = {'iss': issuer, 'aud': 'observatorio-api', 'sub': user.id if user else client.client_id,
+                  'client_id': client.client_id, 'scope': scope or '', 'iat': now, 'nbf': now, 'exp': now+900,
+                  'jti': str(uuid.uuid4()), 'principal_type': 'user' if user else 'client',
+                  'role': ('administrador' if ':write' in user.scope else 'cliente') if user else 'servico'}
+        return jwt.encode({'alg': 'HS256', 'typ': 'at+jwt'}, claims, signing_key).decode('ascii')
+    server.register_token_generator('default', BearerTokenGenerator(generate_access_token, expires_generator=900))
     @app.errorhandler(OAuth2Error)
     def oauth_error(exc):
         return {'error': exc.error, 'error_description': exc.description}, exc.status_code
@@ -130,13 +151,13 @@ def create_app(test_config=None):
         message, status, username = '', 200, ''
         role = 'leitor'
         if request.method == 'POST':
-            role = request.form.get('role', '')
+            role = request.form.get('role', 'leitor')
             username = request.form.get('username', '').strip().lower()
             password = request.form.get('password', '')
             if not limit_attempts('register', 5):
                 message, status = 'Muitas tentativas. Aguarde um minuto e tente novamente.', 429
-            elif role not in ('leitor', 'operador'):
-                message, status = 'Escolha um perfil válido: operador ou leitor.', 400
+            elif role != 'leitor':
+                message, status = 'O cadastro público permite somente contas de consulta.', 403
             elif not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{2,31}', username):
                 message, status = 'Use de 3 a 32 caracteres: letras sem acento, números, ponto, hífen ou sublinhado.', 400
             elif not 12 <= len(password) <= 128:
@@ -146,7 +167,7 @@ def create_app(test_config=None):
             else:
                 try:
                     with db() as conn:
-                        conn.execute('INSERT INTO users(id,username,password,scope) VALUES(?,?,?,?)', (str(uuid.uuid4()), username, generate_password_hash(password, method='scrypt'), ALL if role == 'operador' else READ))
+                        conn.execute('INSERT INTO users(id,username,password,scope) VALUES(?,?,?,?)', (str(uuid.uuid4()), username, generate_password_hash(password, method='scrypt'), READ))
                 except sqlite3.IntegrityError:
                     message, status = 'Esse nome de usuário já está em uso. Escolha outro.', 409
                 else:
@@ -155,7 +176,7 @@ def create_app(test_config=None):
                     session['registered'] = True
                     session.pop('authorize_query', None)
                     session.pop('user_id', None)
-                    return redirect('/login' if role == 'operador' else '/login?profile=reader', code=303)
+                    return redirect('/login?profile=reader', code=303)
         return render_template('access.html', title='Crie sua conta', register=True, csrf=token, message=message, username=username, role=role, button='Criar conta'), status
 
     @app.route('/login', methods=['GET', 'POST'])
@@ -206,10 +227,18 @@ def create_app(test_config=None):
         client = authenticate_client()
         if client.client_id not in ('measurements', 'media', 'analysis'):
             raise APIError(403, 'forbidden', 'Cliente sem acesso à introspecção')
+        value = request.form.get('token', '')
+        try:
+            claims = jwt.decode(value, signing_key, claims_options={'iss': {'essential': True, 'value': issuer}, 'aud': {'essential': True, 'value': 'observatorio-api'}, 'exp': {'essential': True}, 'iat': {'essential': True}, 'nbf': {'essential': True}, 'sub': {'essential': True}, 'jti': {'essential': True}})
+            claims.validate(leeway=0)
+            if claims.header.get('typ') != 'at+jwt': return {'active': False}
+        except (JoseError, ValueError, TypeError):
+            return {'active': False}
         with db() as conn:
-            row = conn.execute('SELECT * FROM tokens WHERE hash=? AND expires>? AND revoked=0', (digest(request.form.get('token', '')), time.time())).fetchone()
+            row = conn.execute('SELECT * FROM tokens WHERE hash=? AND expires>? AND revoked=0', (digest(value), time.time())).fetchone()
         if not row: return {'active': False}
-        if row['user_id'] and not user_by_id(row['user_id']): return {'active': False}
+        current = user_by_id(row['user_id']) if row['user_id'] else None
+        if row['user_id'] and (not current or not set(row['scope'].split()) <= set(current.scope.split())): return {'active': False}
         return {'active': True, 'client_id': row['client_id'], 'sub': row['user_id'] or row['client_id'], 'principal_type': 'user' if row['user_id'] else 'client', 'scope': row['scope'], 'exp': int(row['expires']), 'resources': sorted(set(s.split(':')[0] for s in row['scope'].split()))}
     @app.post('/oauth/revoke')
     def revoke():
@@ -230,6 +259,18 @@ def create_app(test_config=None):
         return {'status': 'ready'}
     @app.cli.command('seed')
     def seed_command(): seed()
+    @app.cli.command('set-role')
+    @click.argument('username')
+    @click.option('--role', type=click.Choice(['leitor', 'operador']), required=True)
+    def set_role(username, role):
+        found = user(username.strip().lower())
+        if not found: raise click.ClickException('Usuário não encontrado; crie a conta pela interface primeiro')
+        with db() as conn:
+            conn.execute('UPDATE users SET scope=? WHERE id=?', (ALL if role == 'operador' else READ, found.id))
+            conn.execute('UPDATE tokens SET revoked=1 WHERE user_id=?', (found.id,))
+            conn.execute('DELETE FROM codes WHERE user_id=?', (found.id,))
+        if mirror: mirror.refresh()
+        click.echo('Perfil atualizado. O usuário deve entrar novamente.')
     def seed():
         with db() as conn:
             for name, env, scope in [('operador', 'OPERATOR_PASSWORD', ALL), ('leitor', 'READER_PASSWORD', READ)]:

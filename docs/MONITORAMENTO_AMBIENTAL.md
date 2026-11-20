@@ -12,12 +12,12 @@ Além da simulação, há um [conector opcional para InfluxDB 2](INFLUXDB.md). O
 
 1. Preparar `estufa-01`, `estufa-02` e `estufa-03` pelo bootstrap.
 2. Gerar leituras do simulador, com `site_id`, sensor, horário com fuso e as três grandezas.
-3. Enviar JPEG/PNG do mesmo local, com horário real ou origem de cenário identificada.
+3. Enviar foto original do mesmo local com captura EXIF; imagens de teste sem EXIF usam horário de cenário explicitamente identificado.
 4. Associar a medição mais próxima do mesmo local em até 60 segundos (um minuto); `capture_id` compartilhado tem prioridade e mantém alerta temporal.
-5. Executar YOLO para objetos das classes do modelo pré-treinado e Tesseract para qualquer texto encontrado na cena.
+5. Detectar cup, vase e potted plant com YOLOv8n; executar Tesseract 5.5.4 somente nos recortes desses objetos.
 6. Consultar imagem, caixas, pontuações, texto reconhecido e condições ambientais da ocasião.
 
-Não é obrigatório haver planta, vaso ou etiqueta. OCR vazio e ausência de detecção podem ser resultados válidos. YOLO não identifica qualquer objeto arbitrário ou doença; o modelo é limitado às classes aprendidas. O texto não é interpretado como instrução nem como medição do sensor.
+O processamento procura copo, vaso ou vaso com planta. Texto escrito no objeto é opcional. OCR vazio e ausência de detecção podem ser resultados válidos. YOLO não identifica qualquer objeto arbitrário ou doença; o modelo é limitado às classes aprendidas. O texto não é interpretado como instrução nem como medição do sensor.
 
 ## Contrato atual
 
@@ -25,13 +25,13 @@ Não é obrigatório haver planta, vaso ou etiqueta. OCR vazio e ausência de de
 
 Upload aceita os três locais preparados: `estufa-01`, `estufa-02` e `estufa-03`. A API mantém temporariamente `vase_id` em metadados de fotos para compatibilidade de tarefas antigas. A interface usa local monitorado. Uma nova foto ambiental não é automaticamente associada a medições antigas de um vaso.
 
-A nova versão é `scene-yolov8n-ocr-v3`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
+A nova versão é `scene-yolov8n-target-ocr-v4`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
 
 A consulta por local também reconhece registros antigos que possuem somente `meta.vase_id`. Essa compatibilidade vale para listagem e associação temporal, inclusive por `capture_id`. Quando `meta.site_id` existe, ele tem prioridade: um campo antigo divergente não faz a medição pertencer a outro local. As fotos antigas conservam assim suas associações, e pressão ausente continua ausente.
 
 ## Atualizar instalação existente
 
-Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolov8n-ocr-v3`. Então execute com Docker aberto:
+Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolov8n-target-ocr-v4`. Então execute com Docker aberto:
 
 ```powershell
 docker compose build
@@ -58,6 +58,6 @@ Flask/Jinja apresentam páginas e APIs; Authlib implementa OAuth; MongoDB guarda
 
 O ambiente usa um host, uma réplica por componente e dados compartilhados pelo grupo. Não oferece alta disponibilidade nem isolamento por organização. A ingestão usa um processo escritor por serviço; aumentar réplicas exige revisar os controles de concorrência. Sessões usam cookies opacos e tokens no servidor. Instalação pública exige revisão de HTTPS e configuração.
 
-O cadastro permite escolher operador ou leitor. A conta de operador pode escrever; leitor consulta. As contas iniciais são preparadas pelo bootstrap. O armazenamento e as análises têm estados separados, com tentativas e recuperação por lease. Não há transação distribuída entre MongoDB e S3.
+O cadastro público permite somente leitor. O perfil operador é a administração e depende de concessão interna. A conta de operador pode escrever; leitor consulta. As contas iniciais são preparadas pelo bootstrap. O armazenamento e as análises têm estados separados, com tentativas e recuperação por lease. Não há transação distribuída entre MongoDB e S3.
 
 A verificação atual está em [TESTES.md](TESTES.md). Resultados são locais, em `.local/verificacoes`; relatórios antigos permanecem no histórico do Git. Hardware, precisão de campo e ensaio humano precisam de validação própria.
