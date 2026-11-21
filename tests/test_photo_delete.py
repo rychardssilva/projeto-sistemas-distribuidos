@@ -17,7 +17,7 @@ def photo_api(monkeypatch):
     db, s3 = Mock(), Mock()
     db.images = images
     monkeypatch.setattr(media, 'database', lambda name: db)
-    monkeypatch.setattr(media, 'storage', lambda: s3)
+    monkeypatch.setattr(media, 'storage', lambda *args: s3)
     monkeypatch.setenv('MEDIA_SECRET', 'test')
     identity = {'active': True, 'resources': ['media', 'analysis'], 'scope': 'media:read media:write analysis:write'}
     monkeypatch.setattr(requests, 'post', Mock(return_value=Mock(json=lambda: identity)))

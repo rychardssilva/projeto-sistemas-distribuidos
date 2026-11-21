@@ -1,6 +1,7 @@
 import hashlib
 import io
 import os
+import re
 import threading
 import uuid
 import warnings
@@ -15,11 +16,13 @@ from common.domain import timestamp, utcnow
 from common.http import APIError, app_base, clean, database, page, protect
 from common.sites import SITES
 from common.photo_metadata import camera_capture
+from services.media.drive import register_drive
 
 Image.MAX_IMAGE_PIXELS = 20_000_000
 
-def storage():
-    return boto3.client('s3', endpoint_url=os.getenv('S3_ENDPOINT', 'http://seaweedfs:8333'), aws_access_key_id=os.environ['S3_ACCESS_KEY'], aws_secret_access_key=os.environ['S3_SECRET_KEY'], region_name='us-east-1', config=Config(signature_version='s3v4', connect_timeout=3, read_timeout=10, retries={'max_attempts': 2}, request_checksum_calculation='when_required', response_checksum_validation='when_required', s3={'addressing_style': 'path'}))
+def storage(access='read'):
+    prefix = {'read': 'S3_READ', 'write': 'S3_WRITE', 'admin': 'S3'}[access]
+    return boto3.client('s3', endpoint_url=os.getenv('S3_ENDPOINT', 'http://seaweedfs:8333'), aws_access_key_id=os.environ[prefix+'_ACCESS_KEY'], aws_secret_access_key=os.environ[prefix+'_SECRET_KEY'], region_name='us-east-1', config=Config(signature_version='s3v4', connect_timeout=3, read_timeout=10, retries={'max_attempts': 2}, request_checksum_calculation='when_required', response_checksum_validation='when_required', s3={'addressing_style': 'path'}))
 
 def validate_image(data):
     if len(data) > 10*1024*1024: raise APIError(413, 'image_too_large', 'Máximo de 10 MiB')
@@ -41,6 +44,13 @@ def create_app():
     app = app_base('media')
     db, s3, bucket = database('media'), storage(), os.getenv('S3_BUCKET', 'photos')
     lock = threading.Lock()
+    def validate_site(site):
+        if not isinstance(site, str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', site): raise ValueError('Selecione um local monitorado válido')
+        if site in SITES or site in ('01', '02'): return
+        response = requests.get(os.getenv('MEASUREMENTS_URL', 'http://measurements:8000')+'/sites/'+site, headers={'Authorization': request.headers['Authorization']}, timeout=5)
+        if response.status_code == 404: raise ValueError('Local monitorado desconhecido')
+        if response.status_code != 200: raise APIError(503, 'sites_unavailable', 'Não foi possível validar o local monitorado')
+    register_drive(app, db, validate_site)
     @app.errorhandler(ClientError)
     @app.errorhandler(BotoCoreError)
     def s3_error(exc):
@@ -51,8 +61,10 @@ def create_app():
         try: s3.head_bucket(Bucket=bucket)
         except ClientError as exc:
             if str(exc.response['Error']['Code']) not in ('404', 'NoSuchBucket'): raise
-            s3.create_bucket(Bucket=bucket)
+            storage('admin').create_bucket(Bucket=bucket)
         db.images.create_index('image_id', unique=True)
+        db.drive_states.create_index('expires_at', expireAfterSeconds=0)
+        db.drive_imports.create_index([('status', 1), ('updated_at', -1)])
     @app.get('/health/ready')
     def ready():
         db.command('ping')
@@ -66,7 +78,7 @@ def create_app():
         data = request.files['image'].read(10*1024*1024+1)
         mime = validate_image(data)
         vase = request.form.get('site_id') or request.form.get('vase_id')
-        if vase not in (*SITES, '01', '02'): raise ValueError('Local monitorado desconhecido')
+        validate_site(vase)
         source = request.form['source']
         if source not in ('own_photo', 'authorized_photo', 'reused_demo', 'synthetic_fixture', 'digitally_edited'): raise ValueError('Origem inválida')
         metadata = camera_capture(data)
@@ -83,6 +95,9 @@ def create_app():
         fingerprint = hashlib.sha256(repr((sha, vase, captured.isoformat(), source, capture)).encode()).hexdigest()
         control = hashlib.sha256((g.identity['client_id']+'\0'+key).encode()).hexdigest()
         with lock:
+            if g.identity['client_id'] == 'drive-importer':
+                duplicate = db.images.find_one({'sha256': sha, 'site_id': vase, 'captured_at': captured, 'status': 'ready'})
+                if duplicate: return clean(duplicate), 200
             doc = db.images.find_one({'_id': control})
             if doc and doc['status'] in ('deleting', 'deleted'): raise APIError(409, 'image_deleted', 'Foto excluída; envie novamente com uma nova chave')
             if doc and doc['fingerprint'] != fingerprint: raise APIError(409, 'idempotency_conflict', 'Chave já usada com outros dados')
@@ -90,9 +105,10 @@ def create_app():
             if not doc:
                 image_id = str(uuid.uuid4())
                 doc = {'_id': control, 'image_id': image_id, 'site_id': vase, 'vase_id': vase, 'capture_id': capture, **metadata, 'uploaded_at': utcnow(), 'source': source, 'object_key': 'images/'+image_id, 'sha256': sha, 'size_bytes': len(data), 'content_type': mime, 'status': 'uploading', 'fingerprint': fingerprint}
+                if g.identity['client_id'] == 'drive-importer': doc['drive_file_id'] = request.form.get('drive_file_id')
                 db.images.insert_one(doc)
             try:
-                s3.put_object(Bucket=bucket, Key=doc['object_key'], Body=data, ContentType=mime, Metadata={'sha256': sha})
+                storage('write').put_object(Bucket=bucket, Key=doc['object_key'], Body=data, ContentType=mime, Metadata={'sha256': sha})
                 db.images.update_one({'_id': control}, {'$set': {'status': 'ready'}})
             except (BotoCoreError, ClientError):
                 db.images.update_one({'_id': control}, {'$set': {'status': 'failed'}})
@@ -132,7 +148,7 @@ def create_app():
             response = requests.delete(os.getenv('ANALYSIS_URL', 'http://analysis:8000')+'/images/'+image_id+'/jobs', headers={'Authorization': request.headers['Authorization']}, timeout=10)
             if response.status_code != 204:
                 raise APIError(response.status_code, 'analysis_delete_failed', 'Não foi possível excluir as análises. Tente excluir a foto novamente.')
-            s3.delete_object(Bucket=bucket, Key=doc['object_key'])
+            storage('write').delete_object(Bucket=bucket, Key=doc['object_key'])
             # Retém somente o controle de idempotência, sem arquivo ou metadados da cena.
             db.images.replace_one({'_id': doc['_id']}, {'_id': doc['_id'], 'image_id': image_id, 'status': 'deleted', 'fingerprint': doc['fingerprint']})
         return '', 204

@@ -33,7 +33,7 @@ services:
       timeout: 10s
       retries: 10
   seaweedfs:
-    image: chrislusf/seaweedfs:3.97
+    image: chrislusf/seaweedfs:3.98
     command: server -dir=/data -s3 -s3.config=/etc/seaweedfs/s3.json -ip=seaweedfs -ip.bind=0.0.0.0 -volume.max=10 -master.volumeSizeLimitMB=100
     volumes:
       - seaweed:/data
@@ -51,8 +51,8 @@ services:
       PUBLIC_URL: ${PUBLIC_URL}
       WEB_CLIENT_SECRET: ${WEB_CLIENT_SECRET}
       SIMULATOR_SECRET: ${SIMULATOR_SECRET}
-      COLLECTOR_SECRET: ${COLLECTOR_SECRET:?run configure}
       WORKER_SECRET: ${WORKER_SECRET}
+      DRIVE_IMPORTER_SECRET: ${DRIVE_IMPORTER_SECRET:?run configure}
       MEASUREMENTS_SECRET: ${MEASUREMENTS_SECRET}
       MEDIA_SECRET: ${MEDIA_SECRET}
       ANALYSIS_SECRET: ${ANALYSIS_SECRET}
@@ -69,9 +69,13 @@ services:
       <<: *auth-url
       MEASUREMENTS_SECRET: ${MEASUREMENTS_SECRET}
       MONGO_URI: mongodb://measurements:${MEASUREMENTS_DB_PASSWORD}@mongodb:27017/measurements
-      MATCH_WINDOW_SECONDS: ${MATCH_WINDOW_SECONDS:-60}
+      MEASUREMENTS_SOURCE: ${MEASUREMENTS_SOURCE:-simulated}
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-}
+      MATCH_WINDOW_SECONDS: ${MATCH_WINDOW_SECONDS:-600}
     depends_on:
       mongodb: {condition: service_healthy}
+    volumes:
+      - ./.local/influx.json:/config/influx.json:ro
   media:
     <<: *app
     command: [gunicorn, --bind, '0.0.0.0:8000', --workers, '1', --threads, '8', 'services.media.app:create_app()']
@@ -79,6 +83,11 @@ services:
       <<: *auth-url
       MEDIA_SECRET: ${MEDIA_SECRET}
       MONGO_URI: mongodb://media:${MEDIA_DB_PASSWORD}@mongodb:27017/media
+      PUBLIC_URL: ${PUBLIC_URL}
+      S3_READ_ACCESS_KEY: ${S3_READ_ACCESS_KEY:?run configure}
+      S3_READ_SECRET_KEY: ${S3_READ_SECRET_KEY:?run configure}
+      S3_WRITE_ACCESS_KEY: ${S3_WRITE_ACCESS_KEY:?run configure}
+      S3_WRITE_SECRET_KEY: ${S3_WRITE_SECRET_KEY:?run configure}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       S3_SECRET_KEY: ${S3_SECRET_KEY}
     depends_on:
@@ -115,6 +124,15 @@ services:
     volumes: [models:/models]
     depends_on:
       mongodb: {condition: service_healthy}
+  drive-importer:
+    <<: *app
+    command: [python, -m, integrations.drive_worker]
+    healthcheck:
+      test: [CMD, python, -c, "assert b'integrations.drive_worker' in open('/proc/1/cmdline','rb').read()"]
+    environment:
+      <<: *auth-url
+      DRIVE_IMPORTER_SECRET: ${DRIVE_IMPORTER_SECRET:?run configure}
+    depends_on: [auth, media, analysis]
   web:
     <<: *app
     environment:
@@ -149,15 +167,13 @@ services:
     environment:
       YOLO_MODEL: /models/yolov8n.pt
     volumes: [models:/models]
-  influx-import:
+  influx-query:
     <<: *app
     profiles: [tools]
     restart: 'no'
-    command: [python, -m, integrations.influxdb, --dry-run]
+    command: [python, -m, integrations.influxdb]
     healthcheck: {disable: true}
     environment:
-      <<: *auth-url
-      COLLECTOR_SECRET: ${COLLECTOR_SECRET}
       INFLUX_TOKEN: ${INFLUX_TOKEN:-}
     volumes:
       - type: bind

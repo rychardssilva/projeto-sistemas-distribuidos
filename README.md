@@ -4,6 +4,8 @@ Aplicação acadêmica Python para relacionar fotos de cenas e condições ambie
 
 Comece pelo [LEIA-ME](LEIA-ME.md). A [especificação atual](docs/MONITORAMENTO_AMBIENTAL.md) explica unidades, contratos, compatibilidade e atualização de uma instalação existente.
 
+A dashboard reúne gráficos, filtros e fotos associadas. Operadores podem configurar a entrada de originais pelo Google Drive e cadastrar locais pela interface; no celular, basta enviar a foto para a pasta combinada. O acesso Google precisa ser autorizado pelo grupo conforme o [guia](docs/GOOGLE_DRIVE.md). As leituras reais são consultadas diretamente no InfluxDB 2, quando configurado; a simulação permanece para desenvolvimento.
+
 ## Instalação
 
 Docker Desktop Linux com Compose e Python 3.12. Internet na preparação inicial. Não exige sensor físico, GPU nem API paga. Execute na pasta do projeto:
@@ -11,7 +13,7 @@ Docker Desktop Linux com Compose e Python 3.12. Internet na preparação inicial
 ```powershell
 python scripts/configure.py
 docker compose build
-docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx
+docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx drive-importer
 python scripts/bootstrap.py
 docker compose run --rm model-prepare
 docker compose up -d analysis-worker
@@ -25,7 +27,7 @@ O simulador gera 10 leituras distribuídas pela semana atual do Rio de Janeiro (
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
-Contas `operador` e `leitor`: senhas em `.local/credentials.txt`. Cadastro público cria somente leitores; o grupo concede administração por comando interno. Todos compartilham os dados do grupo. O operador representa a administração, envia fotos e solicita análises. OAuth emite JWT assinado, válido por 15 minutos. A associação usa o local e a medição mais próxima em até 60 segundos (um minuto); um `capture_id` compartilhado tem prioridade com alerta de diferença temporal. OCR não mede condições ambientais nem diagnostica plantas.
+Contas `operador` e `leitor`: senhas em `.local/credentials.txt`. Cadastro público cria somente leitores; o grupo concede administração por comando interno. Todos compartilham os dados do grupo. O operador representa a administração, envia fotos e solicita análises. OAuth emite JWT assinado, válido por 15 minutos. A associação usa o local e a medição mais próxima em até 600 segundos (dez minutos); um `capture_id` compartilhado tem prioridade somente dentro da janela. OCR não mede condições ambientais nem diagnostica plantas.
 
 ## Uso diário
 
@@ -57,3 +59,12 @@ Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho loca
 Planos, sprints e relatórios de versões anteriores ficam no histórico do Git. Novos resultados de teste são salvos em `.local/verificacoes`.
 
 Código próprio AGPL-3.0-or-later, com auxílio de OpenAI Codex. Repositório privado; acesso local em http://127.0.0.1:8080, sem implantação externa.
+
+
+## Fotos do celular e dashboard
+
+Entre como operador e abra **Fotos do celular** para configurar o Google Drive, conectar a conta, escolher a pasta e definir o local das próximas fotos. Os locais reais podem ser cadastrados nessa página; as três estufas são exemplos da simulação. Depois, no celular, basta enviar o JPEG original para a pasta combinada. Não é necessário acessar o site pelo celular.
+
+A preparação inicial no Google Cloud é feita pelo responsável pelo grupo. Siga o [guia do Google Drive](docs/GOOGLE_DRIVE.md). O importador permanece pausado até ser configurado e ativado; ainda é necessário autorizar uma conta Google real.
+
+A **Visão geral** agora tem filtros por local e período, gráficos de temperatura, umidade e pressão, estatísticas, última leitura e fotos com o estado da associação e do processamento. Os alertas permanecem para depois.

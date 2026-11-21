@@ -273,10 +273,13 @@ def create_app(test_config=None):
         click.echo('Perfil atualizado. O usuário deve entrar novamente.')
     def seed():
         with db() as conn:
+            # A consulta direta aposentou a aplicação que importava leituras.
+            conn.execute("UPDATE tokens SET revoked=1 WHERE client_id='collector'")
+            conn.execute("DELETE FROM clients WHERE client_id='collector'")
             for name, env, scope in [('operador', 'OPERATOR_PASSWORD', ALL), ('leitor', 'READER_PASSWORD', READ)]:
                 conn.execute('INSERT OR IGNORE INTO users(id,username,password,scope) VALUES(?,?,?,?)', (str(uuid.uuid4()), name, generate_password_hash(os.environ[env], method='scrypt'), scope))
-            for name, scope, grant_type in [('web', ALL, 'authorization_code'), ('simulator', 'measurements:write', 'client_credentials'), ('collector', 'measurements:write', 'client_credentials'), ('worker', 'media:read', 'client_credentials'), ('measurements', '', ''), ('media', '', ''), ('analysis', '', '')]:
-                secret = os.environ['WEB_CLIENT_SECRET' if name == 'web' else name.upper()+'_SECRET']
+            for name, scope, grant_type in [('web', ALL, 'authorization_code'), ('simulator', 'measurements:write', 'client_credentials'), ('drive-importer', 'measurements:read media:read media:write analysis:write', 'client_credentials'), ('worker', 'media:read', 'client_credentials'), ('measurements', '', ''), ('media', '', ''), ('analysis', '', '')]:
+                secret = os.environ['WEB_CLIENT_SECRET' if name == 'web' else name.upper().replace('-', '_')+'_SECRET']
                 conn.execute('INSERT OR IGNORE INTO clients VALUES(?,?,?,?,?)', (name, generate_password_hash(secret), scope, grant_type, os.getenv('PUBLIC_URL', 'http://127.0.0.1:8080')+'/callback' if name == 'web' else ''))
         if mirror:
             mirror.refresh()

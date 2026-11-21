@@ -24,15 +24,16 @@ def finite(value, minimum=None, maximum=None):
         raise ValueError('Valor fora do intervalo permitido')
     return value
 
-def correlate(readings, vase_id, captured_at, capture_id=None, window=60):
+def correlate(readings, vase_id, captured_at, capture_id=None, window=600):
     candidates = [r for r in readings if r['meta'].get('site_id', r['meta'].get('vase_id')) == vase_id]
-    shared = [r for r in candidates if capture_id and r.get('capture_id') == capture_id]
     def delta(r):
         dt = r['captured_at']
         if isinstance(dt, str):
             dt = timestamp(dt)
         return (dt - captured_at).total_seconds()
-    pool = shared or [r for r in candidates if abs(delta(r)) <= window]
+    eligible = [r for r in candidates if abs(delta(r)) <= window]
+    shared = [r for r in eligible if capture_id and r.get('capture_id') == capture_id]
+    pool = shared or eligible
     if not pool:
         return {'measurement': None, 'method': 'none', 'window_seconds': window, 'delta_ms': None, 'temporal_warning': False}
     chosen = min(pool, key=lambda r: (abs(delta(r)), delta(r) > 0, r['measurement_id']))

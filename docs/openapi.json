@@ -96,6 +96,58 @@
             "description": "Sucesso ou repetição idempotente"
           }
         }
+      },
+      "post": {
+        "summary": "Cadastrar ou renomear local; somente operador humano",
+        "security": [
+          {
+            "oauth2": [
+              "measurements:write"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "site_id",
+                  "name"
+                ],
+                "properties": {
+                  "site_id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/medicoes/readings": {
@@ -477,8 +529,8 @@
             "schema": {
               "type": "number",
               "minimum": 0,
-              "maximum": 60,
-              "default": 60
+              "maximum": 600,
+              "default": 600
             }
           }
         ],
@@ -1508,6 +1560,383 @@
           }
         }
       }
+    },
+    "/api/medicoes/sites/{site_id}": {
+      "get": {
+        "summary": "Consultar local cadastrado",
+        "security": [
+          {
+            "oauth2": [
+              "measurements:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "site_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/medicoes/overview": {
+      "get": {
+        "summary": "Estatísticas e séries ambientais por local/sensor",
+        "security": [
+          {
+            "oauth2": [
+              "measurements:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "site_id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/medicoes/associations": {
+      "post": {
+        "summary": "Associar até doze fotos com uma consulta da fonte",
+        "security": [
+          {
+            "oauth2": [
+              "measurements:read"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "items"
+                ],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/midia/drive/config": {
+      "get": {
+        "summary": "Google Drive: config; somente operador humano",
+        "security": [
+          {
+            "oauth2": [
+              "media:write"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "post": {
+        "summary": "Google Drive: config; somente operador humano",
+        "security": [
+          {
+            "oauth2": [
+              "media:write"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/midia/drive/authorize": {
+      "post": {
+        "summary": "Google Drive: authorize; somente operador humano",
+        "security": [
+          {
+            "oauth2": [
+              "media:write"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/midia/drive/callback": {
+      "post": {
+        "summary": "Google Drive: callback; somente operador humano",
+        "security": [
+          {
+            "oauth2": [
+              "media:write"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/midia/drive/disconnect": {
+      "post": {
+        "summary": "Google Drive: disconnect; somente operador humano",
+        "security": [
+          {
+            "oauth2": [
+              "media:write"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/midia/drive/items": {
+      "get": {
+        "summary": "Google Drive: items; somente operador humano",
+        "security": [
+          {
+            "oauth2": [
+              "media:write"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/api/midia/drive/items/{file_id}/retry": {
+      "post": {
+        "summary": "Google Drive: items/{file_id}/retry; somente operador humano",
+        "security": [
+          {
+            "oauth2": [
+              "media:write"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operação concluída"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Autenticação necessária"
+          },
+          "403": {
+            "description": "Permissão insuficiente"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "file_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
     }
   },
   "components": {
@@ -1572,7 +2001,7 @@
         "properties": {
           "site_id": {
             "type": "string",
-            "description": "Local monitorado: estufa-01, estufa-02 ou estufa-03"
+            "description": "Identificador de um local cadastrado; estufas são exemplos de simulação"
           },
           "captured_at": {
             "type": "string",
@@ -1601,8 +2030,7 @@
             "type": "string",
             "enum": [
               "simulated",
-              "simulated_scenario",
-              "influxdb"
+              "simulated_scenario"
             ]
           },
           "pressure_hpa": {
@@ -1623,7 +2051,7 @@
         "properties": {
           "site_id": {
             "type": "string",
-            "description": "Local monitorado: estufa-01, estufa-02 ou estufa-03"
+            "description": "Identificador de um local cadastrado; estufas são exemplos de simulação"
           },
           "captured_at": {
             "type": "string",

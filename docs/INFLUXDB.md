@@ -1,82 +1,65 @@
-# Conexão opcional com o InfluxDB 2 do professor
+# Consulta direta ao InfluxDB 2
 
-O MongoDB continua sendo o banco do nosso sistema. A simulação atual também continua funcionando. O novo conector consulta um **InfluxDB 2 externo** e envia as leituras para a API de medições, que as guarda no MongoDB e permite associá-las às fotos.
+A API de medições consulta o InfluxDB 2 do professor por período, sem importar leituras para MongoDB. O acesso externo é somente de leitura. MongoDB continua guardando metadados das fotos, resultados e leituras simuladas de desenvolvimento.
 
 ```text
-InfluxDB 2 do professor
-   ↓ consulta Flux com token externo de leitura
-Conector influx-import
-   ↓ token OAuth do cliente collector
-API de medições → MongoDB → interface e associação com fotos
+Navegador → Nginx → Web → API de medições → InfluxDB 2
+                              ↓
+                         Auth valida JWT
 ```
 
-Não há escrita, exclusão ou alteração no banco do professor. O conector faz `POST /api/v2/query`, que é uma operação de consulta. O token do InfluxDB é diferente dos tokens OAuth do nosso sistema e fica somente na configuração privada do conector.
+## Configuração
 
-## Informações que precisamos receber
+Execute `python scripts/configure.py`. O script cria `.local/influx.json` a partir de `infra/influx.example.json` somente se o arquivo não existir, preservando configurações anteriores.
 
-- Endereço do InfluxDB 2, organização e bucket.
-- Um token com permissão de **leitura** desse bucket.
-- Nome da measurement, dos três campos e das tags de local e sensor.
-- Unidade da pressão: `Pa` ou `hPa`.
-- Valores usados para identificar os locais, para mapear às nossas estufas.
+Preencha esse JSON com endereço, organização, measurement, campos, tags e mapeamento dos locais/sensores reais. O bucket escolhido é `horticultura`, a measurement de referência é `measurements` e os campos são `temperature`, `humidity` e `pressure`. A pressão em Pa é convertida para hPa na resposta. O uso de `rssi` permanece pendente.
 
-O bucket escolhido é **horticultura**. O exemplo usa measurement `measurements`, campos `temperature`, `humidity`, `pressure` e unidade `Pa`, conforme o planejamento recebido. Os valores de organização, endereço, tags e mapeamento dos locais continuam sendo **exemplos pendentes**. Ainda precisamos confirmar a estrutura real e o eventual uso de `rssi`. Não publique o token ou o arquivo preenchido no GitHub.
+No `.env`, configure:
 
-## Preparar
+```dotenv
+MEASUREMENTS_SOURCE=influxdb
+INFLUX_TOKEN=TOKEN_DE_LEITURA_DO_PROFESSOR
+MATCH_WINDOW_SECONDS=600
+```
 
-Com Docker aberto, na pasta do projeto:
+Não publique o token nem `.local/influx.json`. O token externo é diferente dos JWT dos usuários e deve ter somente leitura. Ainda faltam o acesso e a identificação real dos sensores. Para um InfluxDB no Windows do mesmo PC, pode ser necessário usar `http://host.docker.internal:8086`.
+
+Atualize os serviços:
 
 ```powershell
-python scripts/configure.py
-docker compose build measurements
-docker compose up -d auth measurements
+docker compose build
+docker compose up -d measurements media web
 docker compose restart nginx
-python scripts/bootstrap.py
-Copy-Item infra/influx.example.json .local/influx.json
 ```
 
-O configure adiciona a credencial do novo cliente `collector` sem trocar as credenciais antigas. O bootstrap cadastra esse cliente com permissão somente de escrita de medições. Não copie o exemplo sobre um arquivo InfluxDB já preenchido.
+No site, use **Consultar período**. Cada requisição consulta o banco externo; não há importação, sincronização nem substituição por simulação em caso de falha. Sem configuração ou com falha externa, a API informa indisponibilidade. Sem período informado, considera as últimas 24 horas.
 
-Edite `.local/influx.json` com os nomes verdadeiros. A seção `fields` mapeia nossos nomes para os nomes externos. `tags` identifica as colunas de local e sensor. `site_map` associa cada identificação externa a `estufa-01`, `estufa-02` ou `estufa-03`. Valores desconhecidos são recusados, sem inventar um local.
+## Associação temporal
 
-No `.env`, preencha `INFLUX_TOKEN` com o token externo. Se o InfluxDB estiver no Windows deste PC, o endereço visto pelo contêiner pode precisar ser `http://host.docker.internal:8086`; `localhost` dentro do contêiner é o próprio contêiner. Para o servidor do professor, use o endereço fornecido por ele.
+Seleciona a leitura mais próxima do mesmo local em até **dez minutos antes ou depois** da captura, incluindo os extremos. Em empate, prefere a leitura anterior; persistindo o empate, desempata pelo identificador. Fora da janela, não associa. Um identificador de captura compartilhado só tem prioridade dentro da janela.
 
-## Consultar sem importar
+Exemplo: foto às 14h07; leituras às 14h00 e 14h10. Seleciona 14h10, com diferença de três minutos. A interface mostra o horário e a diferença, sem afirmar simultaneidade.
+
+O PDF define a cadência de dez minutos, mas não especifica o algoritmo de associação: esta é a regra adotada pelo projeto.
+
+## Consulta técnica opcional
 
 ```powershell
-docker compose run --rm influx-import
+docker compose run --rm influx-query
 ```
 
-O padrão consulta as últimas 24 horas e executa **dry-run**: lê, valida e informa a quantidade, sem gravar no MongoDB. Não é uma simulação de dados do professor: requer uma conexão verdadeira configurada.
-
-Para escolher um período, use datas ISO com fuso somente neste comando técnico:
+Consulta e valida as últimas 24 horas sem gravar dados. Para escolher um período:
 
 ```powershell
-docker compose run --rm influx-import python -m integrations.influxdb --dry-run --start 2026-11-19T00:00:00-03:00 --stop 2026-11-20T00:00:00-03:00
+docker compose run --rm influx-query python -m integrations.influxdb --start 2026-11-19T00:00:00-03:00 --stop 2026-11-20T00:00:00-03:00
 ```
 
-## Importar
+O comando Flux usa início inclusivo e fim exclusivo. A API adapta o fim para manter o contrato inclusivo dos filtros do projeto.
 
-```powershell
-docker compose run --rm influx-import python -m integrations.influxdb
-```
+## Desenvolvimento e limites
 
-O comando informa quantas leituras foram criadas e quantas já existiam. `--start` e `--stop` também podem ser usados na importação. Repetir a consulta dos mesmos pontos não duplica os registros. O processo é executado por comando; não há sincronização automática contínua nem consulta direta do navegador ao InfluxDB.
+Sem acesso externo, mantenha `MEASUREMENTS_SOURCE=simulated` no `.env` e recrie medições com `docker compose up -d measurements`. Nesse modo, o simulador e as consultas locais continuam funcionando. No modo `influxdb`, a ingestão pela API é bloqueada.
 
-Depois da importação, consulte as medições no site. A origem aparece como **InfluxDB**. O local mapeado e o instante original são preservados, permitindo a associação normal com as fotos, com tolerância padrão de um minuto.
+Não existe mais rotina de importação. Leituras antigas no MongoDB são preservadas, mas não são consultadas no modo InfluxDB. Limpar medições locais não altera o banco do professor nem os dados exibidos pela consulta direta.
 
-## Validação e limites
-
-Por decisão do grupo, a definição entre consulta direta e importação continua adiada. O funcionamento atual permanece como descrito acima: importação para MongoDB. A tolerância temporal também permanece em um minuto até decidir a regra para a cadência real de dez minutos. A simulação é somente para desenvolvimento; a avaliação final deverá usar os dados reais do professor.
-
-- A conexão de consulta usa a API Flux do InfluxDB 2, não a API SQL do InfluxDB 3.
-- Temperatura em °C e umidade em % são esperadas. A pressão em Pa é dividida por 100 uma única vez; em hPa é mantida.
-- Os três campos precisam ter o mesmo instante, local e sensor. Campos ausentes ou com horários independentes são recusados. Quando conhecermos o esquema real, poderemos ajustar essa regra de agrupamento sem adivinhar valores.
-- Não há conversão automática de outros formatos ou unidades. Valores não finitos e fora dos limites do projeto são recusados.
-- O limite é de 50 mil leituras e 20 MiB por consulta; reduza o período quando necessário.
-- A resposta é validada antes do envio das leituras. Se a importação falhar depois de começar a gravar, alguns pontos podem já ter sido importados; repita o período para completar com idempotência.
-- Se um ponto externo já importado mudar de valor, o sistema informa conflito, pois as leituras locais são imutáveis.
-- `python scripts/clear_measurements.py` remove **todas** as medições locais, incluindo as importadas. Não afeta o InfluxDB externo.
-- A conexão com o banco real do professor só pode ser validada após recebermos o endereço, o acesso e o esquema correto. Testes locais de compatibilidade não comprovam acesso a esse servidor.
-
-Referências oficiais: [consulta Flux pela API v2](https://docs.influxdata.com/influxdb/v2/query-data/execute-queries/influx-api/) e [conceitos de consulta do InfluxDB 2](https://docs.influxdata.com/influxdb/v2/get-started/query/).
+Cada consulta aceita no máximo 50 mil leituras e 20 MiB; reduza o período quando necessário. Temperatura, umidade e pressão precisam compartilhar instante, local e sensor. Locais sem mapeamento ou leituras incompletas são recusados. A avaliação final exige validação com dados reais e fotos próprias com metadados.

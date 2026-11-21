@@ -25,7 +25,7 @@ def main():
         for obj in objects:
             data = (root/obj['file']).read_bytes()
             assert hashlib.sha256(data).hexdigest() == obj['sha256'], 'Backup corrupted'
-            s3.put_object(Bucket='photos', Key=obj['key'], Body=data, ContentType=obj['content_type'])
+            storage('write').put_object(Bucket='photos', Key=obj['key'], Body=data, ContentType=obj['content_type'])
             restored = s3.get_object(Bucket='photos', Key=obj['key'])['Body'].read()
             assert hashlib.sha256(restored).hexdigest() == obj['sha256'], 'Restore hash mismatch'
     else: raise ValueError(mode)

@@ -100,6 +100,6 @@ def clean(doc):
     return {k: v for k, v in doc.items() if k != '_id'}
 
 def service_token(client, scope):
-    response = requests.post(os.getenv('AUTH_URL', 'http://auth:8000')+'/oauth/token', auth=(client, os.environ[client.upper()+'_SECRET']), data={'grant_type': 'client_credentials', 'scope': scope}, timeout=5)
+    response = requests.post(os.getenv('AUTH_URL', 'http://auth:8000')+'/oauth/token', auth=(client, os.environ[client.upper().replace('-', '_')+'_SECRET']), data={'grant_type': 'client_credentials', 'scope': scope}, timeout=5)
     response.raise_for_status()
     return response.json()['access_token']

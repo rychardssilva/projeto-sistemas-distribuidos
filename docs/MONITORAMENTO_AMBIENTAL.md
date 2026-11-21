@@ -8,12 +8,12 @@ O cenário semanal usa temperatura aproximadamente entre 16,5 e 33,5 °C, umidad
 
 ## Fluxo
 
-Além da simulação, há um [conector opcional para InfluxDB 2](INFLUXDB.md). O banco externo é consultado com token de leitura, e os registros são importados pela API OAuth para o MongoDB. O esquema real do professor permanece pendente de confirmação; nenhuma conexão externa é presumida. O MongoDB continua sendo o banco local do sistema.
+Além da simulação, há um [conector opcional para InfluxDB 2](INFLUXDB.md). O banco externo é consultado com token de leitura, e os registros são devolvidos pela API de medições sem importação para MongoDB. O esquema real do professor permanece pendente de confirmação; nenhuma conexão externa é presumida. O MongoDB continua sendo o banco local do sistema.
 
 1. Preparar `estufa-01`, `estufa-02` e `estufa-03` pelo bootstrap.
 2. Gerar leituras do simulador, com `site_id`, sensor, horário com fuso e as três grandezas.
 3. Enviar foto original do mesmo local com captura EXIF; imagens de teste sem EXIF usam horário de cenário explicitamente identificado.
-4. Associar a medição mais próxima do mesmo local em até 60 segundos (um minuto); `capture_id` compartilhado tem prioridade e mantém alerta temporal.
+4. Associar a medição mais próxima do mesmo local em até 600 segundos (dez minutos); `capture_id` compartilhado tem prioridade somente dentro da janela.
 5. Detectar cup, vase e potted plant com YOLOv8n; executar Tesseract 5.5.4 somente nos recortes desses objetos.
 6. Consultar imagem, caixas, pontuações, texto reconhecido e condições ambientais da ocasião.
 

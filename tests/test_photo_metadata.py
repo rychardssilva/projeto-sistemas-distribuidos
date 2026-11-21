@@ -37,7 +37,7 @@ def test_media_own_photo_requires_exif_and_manual_date_cannot_override_it(monkey
     db, storage = Mock(), Mock()
     db.images.find_one.return_value = None
     monkeypatch.setattr(media, 'database', lambda name: db)
-    monkeypatch.setattr(media, 'storage', lambda: storage)
+    monkeypatch.setattr(media, 'storage', lambda *args: storage)
     monkeypatch.setenv('MEDIA_SECRET', 'test')
     identity = {'active': True, 'resources': ['media'], 'scope': 'media:write', 'client_id': 'web'}
     monkeypatch.setattr(media.requests, 'post', Mock(return_value=Mock(json=lambda: identity)))

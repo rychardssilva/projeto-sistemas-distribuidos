@@ -1,10 +1,10 @@
-"""Consulta InfluxDB 2 com Flux e importa leituras pela API OAuth do projeto."""
+"""Consulta somente de leitura ao InfluxDB 2 com Flux."""
 import argparse
 import csv
 import io
 import json
 import os
-import time
+import re
 import uuid
 from datetime import timedelta
 from pathlib import Path
@@ -12,8 +12,6 @@ from urllib.parse import urlsplit
 
 import requests
 from common.domain import finite, timestamp, utcnow
-from common.http import service_token
-from common.sites import SITES
 
 FIELDS = {'temperature_c', 'humidity_pct', 'pressure_hpa'}
 MAX_RESPONSE_BYTES = 20*1024*1024
@@ -37,8 +35,8 @@ def validate_config(config):
     if len(set(tags.values())) != 2 or any(value.startswith('_') for value in tags.values()):
         raise ValueError('As tags de local e sensor devem ser distintas e não reservadas')
     mapping = config.get('site_map')
-    if not isinstance(mapping, dict) or not mapping or any(not isinstance(key, str) or not key or not isinstance(value, str) or value not in SITES for key, value in mapping.items()):
-        raise ValueError('Mapeie os locais externos para as estufas cadastradas')
+    if not isinstance(mapping, dict) or not mapping or any(not isinstance(key, str) or not key or not isinstance(value, str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', value) for key, value in mapping.items()):
+        raise ValueError('Mapeie os locais externos para os identificadores cadastrados no programa')
     if config.get('pressure_unit') not in ('Pa', 'hPa'):
         raise ValueError('Informe explicitamente pressure_unit como Pa ou hPa')
     return config
@@ -77,7 +75,7 @@ def parse_readings(text, config, maximum=50000):
         at, site, sensor = record.get('_time', ''), record.get(site_tag, ''), record.get(sensor_tag, '')
         timestamp(at)
         if site not in config['site_map']:
-            raise ValueError('Local externo sem mapeamento; ajuste site_map antes de importar')
+            raise ValueError('Local externo sem mapeamento; ajuste site_map antes de consultar')
         if not sensor or len(sensor) > 100:
             raise ValueError('Identificação do sensor ausente ou maior que 100 caracteres')
         values = groups.setdefault((at, site, sensor), {})
@@ -125,42 +123,13 @@ def query_readings(config, start, stop, token, maximum=50000):
         response.close()
 
 
-def import_readings(readings):
-    if not readings:
-        return {'created': 0, 'existing': 0}
-    token = service_token('collector', 'measurements:write')
-    url = os.getenv('MEASUREMENTS_URL', 'http://measurements:8000').rstrip('/')+'/readings'
-    counts = {'created': 0, 'existing': 0}
-    for reading in readings:
-        for attempt in range(3):
-            try:
-                response = requests.post(url, json=reading, headers={'Authorization': 'Bearer '+token, 'Idempotency-Key': 'influx-'+reading['capture_id']}, timeout=15)
-                if response.status_code == 401:
-                    token = service_token('collector', 'measurements:write')
-                    continue
-                if response.status_code == 409:
-                    raise ValueError('Um ponto externo já importado mudou; as leituras locais são imutáveis')
-                if response.status_code in (200, 201):
-                    counts['created' if response.status_code == 201 else 'existing'] += 1
-                    break
-                response.raise_for_status()
-                raise ValueError('A API de medições retornou uma resposta inesperada')
-            except requests.RequestException:
-                if attempt == 2:
-                    raise
-                time.sleep(attempt+1)
-        else:
-            raise ValueError('Não foi possível autenticar a importação')
-    return counts
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', default='/config/influx.json')
     parser.add_argument('--start', help='Data inicial ISO com fuso; padrão: últimas 24 horas')
     parser.add_argument('--stop', help='Data final ISO com fuso; padrão: agora')
     parser.add_argument('--max-records', type=int, default=50000)
-    parser.add_argument('--dry-run', action='store_true', help='Consulta e valida sem gravar no MongoDB')
+    parser.add_argument('--dry-run', action='store_true', help='Compatibilidade: a consulta nunca grava no MongoDB')
     args = parser.parse_args()
     try:
         if not 1 <= args.max_records <= 50000:
@@ -168,9 +137,7 @@ def main():
         now = utcnow()
         config = json.loads(Path(args.config).read_text(encoding='utf-8'))
         rows = query_readings(config, args.start or (now-timedelta(days=1)).isoformat(), args.stop or now.isoformat(), os.getenv('INFLUX_TOKEN', ''), args.max_records)
-        summary = {'source': 'influxdb', 'readings': len(rows), 'dry_run': args.dry_run}
-        if not args.dry_run:
-            summary.update(import_readings(rows))
+        summary = {'source': 'influxdb', 'readings': len(rows), 'read_only': True}
         print(json.dumps(summary, ensure_ascii=False))
     except (OSError, ValueError, requests.RequestException) as exc:
         message = 'Falha de comunicação; confira endereço, rede e credenciais locais' if isinstance(exc, requests.RequestException) else str(exc)

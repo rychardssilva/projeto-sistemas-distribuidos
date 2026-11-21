@@ -1,5 +1,23 @@
 # Verificar o projeto
 
+## Fotos pelo Drive e dashboard — 21/11/2026
+
+A atualização passou em **103 testes locais** e **13 requisições/testes no Bruno**. Os testes novos cobrem cifragem e não divulgação de credenciais, acesso exclusivo de operador, estado OAuth vinculado ao usuário e consumido uma única vez, validação de pasta, retomada, duplicações, EXIF obrigatório, limite de download e renovação de token interno sem perder a chave de idempotência.
+
+A integração adicional utilizou respostas Google emuladas com Auth/JWT, APIs, MongoDB e SeaweedFS reais. Um local personalizado foi cadastrado e validado, duas cópias resultaram em uma única foto, o original preservou bytes e EXIF, a análise foi agendada e a imagem sem data de câmera foi recusada. A repetição da busca não criou outra foto. Os registros, arquivos e o local temporário foram removidos ao terminar; a configuração Google do programa não foi substituída por credenciais fictícias.
+
+O navegador Edge verificou login, três gráficos SVG, filtros, página de configuração e apresentação em 390 px, sem erro JavaScript ou rolagem horizontal na página. As capturas estão em `.local/verificacoes/dashboard-drive-desktop.png`, `dashboard-drive-mobile.png`, `drive-config-desktop.png` e `drive-config-mobile.png`.
+
+A conta Google real e a transferência por um celular físico ainda precisam ser autorizadas e ensaiadas pelo grupo. O teste com provedor emulado valida a integração interna, mas não comprova o consentimento OAuth nem a preservação do EXIF por um aparelho específico. Alertas continuam fora desta atualização.
+
+## Consulta direta e credenciais separadas — 21/11/2026
+
+A suíte completa desta alteração passou em **89 testes**. A integração adicional usou um InfluxDB OSS 2.7.12 temporário e isolado: consulta por período com JWT real, conversão Pa/hPa, instante final inclusivo, associação em 600 segundos e rejeição em 601 segundos, bloqueio de ingestão no modo real e contagem MongoDB inalterada. O token externo somente de leitura foi impedido de escrever no InfluxDB. Isso não comprova conexão com a VPS do professor, cujo acesso continua pendente.
+
+No SeaweedFS 3.98, foram comprovados envio pela credencial de escrita, recuperação pela credencial de leitura, rejeição de envio/exclusão pelo leitor e rejeição de recuperação pelo escritor, com HTTP 403. O arquivo temporário de verificação foi removido. Uma foto existente foi recuperada pela API com seu SHA256 preservado. Nginx, JWT e simulação local também foram conferidos.
+
+O SeaweedFS foi atualizado de 3.97 para 3.98 porque a implementação de verificação SigV4 anterior exigia Write também para requisições de leitura assinadas. A correção permite manter leitura e escrita separadas sem conceder escrita ao leitor. Consulte o código oficial de [3.97](https://github.com/seaweedfs/seaweedfs/blob/3.97/weed/s3api/auth_signature_v4.go) e [3.98](https://github.com/seaweedfs/seaweedfs/blob/3.98/weed/s3api/auth_signature_v4.go).
+
 Prepare a `.venv` conforme o LEIA-ME. Os testes atuais cobrem login e perfis, API ambiental, uploads, associação temporal, dados antigos, OCR/YOLO, simulador e espelho local. As três imagens sintéticas necessárias ficam em tests/fixtures; fotos opcionais ficam em datasets/photos com suas atribuições.
 
 ## Verificação rápida

@@ -3,7 +3,7 @@ import csv
 import io
 from unittest.mock import Mock
 import pytest
-from integrations.influxdb import flux_query, parse_readings, query_readings, import_readings
+from integrations.influxdb import flux_query, parse_readings, query_readings
 
 
 @pytest.fixture
@@ -70,25 +70,3 @@ def test_external_connection_only_queries_v2_and_closes_response(config, monkeyp
     response.status_code = 401
     with pytest.raises(ValueError, match='401'):
         query_readings(config, '2026-11-19T00:00:00Z', '2026-11-20T00:00:00Z', 'read-token')
-
-
-def test_import_uses_collector_and_stable_idempotency_and_refreshes_token(config, monkeypatch):
-    rows = parse_readings(response_csv(), config)
-    token = Mock(return_value='oauth-token')
-    post = Mock(side_effect=[Mock(status_code=401), Mock(status_code=201), Mock(status_code=200)])
-    monkeypatch.setattr('integrations.influxdb.service_token', token)
-    monkeypatch.setattr('integrations.influxdb.requests.post', post)
-    assert import_readings(rows) == {'created': 1, 'existing': 0}
-    assert import_readings(rows) == {'created': 0, 'existing': 1}
-    token.assert_called_with('collector', 'measurements:write')
-    assert post.call_args_list[1].kwargs['headers']['Idempotency-Key'] == post.call_args_list[2].kwargs['headers']['Idempotency-Key']
-
-
-def test_import_reports_changed_source_and_empty_query_does_not_authenticate(config, monkeypatch):
-    token = Mock(return_value='oauth-token')
-    monkeypatch.setattr('integrations.influxdb.service_token', token)
-    monkeypatch.setattr('integrations.influxdb.requests.post', Mock(return_value=Mock(status_code=409)))
-    assert import_readings([]) == {'created': 0, 'existing': 0}
-    token.assert_not_called()
-    with pytest.raises(ValueError, match='mudou'):
-        import_readings(parse_readings(response_csv(), config))

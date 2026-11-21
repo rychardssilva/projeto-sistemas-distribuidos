@@ -57,7 +57,7 @@ def main():
     check('nearest chooses later when closer', nearest(6)['measurement']['measurement_id'] == later.json()['measurement_id'])
     check('different vase never matched', nearest(0, '02')['measurement'] is None)
     check('outside window returns none', nearest(16)['measurement'] is None)
-    check('capture ID preserves temporal warning', nearest(20, capture='edges-shared')['temporal_warning'])
+    check('capture ID cannot bypass time window', nearest(20, capture='edges-shared')['measurement'] is None)
     meta = {'site_id': 'estufa-01', 'captured_at': body['captured_at'], 'source': 'synthetic_fixture'}
     key = 'edges-upload-'+uuid.uuid4().hex
     photo = Path('tests/fixtures/fixture-01.png').read_bytes()

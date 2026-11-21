@@ -1,6 +1,6 @@
 # Relatório técnico do Observatório Ambiental
 
-O Observatório Ambiental relaciona fotografias e medições ambientais por local e instante de captura. A aplicação usa microsserviços Python, autenticação OAuth com tokens JWT, armazenamento de objetos e processamento assíncrono de imagens. Esta versão incorpora os requisitos registrados no planejamento da turma de 17 de novembro de 2026 e mantém explicitamente as decisões adiadas pelo grupo.
+O Observatório Ambiental relaciona fotografias e medições ambientais por local e instante de captura. A aplicação usa microsserviços Python, autenticação OAuth com tokens JWT, armazenamento de objetos e processamento assíncrono de imagens. Esta versão acompanha o planejamento da turma de 17 de novembro de 2026, com consulta direta, janela temporal de dez minutos e acessos S3 separados.
 
 ## Objetivo e cenário de uso
 
@@ -14,14 +14,15 @@ Os serviços próprios são escritos em Python com Flask e executados por Gunico
 
 | Componente | Responsabilidade |
 |---|---|
-| Web | Formulários, sessão do navegador e consulta por período. |
+| Web | Formulários, sessão, dashboard, consulta por período e configuração do Drive. |
+| Importador Drive | Busca originais da pasta configurada e envia pelas APIs OAuth, com deduplicação e retomada. |
 | Auth | Cadastro, login, OAuth, emissão e introspecção dos JWT, revogação e perfis. |
 | Medições | Ingestão autorizada, séries temporais e associação com fotografias. |
 | Fotos | Validação de imagens, leitura EXIF, metadados e armazenamento S3 privado. |
 | Análises | Trabalhos assíncronos, estados, tentativas e histórico de resultados. |
 | Worker | YOLOv8n pré-treinado e Tesseract 5.5.4 nas regiões dos objetos-alvo. |
 | Simulador | Cenário de dez leituras semanais ou envio em tempo real para desenvolvimento. |
-| Conector InfluxDB | Consulta externa de leitura e importação opcional pela API OAuth. |
+| Conector InfluxDB | Consulta direta externa de leitura pela API de medições, sem importação. |
 
 MongoDB guarda séries temporais, metadados das fotos e resultados, em bancos lógicos separados por serviço. SQLite guarda usuários, clientes OAuth e sessões. SeaweedFS guarda os arquivos das fotos. PostgreSQL não é necessário para esta implementação: sua adoção no planejamento recebido era uma escolha de outro grupo.
 
@@ -29,7 +30,7 @@ Os diagramas UML estão em [UML.puml](UML.puml), com versões renderizadas de [c
 
 ## Autenticação e autorização
 
-O serviço Auth implementa OAuth 2.0 com Authlib. Pessoas usam Authorization Code com PKCE S256. Simulador, worker e coletor usam Client Credentials, cada um com seus escopos.
+O serviço Auth implementa OAuth 2.0 com Authlib. Pessoas usam Authorization Code com PKCE S256. Simulador, worker e importador do Drive usam Client Credentials, cada um com seus escopos. O antigo coletor de importação foi aposentado e seus tokens são revogados na preparação.
 
 O access token é um JWT assinado com HS256. Contém identificador do usuário ou aplicação, emissor, audiência, papel, escopos, instante de emissão, início de validade, expiração e identificador único. A validade é de 900 segundos. A assinatura impede alterar as permissões sem invalidar o token; o conteúdo não é criptografado e não contém senhas.
 
@@ -55,9 +56,9 @@ As palavras com baixa confiança não aparecem para o cliente. Sem texto elegív
 
 A rota Web `/consulta` reúne medições, fotografias, associação temporal e os resultados mais recentes. O cliente escolhe datas em calendários simples. O filtro inclui todo o último dia e se aplica ao instante de captura, não ao envio. As páginas individuais de medições e fotografias também oferecem filtros de período e local.
 
-A associação continua procurando a medição mais próxima do mesmo local em até um minuto antes ou depois da foto. Um identificador de captura compartilhado mantém a prioridade existente. Essa regra foi deliberadamente preservada: a adequação à cadência de dez minutos do sensor real ficou para uma decisão posterior do grupo.
+A associação seleciona a leitura mais próxima do mesmo local em até dez minutos antes ou depois da captura, incluindo os extremos. Empates favorecem a leitura anterior. Identificadores compartilhados só têm prioridade dentro da janela. A cadência é definida no PDF; o algoritmo é uma decisão do projeto.
 
-O conector atual consulta o InfluxDB 2 sem alterá-lo e importa os pontos para MongoDB com idempotência. A escolha entre manter essa cópia local e consultar diretamente o banco externo a cada requisição também ficou adiada. O token externo do InfluxDB é distinto dos JWT do nosso sistema.
+A API consulta diretamente o InfluxDB 2 por período no modo influxdb, sem gravar leituras no MongoDB e sem recorrer à simulação em caso de falha. O modo simulated continua disponível para desenvolvimento. SeaweedFS usa credenciais distintas de leitura e escrita, além de uma credencial administrativa para preparação.
 
 ## Verificação e demonstração
 
@@ -73,8 +74,18 @@ Procedimentos de instalação, manutenção e concessão de perfil estão em [LE
 
 - Endereço, organização, token de leitura e identificação real dos locais e sensores no InfluxDB.
 - Confirmação da estrutura completa dos dados e da necessidade de exibir `rssi`.
-- Decisão entre consulta direta ao InfluxDB e importação para MongoDB.
-- Regra temporal adequada à cadência real de dez minutos; a tolerância atual permanece em um minuto.
-- Separação de credenciais técnicas de leitura e escrita do SeaweedFS; as permissões das APIs já são distintas.
 
 A instalação atual usa um único computador, sem redundância entre servidores. Os dados persistem em volumes Docker. O espelho de autenticação em `.local/banco` serve para consulta e não substitui backup. A avaliação com a base real e o ensaio do grupo permanecem necessários antes da apresentação final.
+
+
+## Entrada pelo celular e dashboard
+
+O operador configura o Google Drive pela interface: envia o JSON OAuth Web do grupo, conecta uma conta, escolhe uma pasta e define o local de cada lote. No celular, basta enviar o original para essa pasta. O importador consulta a cada trinta segundos, preserva os bytes e exige EXIF. O Drive é somente uma entrada; SeaweedFS continua sendo o armazenamento definitivo. As configurações, reservas e tentativas persistem no MongoDB, com credenciais Google cifradas. O importador tem identidade OAuth própria e não recebe permissões para escrever medições.
+
+Identificadores do Drive e idempotência evitam reimportar o mesmo arquivo. Uma cópia com bytes, local e captura iguais reutiliza a imagem existente. Falhas possuem retomada, prazo de reserva e limite de três tentativas. A interface mostra o andamento e permite tentar novamente.
+
+O cadastro de locais passou a ser dinâmico: nomes de estufas da simulação não representam os sensores reais. Os filtros, os envios e os gráficos usam os locais cadastrados. O mapeamento real do InfluxDB deve usar esses identificadores.
+
+A dashboard consulta o período e exibe estatísticas e séries separadas por local/sensor, última captura e fotografias com associação e análise. Lacunas superiores a duas cadências não são ligadas no gráfico. Amostras extensas são reduzidas preservando extremos, sem reduzir a base das estatísticas. Não foram implementados alertas.
+
+O fluxo foi verificado com respostas Google emuladas e APIs, JWT, MongoDB e SeaweedFS reais, além dos testes locais. A conexão a uma conta Google real e o ensaio com um celular continuam pendentes do cliente OAuth e da autorização do grupo. Veja [GOOGLE_DRIVE.md](GOOGLE_DRIVE.md).

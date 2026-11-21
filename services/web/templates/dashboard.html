@@ -1,1 +1,38 @@
-{% extends 'base.html' %}{% block content %}<div class="eyebrow">Observatório / visão geral</div><h1>O ambiente, em registros.</h1><p class="muted">Leituras BME280 simuladas: temperatura do ar, umidade relativa e pressão atmosférica. Fotografias mantêm sua origem registrada.</p><div class="grid"><div class="card"><div class="muted">Medições</div><div class="metric">{{ readings.total }}</div><a href="/readings">Explorar leituras →</a></div><div class="card"><div class="muted">Fotografias</div><div class="metric">{{ images.total }}</div><a href="/images">Abrir galeria →</a></div><div class="card"><div class="muted">Análises pendentes</div><div class="metric">{{ jobs.counts.queued + jobs.counts.running }}</div><span>{{ jobs.counts.failed }} com falha · {{ jobs.counts.succeeded }} concluídas</span></div></div><h2>Fotografias recentes</h2><div class="grid">{% for photo in images['items'] %}<a class="card" href="/images/{{ photo.image_id }}"><h2>Local {{ photo.site_id|default(photo.vase_id) }}</h2><p>{{ photo.captured_at|localtime }}</p><span class="badge">{{ photo.status|status_label }}</span></a>{% else %}<p>Nenhuma fotografia enviada. Abra Fotografias para registrar a primeira.</p>{% endfor %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="row dashboard-heading"><div><div class="eyebrow">Observatório / visão geral</div><h1>O ambiente, em registros.</h1><p class="muted">Medições e fotografias, conectadas pelo local e pelo momento da captura.</p></div><a class="button secondary" href="?{{ filters|urlencode }}">Atualizar dados</a></div>
+<section class="card dashboard-filters">{% include 'period_filters.html' %}</section>
+<div class="dashboard-stats">
+  <div class="stat"><span>Leituras no período</span><strong>{{ summary.total if summary.total is not none else '—' }}</strong><small>{% if summary.source == 'influxdb' %}Consulta direta ao InfluxDB{% elif summary.source %}Dados simulados para desenvolvimento{% else %}Fonte indisponível{% endif %}</small></div>
+  <div class="stat"><span>Fotografias</span><strong>{{ images.total }}</strong><small>Capturadas no período selecionado</small></div>
+  <div class="stat latest-stat"><span>Última leitura no período</span><strong class="date-value">{{ summary.latest.captured_at|localtime if summary.latest else 'Sem leitura' }}</strong><small>{{ summary.latest.captured_at|age if summary.latest else 'Escolha outro período ou local' }}</small></div>
+</div>
+<div class="row"><div><h2>Evolução das condições ambientais</h2><p class="small muted">Cada linha representa um local e sensor. Passe sobre um ponto para consultar os valores. Lacunas maiores que vinte minutos ficam sem ligação.</p></div></div>
+<div class="environment-charts">
+{% for field, title, unit in [('temperature_c','Temperatura do ar','°C'), ('humidity_pct','Umidade relativa','%'), ('pressure_hpa','Pressão atmosférica','hPa')] %}
+{% set metric = summary.metrics.get(field, {}) %}
+<section class="card chart-card">
+  <div class="row"><h2>{{ title }}</h2><span class="badge">{{ unit }}</span></div>
+  <div class="chart-summary"><span>Mínima <strong>{{ metric.get('min') if metric.get('min') is not none else '—' }}</strong></span><span>Média <strong>{{ metric.get('mean') if metric.get('mean') is not none else '—' }}</strong></span><span>Máxima <strong>{{ metric.get('max') if metric.get('max') is not none else '—' }}</strong></span></div>
+  <div class="chart" data-field="{{ field }}" data-title="{{ title }}" data-unit="{{ unit }}"><p class="muted">Nenhuma leitura disponível para este gráfico.</p></div>
+  <div class="chart-legend" data-legend="{{ field }}"></div>
+</section>
+{% endfor %}
+</div>
+<div class="row"><div><h2>Fotografias do período</h2><p class="muted small">As seis capturas enviadas mais recentemente neste período, com associação e processamento.</p></div>{% if writer %}<a class="button" href="/drive">Fotos pelo celular</a>{% endif %}</div>
+<div class="grid dashboard-photos">
+{% for photo in images['items'] %}<article class="card">
+  {% if photo.status == 'ready' %}<a href="/images/{{ photo.image_id }}"><img loading="lazy" src="/images/{{ photo.image_id }}/content" alt="Fotografia de {{ sites.get(photo.site_id, photo.site_id) }}"></a>{% endif %}
+  <div class="photo-copy"><h3>{{ sites.get(photo.site_id, photo.site_id|default(photo.vase_id)) }}</h3><p class="small">{{ photo.captured_at|localtime }}</p>
+    {% if photo.match and photo.match.measurement %}<span class="badge linked">Medição associada</span><p class="small">{{ photo.match.measurement.temperature_c }} °C · {{ photo.match.measurement.humidity_pct }} % · {{ photo.match.measurement.pressure_hpa|default('—') }} hPa</p>
+    {% elif photo.match %}<span class="badge">Sem leitura na janela de dez minutos</span>{% else %}<span class="badge">Associação indisponível</span>{% endif %}
+    <p class="small">{% if photo.analysis %}Análise: {{ {'queued':'Na fila', 'running':'Processando', 'succeeded':'Concluída', 'failed':'Falhou'}.get(photo.analysis.status, photo.analysis.status) }}{% elif photo.analysis_unavailable %}Processamento indisponível{% else %}Análise ainda não solicitada{% endif %}</p>
+    <a href="/images/{{ photo.image_id }}">Abrir foto e resultados →</a>
+  </div>
+</article>{% else %}<section class="card empty-state"><h3>Nenhuma foto neste período</h3><p>Escolha outro intervalo{% if writer %} ou envie fotos pela página Fotografias ou pelo Drive{% endif %}.</p></section>{% endfor %}
+</div>
+<script id="chart-data" type="application/json">{{ summary.series|tojson }}</script>
+<script id="site-names" type="application/json">{{ sites|tojson }}</script>
+<script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+{% endblock %}

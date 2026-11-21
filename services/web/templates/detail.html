@@ -10,7 +10,7 @@
   <div class="card">
     <h2>Associação temporal</h2>
     {% if match %}
-      <p>Busca no mesmo local, com tolerância de {{ match.window_seconds|int }} segundos antes ou depois da captura.</p>
+      <p>Busca no mesmo local, com tolerância de {{ (match.window_seconds / 60)|int }} minutos antes ou depois da captura.</p>
       {% if match.measurement %}
         <p class="metric">{{ match.measurement.temperature_c }} °C</p>
         <p>Umidade relativa: {{ match.measurement.humidity_pct }} %</p>

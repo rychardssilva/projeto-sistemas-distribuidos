@@ -1,0 +1,18 @@
+meta {
+  name: Leitor nao acessa configuracoes do Drive
+  type: http
+  seq: 13
+}
+get {
+  url: {{base_url}}/api/midia/drive/config
+  body: none
+  auth: none
+}
+headers {
+  Authorization: Bearer {{reader_token}}
+}
+tests {
+  test("Configuracao exclusiva de operadores", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

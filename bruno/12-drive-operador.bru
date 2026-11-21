@@ -1,0 +1,21 @@
+meta {
+  name: Operador consulta configuracao publica do Drive
+  type: http
+  seq: 12
+}
+get {
+  url: {{base_url}}/api/midia/drive/config
+  body: none
+  auth: none
+}
+headers {
+  Authorization: Bearer {{operator_token}}
+}
+tests {
+  test("Configuracao nao divulga credenciais Google", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().configured).to.be.a("boolean");
+    expect(res.getBody()).not.to.have.property("client_secret");
+    expect(res.getBody()).not.to.have.property("refresh_token");
+  });
+}

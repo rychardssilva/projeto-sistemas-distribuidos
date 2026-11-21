@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import hmac
+import json
 import os
 import secrets
 import time
@@ -45,6 +46,7 @@ def period_query(arguments):
 def create_app():
     app = app_base('web')
     app.template_folder = str(Path(__file__).parent/'templates')
+    app.static_folder = str(Path(__file__).parent/'static')
     app.config.update(SECRET_KEY=os.environ['WEB_SECRET'], SESSION_COOKIE_NAME='sd_web')
     app.session_interface = SQLiteSessions(os.getenv('WEB_DB', '/data/web.sqlite'))
     public = os.getenv('PUBLIC_URL', 'http://127.0.0.1:8080')
@@ -67,7 +69,20 @@ def create_app():
             raise APIError(400, 'csrf_invalid', 'Formulário expirado. Recarregue a página.')
     @app.context_processor
     def context():
-        return {'csrf': session.get('csrf'), 'logged_in': session.get('expires', 0) > time.time(), 'writer': 'media:write' in session.get('scope', '').split(), 'sites': SITES, 'target_classes': TARGET_CLASSES, 'pipeline_version': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4')}
+        logged_in = session.get('expires', 0) > time.time()
+        if logged_in and not hasattr(g, 'site_catalog'):
+            try: g.site_catalog = {row['site_id']: row['name'] for row in call('measurements', '/sites').json()['items']}
+            except (APIError, requests.RequestException): g.site_catalog = {}
+        return {'csrf': session.get('csrf'), 'logged_in': logged_in, 'writer': 'media:write' in session.get('scope', '').split(), 'sites': getattr(g, 'site_catalog', {}), 'target_classes': TARGET_CLASSES, 'pipeline_version': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4')}
+    @app.template_filter('age')
+    def age(value):
+        if not value: return 'Sem leitura no período'
+        seconds = int((utcnow()-timestamp(value)).total_seconds())
+        if seconds < 0: return 'Data de captura no futuro'
+        if seconds < 60: return 'Há menos de um minuto'
+        if seconds < 3600: return f'Há {seconds//60} minutos'
+        if seconds < 86400: return f'Há {seconds//3600} horas'
+        return f'Há {seconds//86400} dias'
     @app.template_filter('localtime')
     def localtime(value):
         if not value: return '—'
@@ -116,10 +131,76 @@ def create_app():
     @app.get('/')
     def dashboard():
         if session.get('expires', 0) <= time.time(): return render_template('welcome.html')
-        readings = call('measurements', '/readings?limit=5').json()
-        images = call('media', '/images?limit=5').json()
-        jobs = call('analysis', '/jobs?limit=5').json()
-        return render_template('dashboard.html', readings=readings, images=images, jobs=jobs)
+        args = request.args.to_dict()
+        if not args.get('start_date') and not args.get('end_date'):
+            today = utcnow().astimezone(ZoneInfo('America/Sao_Paulo')).date()
+            args.update(start_date=(today-timedelta(days=today.weekday())).isoformat(), end_date=(today+timedelta(days=6-today.weekday())).isoformat())
+        filters, query = period_query(args)
+        query.pop('offset', None)
+        summary = {'total': None, 'latest': None, 'series': [], 'metrics': {}, 'source': None}
+        try: summary = call('measurements', '/overview', params=query).json()
+        except (APIError, requests.RequestException) as exc:
+            if isinstance(exc, APIError) and exc.status < 500: raise
+            flash('As medições estão temporariamente indisponíveis. As fotos permanecem acessíveis.')
+        images = call('media', '/images', params={**query, 'limit': 6}).json()
+        matches = {}
+        if images['items']:
+            try: matches = call('measurements', '/associations', method='POST', json={'items': [{'image_id': photo['image_id'], 'site_id': photo.get('site_id', photo.get('vase_id')), 'captured_at': photo['captured_at'], 'capture_id': photo.get('capture_id')} for photo in images['items']]}).json()['items']
+            except (APIError, requests.RequestException): pass
+        for photo in images['items']:
+            photo['match'] = matches.get(photo['image_id'])
+            photo['analysis'] = None
+            try:
+                history = call('analysis', '/jobs', params={'image_id': photo['image_id'], 'limit': 1}).json()['items']
+                photo['analysis'] = history[0] if history else None
+            except (APIError, requests.RequestException): photo['analysis_unavailable'] = True
+        return render_template('dashboard.html', summary=summary, images=images, filters=filters)
+    @app.get('/drive')
+    def drive():
+        cfg = call('media', '/drive/config').json()
+        history = call('media', '/drive/items', params={'limit': 20, 'offset': request.args.get('offset', 0)}).json()
+        return render_template('drive.html', config=cfg, history=history)
+    @app.post('/drive/credentials')
+    def drive_credentials():
+        upload = request.files.get('oauth_client')
+        if not upload: raise APIError(400, 'credentials_required', 'Selecione o arquivo JSON do cliente OAuth Google')
+        content = upload.read(65537)
+        if len(content) > 65536: raise APIError(400, 'credentials_too_large', 'Arquivo de configuração maior que o esperado')
+        try: data = json.loads(content)
+        except (ValueError, UnicodeDecodeError): raise APIError(400, 'invalid_credentials_file', 'Selecione um arquivo JSON válido') from None
+        call('media', '/drive/config', method='POST', json={'oauth_client': data})
+        flash('Configuração Google salva. Agora conecte sua conta.')
+        return redirect('/drive')
+    @app.post('/drive/folder')
+    def drive_folder():
+        call('media', '/drive/config', method='POST', json={'folder': request.form.get('folder', ''), 'site_id': request.form.get('site_id', ''), 'enabled': request.form.get('enabled') == 'on'})
+        flash('Pasta e local das próximas fotos atualizados.')
+        return redirect('/drive')
+    @app.post('/drive/connect')
+    def drive_connect(): return redirect(call('media', '/drive/authorize', method='POST').json()['url'])
+    @app.get('/drive/callback')
+    def drive_callback():
+        if request.args.get('error'):
+            flash('A conexão com o Google não foi autorizada. Você pode tentar novamente.')
+            return redirect('/drive')
+        call('media', '/drive/callback', method='POST', json={'state': request.args.get('state'), 'code': request.args.get('code')})
+        flash('Google conectado. Escolha a pasta, o local e ative a entrada de fotos.')
+        return redirect('/drive')
+    @app.post('/drive/disconnect')
+    def drive_disconnect():
+        call('media', '/drive/disconnect', method='POST')
+        flash('Entrada pelo Drive desativada e conexão local removida. As fotos importadas foram preservadas.')
+        return redirect('/drive')
+    @app.post('/drive/retry/<file_id>')
+    def drive_retry(file_id):
+        call('media', '/drive/items/'+file_id+'/retry', method='POST')
+        flash('Nova tentativa agendada.')
+        return redirect('/drive')
+    @app.post('/sites')
+    def save_site():
+        call('measurements', '/sites', method='POST', json={'site_id': request.form.get('site_id', ''), 'name': request.form.get('name', '')})
+        flash('Local monitorado salvo. Vincule-o à pasta de entrada.')
+        return redirect('/drive')
     @app.get('/readings')
     def readings():
         filters, query = period_query(request.args)

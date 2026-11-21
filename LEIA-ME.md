@@ -43,7 +43,7 @@ Execute um comando por vez e aguarde terminar:
 ```powershell
 python scripts/configure.py
 docker compose build
-docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx
+docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx drive-importer
 python scripts/bootstrap.py
 docker compose run --rm model-prepare
 docker compose up -d analysis-worker
@@ -118,7 +118,7 @@ Para desenvolvimento, imagens marcadas como teste/reutilização podem usar data
 
 YOLOv8n procura somente `cup`, `vase` e `potted plant`. O Tesseract 5.5.4 executa somente nos recortes desses objetos. Se não houver objeto-alvo, não há OCR. Se não houver texto confiável, a seção de texto não aparece. O processamento usa `scene-yolov8n-target-ocr-v4`; resultados antigos ficam no histórico.
 
-O MongoDB e a simulação continuam disponíveis. Para consultar e importar dados do InfluxDB 2 do professor, há um conector opcional, executado separadamente. Configure o acesso e os nomes reais dos campos conforme [INFLUXDB.md](docs/INFLUXDB.md). O sistema não acessa automaticamente esse banco sem configuração.
+O MongoDB e a simulação continuam disponíveis. Para consultar diretamente o InfluxDB 2 do professor, selecione MEASUREMENTS_SOURCE=influxdb. Não há importação para MongoDB. Configure o acesso e os nomes reais dos campos conforme [INFLUXDB.md](docs/INFLUXDB.md). O sistema não acessa automaticamente esse banco sem configuração.
 
 ### Demonstrar as medições vazias e depois preencher
 
@@ -148,7 +148,7 @@ Para fotografar agora, gere leituras contemporâneas:
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
-Fotografe durante a execução e envie o JPEG original como operador, informando local e origem. A data e hora de foto própria vêm automaticamente do EXIF da câmera. O campo manual é somente para cenários de teste sem metadados. Aceita JPEG/PNG até 10 MiB e 20 MP. A busca associa a medição mais próxima em até 60 segundos (um minuto), priorizando um identificador de captura compartilhado. As fotos não medem temperatura, umidade ou pressão e não diagnosticam plantas.
+Fotografe durante a execução e envie o JPEG original como operador, informando local e origem. A data e hora de foto própria vêm automaticamente do EXIF da câmera. O campo manual é somente para cenários de teste sem metadados. Aceita JPEG/PNG até 10 MiB e 20 MP. A busca associa a medição mais próxima em até 600 segundos (dez minutos), priorizando um identificador de captura compartilhado. As fotos não medem temperatura, umidade ou pressão e não diagnosticam plantas.
 
 Operadores podem usar **Excluir foto** na lista ou **Excluir foto e análises** no detalhe. Após a confirmação, o arquivo e todos os resultados associados são removidos. Leitores podem consultar, mas não excluir. Se uma dependência estiver indisponível, tente excluir novamente quando o serviço voltar; uma foto em exclusão não aceita novas análises.
 
@@ -222,3 +222,12 @@ docker compose logs --tail 100 analysis-worker
 ```
 
 O reconhecimento pode errar; a coleta física e o ensaio do grupo continuam necessários. [Especificação e tecnologias](docs/MONITORAMENTO_AMBIENTAL.md), [API](docs/API.md), [fontes e licenças](docs/FONTES.md).
+
+
+## Fotos do celular e dashboard
+
+Entre como operador e abra **Fotos do celular** para configurar o Google Drive, conectar a conta, escolher a pasta e definir o local das próximas fotos. Os locais reais podem ser cadastrados nessa página; as três estufas são exemplos da simulação. Depois, no celular, basta enviar o JPEG original para a pasta combinada. Não é necessário acessar o site pelo celular.
+
+A preparação inicial no Google Cloud é feita pelo responsável pelo grupo. Siga o [guia do Google Drive](docs/GOOGLE_DRIVE.md). O importador permanece pausado até ser configurado e ativado; ainda é necessário autorizar uma conta Google real.
+
+A **Visão geral** agora tem filtros por local e período, gráficos de temperatura, umidade e pressão, estatísticas, última leitura e fotos com o estado da associação e do processamento. Os alertas permanecem para depois.

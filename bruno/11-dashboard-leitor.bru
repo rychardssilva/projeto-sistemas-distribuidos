@@ -1,0 +1,22 @@
+meta {
+  name: Leitor consulta resumo da dashboard
+  type: http
+  seq: 11
+}
+get {
+  url: {{base_url}}/api/medicoes/overview
+  body: none
+  auth: none
+}
+headers {
+  Authorization: Bearer {{reader_token}}
+}
+tests {
+  test("Dashboard possui estatisticas e series", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().series).to.be.an("array");
+    expect(res.getBody().metrics).to.have.property("temperature_c");
+    expect(res.getBody().metrics).to.have.property("humidity_pct");
+    expect(res.getBody().metrics).to.have.property("pressure_hpa");
+  });
+}

@@ -16,10 +16,10 @@ def test_outside_window_other_vase_and_capture_alert():
     assert correlate([reading(0)], '01', reading(6)['captured_at'], window=5)['measurement'] is None
     assert correlate([reading(0, '02')], '01', reading(0)['captured_at'])['measurement'] is None
     result = correlate([reading(0, capture='shared')], '01', reading(20)['captured_at'], 'shared', window=5)
-    assert result['temporal_warning'] and result['delta_ms'] == -20000
+    assert result['measurement'] is None
 
 
-@pytest.mark.parametrize('difference,matched', [(-61, False), (-60, True), (-56, True), (0, True), (56, True), (60, True), (61, False)])
+@pytest.mark.parametrize('difference,matched', [(-601, False), (-600, True), (-56, True), (0, True), (56, True), (600, True), (601, False)])
 def test_default_matching_tolerance_on_both_sides(difference, matched):
     from datetime import timedelta
     at = timestamp('2026-11-22T17:39:00-03:00')

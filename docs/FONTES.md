@@ -24,7 +24,7 @@ Registro de implementação em 14/11/2026. Nenhum código externo é apresentado
 | Requests / PSF | 2.32.5 | https://requests.readthedocs.io/ | Apache-2.0 | Comunicação HTTP com timeout |
 | PyMongo / MongoDB | 4.15.4 | https://pymongo.readthedocs.io/ | Apache-2.0 | Bancos de medições, mídia e análise |
 | MongoDB Community / MongoDB | 8.0.16 | https://www.mongodb.com/docs/v8.0/core/timeseries-collections/ | SSPL-1.0 | Time series; imagem oficial mongo |
-| SeaweedFS / Chris Lu e contribuidores | 3.97 | https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API | Apache-2.0 | Servidor S3, imagem chrislusf/seaweedfs; configuração própria |
+| SeaweedFS / Chris Lu e contribuidores | 3.98 | https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API | Apache-2.0 | Servidor S3, imagem chrislusf/seaweedfs; configuração própria |
 | boto3 / AWS | 1.40.72 | https://boto3.amazonaws.com/v1/documentation/api/latest/index.html | Apache-2.0 | Cliente S3 e backup de objetos |
 | Pillow / python-pillow | 12.0.0 | https://pillow.readthedocs.io/ | MIT-CMU | Validação, EXIF, pré-processamento OCR e fixtures |
 | Gunicorn / contribuidores | 23.0.0 | https://gunicorn.org/ | MIT | WSGI, um processo e oito threads por API |
@@ -62,3 +62,10 @@ Referências de projeto: [OAuth RFC 9700](https://www.rfc-editor.org/rfc/rfc9700
 - [Bruno CLI 4.3.0](https://github.com/usebruno/bruno), MIT: testes em arquivos .bru; [opções oficiais do CLI](https://docs.usebruno.com/bru-cli/run/options). Dependência de desenvolvimento, não de execução dos microsserviços.
 - [PlantUML 1.2026.10](https://github.com/plantuml/plantuml/releases/tag/v1.2026.10), GPL-3.0: renderização local dos diagramas UML em SVG. Não é serviço da aplicação.
 - Requisitos acadêmicos: planejamento da turma, versão 6 de 17/11/2026, fornecido pelo grupo. Escolhas de outros grupos não foram tratadas como obrigação de trocar Python, MongoDB ou SQLite.
+
+
+## Google Drive e gráficos
+
+Integração própria em Python/Requests com a API Google Drive v3: [busca em pastas](https://developers.google.com/workspace/drive/api/guides/search-files), [listagem e paginação](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list), [download dos bytes originais](https://developers.google.com/workspace/drive/api/guides/manage-downloads), [OAuth Web e refresh token](https://developers.google.com/identity/protocols/oauth2/web-server). O acesso é de leitura; a autorização do grupo ainda precisa ser configurada. A biblioteca cryptography, já presente nas dependências, fornece Fernet para proteger os segredos persistidos.
+
+Os gráficos da dashboard são implementados no próprio projeto com SVG, JavaScript e Intl do navegador, sem biblioteca de gráficos ou CDN externo. A imagem do Data Explorer enviada pelo usuário foi referência funcional, sem copiar interface, código ou dados do professor.

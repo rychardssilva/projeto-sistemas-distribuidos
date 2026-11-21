@@ -29,7 +29,7 @@ As leituras desta entrega são **simuladas**. O cenário semanal gera 10 registr
 | Pedido nas anotações | Situação no projeto | Como foi atendido e qual é o limite |
 |---|---|---|
 | Banco não relacional com série temporal | Implementado | MongoDB com uma coleção de séries temporais para as leituras, usando horário e metadados de local/sensor. |
-| Dados reais ou simulados do sensor | Simulação e conector opcional | O simulador continua funcionando. O conector para InfluxDB 2 permite importar medições externas, após configurar o acesso e o esquema real do professor. |
+| Dados reais ou simulados do sensor | Simulação e conector opcional | O simulador continua funcionando. O conector para InfluxDB 2 permite consultar diretamente medições externas, após configurar o acesso e o esquema real do professor. |
 | Microsserviço de login e autenticação para acessar os dados | Implementado | O serviço `auth` autentica pessoas e emite tokens OAuth. A API de medições valida esses tokens antes de liberar acesso. |
 | Reutilizar a autenticação para o segundo armazenamento | Implementado | A API de fotos usa o mesmo servidor OAuth, com permissões próprias. A API de análises também o reutiliza. |
 | Guardar fotos em armazenamento específico, citado como MinIO | Implementado com substituição | Os arquivos ficam no SeaweedFS, acessado pela API S3. O planejamento da turma registra SeaweedFS como a solução definida pelo professor. |
@@ -73,11 +73,13 @@ flowchart TD
     Worker["Worker: YOLO e Tesseract"] --> Mongo
     Worker -->|Obtém foto autorizada| Fotos
     Worker -->|Obtém token de serviço| Auth
+    Drive["Importador Google Drive"] -->|Client Credentials| Auth
+    Drive -->|Lista e baixa originais| Google["Google Drive externo"]
+    Drive -->|Configuração e upload OAuth| Fotos
+    Drive -->|Agenda processamento| Analises
     Simulador["Simulador ambiental"] -->|Obtém token de serviço| Auth
     Simulador -->|Envia leituras| Medicoes
-    Coletor["Conector opcional influx-import"] -->|Consulta Flux| Externo["InfluxDB 2 do professor"]
-    Coletor -->|Token de serviço collector| Auth
-    Coletor -->|Importa leituras autorizadas| Medicoes
+    Medicoes -->|Consulta Flux somente leitura| Externo["InfluxDB 2 do professor"]
 ```
 
 ### Como ler cada parte
@@ -187,7 +189,7 @@ O ambiente local usa HTTP e uma configuração que permite OAuth nesse ambiente.
 |---|---|---|
 | `web` | Age em nome do usuário que autorizou o acesso. | Escopos concedidos e permitidos ao perfil. |
 | `simulator` | Envia leituras simuladas. | Somente `measurements:write`. |
-| `collector` | Importa leituras consultadas no InfluxDB 2 externo. | Somente `measurements:write`; origem obrigatória `influxdb`. |
+| `drive-importer` | Busca originais no Google Drive e usa as APIs do projeto. | `measurements:read media:read media:write analysis:write`; não escreve medições. |
 | `worker` | Recupera imagens para processamento. | Somente `media:read`. |
 | `measurements`, `media`, `analysis` | Consultam a validade dos tokens recebidos. | Credenciais de introspecção; não são contas de pessoas. |
 
@@ -222,7 +224,7 @@ Internamente existe `POST http://auth:8000/oauth/introspect`. Não é uma rota p
 
 Uma leitura contém `site_id`, `sensor_id`, `captured_at`, `temperature_c`, `humidity_pct`, `pressure_hpa` e `source`, com `capture_id` opcional. O horário precisa informar o fuso. As origens aceitas para leituras nesta versão são `simulated`, `simulated_scenario` e `influxdb`.
 
-A origem `influxdb` também é aceita, exclusivamente para o cliente OAuth `collector`. O conector opcional consulta o InfluxDB 2 com um token externo de leitura e importa pela API, mantendo MongoDB e simulação. O acesso e o esquema real do professor ainda precisam ser configurados. Veja [INFLUXDB.md](INFLUXDB.md).
+No modo influxdb, as leituras são consultadas diretamente no banco externo, sem importação. A ingestão permanece somente para simulação no modo local. Veja [INFLUXDB.md](INFLUXDB.md).
 
 ### Fotos
 
@@ -254,11 +256,11 @@ O contrato detalhado está em [API.md](API.md) e [openapi.json](openapi.json). E
 A correlação combina **local e tempo**. O mesmo horário em locais diferentes não é suficiente para associar registros.
 
 1. O sistema considera o mesmo `site_id`, por exemplo `estufa-01`.
-2. Se houver `capture_id` compartilhado, essa correspondência tem prioridade. Uma diferença temporal acima da janela gera um alerta.
-3. Sem correspondência pelo identificador, procura a medição mais próxima, com diferença de até 60 segundos (um minuto), incluindo os extremos.
+2. Se houver `capture_id` compartilhado dentro da janela de dez minutos, essa correspondência tem prioridade. Fora da janela, não associa.
+3. Sem correspondência pelo identificador, procura a medição mais próxima, com diferença de até 600 segundos (dez minutos), incluindo os extremos.
 4. Sem registro elegível, informa que não encontrou uma medição correspondente. Não inventa valores.
 
-Por exemplo, para uma foto das 15:00:10, uma leitura das 15:00:08 está dentro da janela padrão. Uma leitura das 15:02:00 está fora dela. As datas são armazenadas em UTC e apresentadas no horário do Rio de Janeiro.
+Por exemplo, para uma foto das 15:00:10, uma leitura das 15:00:08 está dentro da janela padrão. Uma leitura das 15:11:00 está fora dela. As datas são armazenadas em UTC e apresentadas no horário do Rio de Janeiro.
 
 Fotos próprias usam DateTimeOriginal do EXIF, e são recusadas se essa informação estiver ausente. Imagens de desenvolvimento declaradas como cenário podem usar horário manual quando não têm EXIF. O horário de envio não substitui o da captura.
 
@@ -274,7 +276,7 @@ Os resultados ficam associados à foto e ao trabalho de análise no MongoDB, com
 
 O Docker empacota e executa os componentes. Ele não cria por si só o cadastro, o login ou o OAuth: essas funções estão no código do Auth. O Compose configura rede, variáveis, volumes e inicialização dos serviços.
 
-Na execução normal há nove contêineres: `nginx`, `web`, `auth`, `measurements`, `media`, `analysis`, `analysis-worker`, `mongodb` e `seaweedfs`. O simulador é executado separadamente quando necessário.
+Na execução normal há dez contêineres: `nginx`, `web`, `auth`, `measurements`, `media`, `analysis`, `analysis-worker`, `drive-importer`, `mongodb` e `seaweedfs`. O simulador é executado separadamente quando necessário.
 
 O Nginx é o **proxy reverso**: recebe o pedido do navegador e o encaminha ao serviço adequado. Os prefixos públicos são `/auth/`, `/api/medicoes/`, `/api/midia/` e `/api/analises/`; a raiz atende a Web. Na rede Docker, os serviços se encontram por nomes como `auth:8000`.
 
@@ -311,7 +313,7 @@ A implementação atual usa **SeaweedFS com API compatível com S3**, acessada p
 
 Na consulta de 16/11/2026, o [repositório comunitário oficial do MinIO](https://github.com/minio/minio) informa que foi arquivado em 25/04/2026 e está em modo somente leitura. O código continua acessível; isso não significa que todas as formas de usar MinIO desapareceram.
 
-SeaweedFS é outro projeto, não um fork do MinIO. Ele cumpre o papel de armazenamento privado de arquivos por S3 nesta aplicação. O planejamento da turma de 17/11/2026 registra SeaweedFS como definido para o trabalho. A separação de credenciais técnicas S3 foi adiada pelo grupo.
+SeaweedFS é outro projeto, não um fork do MinIO. Ele cumpre o papel de armazenamento privado de arquivos por S3 nesta aplicação. O planejamento da turma de 17/11/2026 registra SeaweedFS como definido para o trabalho. As credenciais técnicas de leitura e escrita S3 são distintas.
 
 ## 11. O papel das tecnologias
 
@@ -336,9 +338,14 @@ Não há API paga de inteligência artificial executando a análise das fotos: o
 
 ## 12. O que ainda precisa ser confirmado na apresentação?
 
-- **Credenciais do armazenamento:** a separação de credenciais técnicas de leitura e escrita do SeaweedFS foi adiada; as permissões das APIs continuam separadas.
+- **Credenciais do armazenamento:** leitura e escrita do SeaweedFS usam credenciais distintas; as permissões OAuth das APIs também são separadas.
 - **Validação no cenário real:** fotografar cenas próprias com anotações e iluminação variadas e conferir a qualidade do OCR/YOLO. Passar nos testes do fluxo não garante acerto visual em toda foto.
 - **Horários de captura:** mostrar como as fotos e as leituras foram registradas no mesmo local e instante, distinguindo isso de cenários simulados ou imagens reaproveitadas.
 - **Finalidade dos resultados:** apresentar a consulta contextual de imagem, texto, objetos e condições ambientais como a solução implementada, confirmando se o professor espera alguma ação adicional.
 
 Para preparar a demonstração e consultar a verificação técnica existente, use [DEMONSTRACAO.md](DEMONSTRACAO.md) e [TESTES.md](TESTES.md). A [especificação ambiental](MONITORAMENTO_AMBIENTAL.md) detalha unidades e compatibilidade com dados antigos.
+
+
+## Fotos pelo Google Drive e dashboard
+
+A integração e a configuração pela interface estão descritas em [GOOGLE_DRIVE.md](GOOGLE_DRIVE.md). O leitor pode consultar a dashboard, mas não configurar conexões, cadastrar locais ou importar fotos. O OAuth Google, somente de leitura no Drive, é separado do OAuth/JWT das APIs do projeto. Segredos Google ficam cifrados e não são retornados nas respostas administrativas. Endpoints privados do importador são bloqueados pelo Nginx. A conexão Google real ainda depende do cliente OAuth e do consentimento da conta. Alertas continuam adiados.

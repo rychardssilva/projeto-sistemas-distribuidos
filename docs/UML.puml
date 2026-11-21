@@ -12,7 +12,9 @@ rectangle "Observatório Ambiental" {
   usecase "Enviar foto original\ncom data EXIF" as Enviar
   usecase "Detectar objetos-alvo\ne executar OCR nos recortes" as Analisar
   usecase "Excluir foto e análises" as Excluir
-  usecase "Importar leituras\n(somente consulta externa)" as Importar
+  usecase "Configurar entrada de fotos\npelo Google Drive" as ConfigurarDrive
+  usecase "Consultar dashboard\npor período e local" as Dashboard
+  usecase "Consultar leituras no InfluxDB\n(somente leitura)" as Importar
 }
 Cliente --> Login
 Cliente --> Consultar
@@ -21,6 +23,9 @@ Admin --> Login
 Admin --> Consultar
 Admin --> Enviar
 Admin --> Excluir
+Admin --> ConfigurarDrive
+Cliente --> Dashboard
+Admin --> Dashboard
 Enviar ..> Analisar : <<include>>
 Admin --> Importar
 Importar --> Influx
@@ -43,12 +48,13 @@ node "Docker Compose — rede interna" {
   component "API análises" as Analises
   component "Worker\nYOLOv8n + Tesseract 5.5.4" as Worker
   component "Simulador" as Simulador
-  component "Conector InfluxDB 2\nopcional" as Coletor
+  component "Importador de fotos\nGoogle Drive" as DriveImporter
   database "SQLite Auth" as SQLiteAuth
   database "SQLite sessões Web" as SQLiteWeb
   database "MongoDB\nmeasurements / media / analysis" as Mongo
   database "SeaweedFS\narquivos das fotos" as Seaweed
 }
+cloud "Google Drive / OAuth" as Google
 database "InfluxDB 2 do professor\nbucket horticultura" as Influx
 Pessoa --> Nginx : HTTP local
 Nginx --> Web
@@ -72,8 +78,12 @@ Analises --> Mongo
 Worker --> Mongo : trabalhos / resultados
 Worker --> Fotos : obtém imagem autorizada
 Simulador --> Medicoes : leituras de teste
-Coletor --> Influx : Flux / token externo de leitura
-Coletor --> Medicoes : importação via OAuth
+DriveImporter --> Auth : Client Credentials
+DriveImporter --> Google : leitura de originais
+DriveImporter --> Fotos : configuração, reserva e upload
+DriveImporter --> Analises : agenda análise
+Fotos --> Google : troca de código OAuth
+Medicoes --> Influx : Flux / token externo de leitura
 @enduml
 
 @startuml sequencia_fotografia
