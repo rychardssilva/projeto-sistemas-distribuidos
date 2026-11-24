@@ -136,7 +136,7 @@
                 "properties": {
                   "site_id": {
                     "type": "string",
-                    "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+                    "description": "Campo 01 vira campo-01; o identificador salvo aceita ate 64 letras minusculas, numeros, hifens ou sublinhados."
                   },
                   "name": {
                     "type": "string",

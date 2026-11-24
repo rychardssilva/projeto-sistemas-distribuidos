@@ -1,7 +1,6 @@
 import hashlib
 import json
 import os
-import re
 import threading
 import uuid
 from datetime import timedelta
@@ -9,7 +8,7 @@ from flask import g, request
 from pymongo.errors import CollectionInvalid
 from common.domain import correlate, finite, timestamp, utcnow
 from common.http import APIError, app_base, clean, database, page, protect
-from common.sites import SITES
+from common.sites import SITES, normalize_site_id
 from common.dashboard import overview
 from services.measurements.source import source_mode, external_readings
 
@@ -47,8 +46,7 @@ def create_app():
         if g.identity.get('principal_type') != 'user': raise APIError(403, 'operator_required', 'Somente operadores cadastram locais')
         body = request.get_json()
         if not isinstance(body, dict): raise ValueError('Objeto JSON obrigatório')
-        identifier, name = body.get('site_id', ''), body.get('name', '')
-        if not isinstance(identifier, str) or not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', identifier): raise ValueError('Identificador: até 64 letras minúsculas, números, hífen ou sublinhado')
+        identifier, name = normalize_site_id(body.get('site_id', '')), body.get('name', '')
         if not isinstance(name, str) or not 1 <= len(name.strip()) <= 100: raise ValueError('Informe um nome de até 100 caracteres')
         db.sites.update_one({'_id': identifier}, {'$set': {'name': name.strip()}, '$setOnInsert': {'site_id': identifier, 'created_at': utcnow(), 'is_demo': False}}, upsert=True)
         return clean(db.sites.find_one({'_id': identifier})), 200

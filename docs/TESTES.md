@@ -1,5 +1,13 @@
 # Verificar o projeto
 
+## Gráficos interativos — 23/11/2026
+
+A apresentação foi ajustada para linhas com marcadores, com **Por leitura** como escala principal (ordem de captura independente por local, espaçamento uniforme) e **Por horário** como alternativa temporal. A inspeção no navegador confirmou linhas conectadas, alternância das escalas, preservação dos horários reais no detalhe, zoom, legenda, toque e ausência de erro JavaScript. Os valores e estatísticas não foram alterados.
+
+Verificação no Edge com a aplicação Docker: três gráficos, zoom por botões e arraste, restauração, mostrar/ocultar séries pela legenda, valor exato por mouse, navegação por teclado, toque e largura móvel de 390 px. O período vazio desabilita os controles; zoom e legenda preservam as estatísticas do período. Não houve erro JavaScript nem alteração das leituras armazenadas. Capturas locais: `.local/verificacoes/chart-interactive-desktop.png` e `chart-interactive-mobile.png`.
+
+Na revisão manual, o usuário confirmou Docker/Nginx e persistência, acesso/perfis/logout, locais monitorados e a simulação aleatória. A espera real de quinze minutos para a expiração do token continua adiada. A apresentação atualizada dos gráficos deve ser conferida pelo grupo.
+
 ## Fotos pelo Drive e dashboard — 21/11/2026
 
 A atualização passou em **103 testes locais** e **13 requisições/testes no Bruno**. Os testes novos cobrem cifragem e não divulgação de credenciais, acesso exclusivo de operador, estado OAuth vinculado ao usuário e consumido uma única vez, validação de pasta, retomada, duplicações, EXIF obrigatório, limite de download e renovação de token interno sem perder a chave de idempotência.

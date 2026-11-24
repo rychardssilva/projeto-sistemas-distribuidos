@@ -136,11 +136,11 @@ Para adicionar novamente as 10 leituras de demonstração:
 docker compose run --rm simulator
 ```
 
-Atualize a página para ver os registros. É possível repetir o ciclo de limpeza e preenchimento. Apenas repetir o simulador sem limpar não duplica as mesmas leituras. Para execução sem a pergunta interativa, use `python scripts/clear_measurements.py --yes`.
+Atualize a página para ver os registros. É possível repetir o ciclo de limpeza e preenchimento. Repetir o simulador acrescenta mais dez leituras novas; ele não apaga as anteriores. Para execução sem a pergunta interativa, use `python scripts/clear_measurements.py --yes`.
 
-O cenário padrão tem 10 leituras em `estufa-01`, `estufa-02` e `estufa-03`, com horários variados ao longo da semana atual do Rio de Janeiro, de segunda a domingo. Os valores variam entre os registros; dias futuros fazem parte do cenário fictício. O comando envia tudo sem esperar os horários indicados. Para vincular uma foto, informe o local e o horário de uma leitura que aparece na tabela. Para fotos reaproveitadas, identifique a origem como reutilização no cenário.
+O cenário padrão tem 10 leituras em locais sorteados de `estufa-01` até `estufa-05`, com repetições por local, com horários variados ao longo da semana atual do Rio de Janeiro, de segunda a domingo. Os valores variam entre os registros; dias futuros fazem parte do cenário fictício. O comando envia tudo sem esperar os horários indicados. Para vincular uma foto, informe o local e o horário de uma leitura que aparece na tabela. Para fotos reaproveitadas, identifique a origem como reutilização no cenário.
 
-Uma nova execução na mesma semana, com a mesma semente e opções, não duplica as leituras. Na semana seguinte, gera outro conjunto; a limpeza é um comando separado. Use `docker compose run --rm simulator python -m simulator.run --preview` para visualizar o cenário sem gravar. Para fixar apenas uma estufa, acrescente `--site estufa-02`. Para um cenário de intervalo fixo, use `--start` com uma data ISO com fuso e `--interval` em segundos.
+Por padrão, cada execução gera um conjunto novo. Somente ao informar explicitamente `--seed 42`, a mesma semana e opções reproduzem as mesmas leituras sem duplicá-las; a limpeza é um comando separado. Use `docker compose run --rm simulator python -m simulator.run --preview` para visualizar o cenário sem gravar. Para fixar apenas uma estufa, acrescente `--site estufa-02`. Para um cenário de intervalo fixo, use `--start` com uma data ISO com fuso e `--interval` em segundos.
 
 Para fotografar agora, gere leituras contemporâneas:
 
@@ -226,7 +226,7 @@ O reconhecimento pode errar; a coleta física e o ensaio do grupo continuam nece
 
 ## Fotos do celular e dashboard
 
-Entre como operador e abra **Fotos do celular** para configurar o Google Drive, conectar a conta, escolher a pasta e definir o local das próximas fotos. Os locais reais podem ser cadastrados nessa página; as três estufas são exemplos da simulação. Depois, no celular, basta enviar o JPEG original para a pasta combinada. Não é necessário acessar o site pelo celular.
+Entre como operador e abra **Fotos do celular** para configurar o Google Drive, conectar a conta, escolher a pasta e definir o local das próximas fotos. Os locais reais podem ser cadastrados nessa página; as cinco estufas são exemplos da simulação. Depois, no celular, basta enviar o JPEG original para a pasta combinada. Não é necessário acessar o site pelo celular.
 
 A preparação inicial no Google Cloud é feita pelo responsável pelo grupo. Siga o [guia do Google Drive](docs/GOOGLE_DRIVE.md). O importador permanece pausado até ser configurado e ativado; ainda é necessário autorizar uma conta Google real.
 

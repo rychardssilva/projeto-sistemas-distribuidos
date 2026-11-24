@@ -73,7 +73,7 @@ O `-d` mantém os serviços em segundo plano. Fechar o terminal não os desliga.
 python scripts/bootstrap.py
 ```
 
-Prepara as contas iniciais, as três estufas e o armazenamento das fotos.
+Prepara as contas iniciais, as cinco estufas e o armazenamento das fotos.
 
 ### 3.5. Baixar e conferir os pesos do YOLOv8n
 
@@ -97,7 +97,7 @@ O worker fica em segundo plano, aguardando trabalhos de análise das fotografias
 docker compose run --rm simulator
 ```
 
-Gera **10 leituras**, distribuídas na semana atual entre Estufa 01, 02 e 03, com diferentes horários e valores.
+Gera **10 leituras**, distribuídas na semana atual entre Estufa 01 até Estufa 05, com diferentes horários e valores.
 
 ### 3.8. Abrir o sistema
 
@@ -140,7 +140,7 @@ Digite **LIMPAR** quando o programa pedir confirmação. Atualize a página no n
 docker compose run --rm simulator
 ```
 
-Atualize a página para ver os dados. Repetir o mesmo cenário na mesma semana não duplica os registros. Para repetir a demonstração de vazio para preenchido, limpe primeiro.
+Atualize a página para ver os dados. Cada execução acrescenta dez leituras novas e aleatórias; não substitui os registros existentes. Para repetir a demonstração de vazio para preenchido, limpe primeiro.
 
 O cenário pode incluir dias futuros da semana: são dados fictícios para desenvolvimento.
 
@@ -242,7 +242,7 @@ Não compartilhe `.env`, `.local`, bancos ou backups, pois podem conter credenci
 
 ## Fotos do celular e dashboard
 
-Entre como operador e abra **Fotos do celular** para configurar o Google Drive, conectar a conta, escolher a pasta e definir o local das próximas fotos. Os locais reais podem ser cadastrados nessa página; as três estufas são exemplos da simulação. Depois, no celular, basta enviar o JPEG original para a pasta combinada. Não é necessário acessar o site pelo celular.
+Entre como operador e abra **Fotos do celular** para configurar o Google Drive, conectar a conta, escolher a pasta e definir o local das próximas fotos. Os locais reais podem ser cadastrados nessa página; as cinco estufas são exemplos da simulação. Depois, no celular, basta enviar o JPEG original para a pasta combinada. Não é necessário acessar o site pelo celular.
 
 A preparação inicial no Google Cloud é feita pelo responsável pelo grupo. Siga o [guia do Google Drive](docs/GOOGLE_DRIVE.md). O importador permanece pausado até ser configurado e ativado; ainda é necessário autorizar uma conta Google real.
 

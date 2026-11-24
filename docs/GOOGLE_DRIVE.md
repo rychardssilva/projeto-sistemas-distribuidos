@@ -60,7 +60,9 @@ Referências oficiais: [OAuth para aplicações Web e acesso offline](https://de
 4. Selecione o local das próximas fotos.
 5. Marque **Ativar busca automática a cada 30 segundos** e salve o destino.
 
-Os locais Estufa 01, 02 e 03 são exemplos da simulação. No próprio programa, abra **Cadastrar ou renomear um local monitorado** e informe um identificador estável e um nome. Um exemplo seria identificador `horta-campus` e nome `Horta do campus`; use os nomes reais quando forem conhecidos. Cadastrar um local não cadastra nem modifica um sensor no InfluxDB.
+Os locais Estufa 01 até Estufa 05 são exemplos da simulação. No próprio programa, abra **Cadastrar ou renomear um local monitorado** e informe um identificador estável e um nome. Um exemplo seria identificador `horta-campus` e nome `Horta do campus`; use os nomes reais quando forem conhecidos. Cadastrar um local não cadastra nem modifica um sensor no InfluxDB.
+
+O identificador aceita uma entrada como `Campo 01`, convertida automaticamente para `campo-01`; maiúsculas e acentos também são ajustados. O nome para exibição continua `Campo 01`. Erros de cadastro aparecem na própria seção, mantendo os campos preenchidos. Para renomear, utilize o identificador já salvo e altere somente o nome para exibição.
 
 Os filtros, os envios e a dashboard passam a usar esse catálogo. Para dados reais, o identificador deve corresponder ao `site_map` da configuração InfluxDB. A estrutura dos sensores do professor ainda precisa ser confirmada; a imagem recebida não define sozinha esses identificadores.
 
@@ -105,6 +107,8 @@ A página **Visão geral** permite filtrar por período e local e mostra:
 - Mínima, média e máxima calculadas sobre o período completo.
 - Fotos recentes com indicação da associação e do processamento.
 
-O período inicial é a semana atual. O cenário simulado pode conter horários futuros, identificados como tal. Lacunas superiores a vinte minutos não são ligadas por linhas. Séries muito grandes são reduzidas para exibição, preservando extremos; as estatísticas usam todos os registros consultados, até o limite de 50 mil. Os gráficos rodam no navegador, sem depender de um CDN externo.
+O período inicial é a semana atual. O cenário simulado pode conter horários futuros, identificados como tal. A visualização principal **Por leitura** conecta os pontos de cada local em ordem de captura e com espaçamento uniforme; posições iguais de locais diferentes não representam necessariamente o mesmo horário. A opção **Por horário** usa a escala temporal real e deixa sem ligação as lacunas superiores a vinte minutos. Os horários exatos continuam disponíveis no detalhe de cada ponto. Séries muito grandes são reduzidas para exibição, preservando extremos; as estatísticas usam todos os registros consultados, até o limite de 50 mil. Os gráficos rodam no navegador, sem depender de um CDN externo.
 
 Alertas ambientais e notificações continuam adiados. A conexão com uma conta Google real e o ensaio com um celular precisam ser concluídos após o grupo fornecer seu cliente OAuth e autorizar a conta.
+
+Os gráficos possuem aproximação e afastamento, seleção de uma faixa por arraste e restauração do zoom. Os botões da legenda mostram ou ocultam cada série; isso também permite focar os dados de um local. Mouse, toque ou setas do teclado exibem o valor e o instante exatos de uma amostra, com local e sensor. Zoom e legenda afetam somente a visualização, sem modificar as estatísticas do filtro ou os registros armazenados.

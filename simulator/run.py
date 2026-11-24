@@ -1,6 +1,7 @@
 import argparse
 import math
 import random
+import secrets
 import time
 import uuid
 from datetime import datetime, time as clock_time, timedelta
@@ -14,25 +15,33 @@ from common.sites import SITES
 LOCAL_ZONE = ZoneInfo('America/Sao_Paulo')
 
 
-def weekly_readings(count=10, seed=42, site=None, now=None):
-    """Distribui um cenário sintético pela semana do Rio de Janeiro, de segunda a domingo."""
+def weekly_readings(count=10, seed=None, site=None, now=None):
+    """Sorteia um novo cenário semanal, com várias leituras por local para os gráficos."""
     today = (now or utcnow()).astimezone(LOCAL_ZONE).date()
     monday = today - timedelta(days=today.weekday())
+    if not 1 <= count <= 50000: raise ValueError('A quantidade deve estar entre 1 e 50000')
+    seed = secrets.randbits(128) if seed is None else seed
     rng = random.Random(seed)
-    days = (0, 0, 1, 2, 2, 3, 4, 4, 5, 6)
-    hours = (6, 16, 9, 7, 18, 12, 6, 20, 10, 17)
-    locations = list(SITES)
-    for n in range(count):
-        cycle, position = divmod(n, len(days))
-        location = site or locations[n % len(locations)]
-        at = datetime.combine(monday + timedelta(days=days[position]), clock_time(hours[position], rng.randrange(60), rng.randrange(60)), tzinfo=LOCAL_ZONE)
-        # Segundos adicionais distinguem amostras extras sem mudar a semana.
-        at += timedelta(seconds=cycle)
-        temperature = round(25 + 7*math.cos((at.hour-15)*math.pi/12) + rng.uniform(-1.5, 1.5), 2)
-        humidity = round(max(35, min(90, 112-2*temperature+rng.uniform(-8, 8))), 2)
-        pressure = round(rng.uniform(995, 1025), 2)
-        capture = str(uuid.uuid5(uuid.NAMESPACE_URL, f'bme280-week-v1/{seed}/{location}/{at.isoformat()}'))
-        yield {'site_id': location, 'sensor_id': 'bme280-simulado-'+location, 'captured_at': at.isoformat(), 'capture_id': capture, 'source': 'simulated_scenario', 'temperature_c': temperature, 'humidity_pct': humidity, 'pressure_hpa': pressure}
+    number = 1 if site or count < 4 else rng.randint(2, min(len(SITES), count//2))
+    locations = [site] if site else rng.sample(list(SITES), number)
+    # Pelo menos duas amostras por local quando a quantidade permite. Os excedentes são sorteados.
+    counts = [min(2, count)]*number
+    for _ in range(count-sum(counts)): counts[rng.randrange(number)] += 1
+    beginning = datetime.combine(monday, clock_time.min, tzinfo=LOCAL_ZONE)
+    rows = []
+    for location, quantity in zip(locations, counts):
+        # Um início aleatório em qualquer dia/horário; amostras próximas permitem desenhar curvas.
+        offsets = [0]
+        for _ in range(quantity-1): offsets.append(offsets[-1]+rng.randint(60, 900))
+        # Quantidades grandes usam instantes distintos distribuídos pela semana inteira.
+        if offsets[-1] >= 7*86400:
+            offsets = sorted(rng.sample(range(7*86400), quantity))
+        start = rng.randrange(7*86400-offsets[-1])
+        for offset in offsets:
+            at = beginning+timedelta(seconds=start+offset)
+            capture = str(uuid.uuid5(uuid.NAMESPACE_URL, f'bme280-week-v2/{seed}/{location}/{at.isoformat()}'))
+            rows.append({'site_id': location, 'sensor_id': 'bme280-simulado-'+location, 'captured_at': at.isoformat(), 'capture_id': capture, 'source': 'simulated_scenario', 'temperature_c': round(rng.uniform(16.5, 33.5), 2), 'humidity_pct': round(rng.uniform(35, 90), 2), 'pressure_hpa': round(rng.uniform(995, 1025), 2)})
+    yield from sorted(rows, key=lambda row: (row['captured_at'], row['site_id']))
 
 def scenario_capture(seed, site, at, interval):
     # Preserva as chaves do cenário padrão e separa cenários com cadências diferentes.
@@ -42,25 +51,26 @@ def scenario_capture(seed, site, at, interval):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--count', type=int, default=10)
-    p.add_argument('--seed', type=int, default=42)
+    p.add_argument('--seed', type=int, help='Opcional: fixa um cenário reproduzível; sem esta opção, cada execução gera dados novos.')
     p.add_argument('--interval', type=float, default=10)
     p.add_argument('--start', help='Início com fuso para um cenário de intervalo fixo; sem esta opção, usa a semana atual.')
     p.add_argument('--realtime', action='store_true')
-    p.add_argument('--site', choices=list(SITES), help='Fixa um local; o cenário semanal alterna as três estufas por padrão.')
+    p.add_argument('--site', choices=list(SITES), help='Fixa um local; por padrão, sorteia locais de estufa-01 até estufa-05, com repetições.')
     p.add_argument('--preview', action='store_true', help='Mostra os registros sem autenticar ou gravar no banco.')
     args = p.parse_args()
-    if args.count <= 0:
-        p.error('--count deve ser maior que zero')
+    if not 1 <= args.count <= 50000:
+        p.error('--count deve estar entre 1 e 50000')
     if not math.isfinite(args.interval) or args.interval <= 0:
         p.error('--interval deve ser finito e maior que zero')
     if args.realtime and args.start:
         p.error('--start não pode ser usado com --realtime')
     import os
     base = os.getenv('MEASUREMENTS_URL', 'http://measurements:8000')
-    rng = random.Random(args.seed)
+    seed = secrets.randbits(128) if args.seed is None else args.seed
+    rng = random.Random(seed)
     start = timestamp(args.start) if args.start else None
     pressure = 1013.25
-    weekly = list(weekly_readings(args.count, args.seed, args.site)) if not start and not args.realtime else None
+    weekly = list(weekly_readings(args.count, seed, args.site)) if not start and not args.realtime else None
     token = None if args.preview else service_token('simulator', 'measurements:write')
     for n in range(args.count):
         site = args.site or 'estufa-01'
@@ -68,7 +78,7 @@ def main():
             body = weekly[n]
         else:
             at = utcnow() if args.realtime else start+timedelta(seconds=n*args.interval)
-            capture = scenario_capture(args.seed, site, at, args.interval)
+            capture = scenario_capture(seed, site, at, args.interval)
             pressure = min(1030, max(990, pressure+rng.uniform(-0.05, 0.05)))
             body = {'site_id': site, 'sensor_id': 'bme280-simulado-01', 'captured_at': at.isoformat(), 'capture_id': capture, 'source': 'simulated' if args.realtime else 'simulated_scenario', 'temperature_c': round(rng.uniform(20, 30), 2), 'humidity_pct': round(rng.uniform(40, 80), 2), 'pressure_hpa': round(pressure, 2)}
         display_time = timestamp(body['captured_at']).astimezone(LOCAL_ZONE).strftime('%d/%m/%Y %H:%M:%S')

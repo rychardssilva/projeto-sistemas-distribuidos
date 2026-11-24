@@ -1,8 +1,9 @@
 import uuid
+from collections import Counter
 from datetime import datetime
 import pytest
 from common.domain import timestamp
-from simulator.run import scenario_capture, main, weekly_readings
+from simulator.run import scenario_capture, main, weekly_readings, LOCAL_ZONE
 
 
 def test_scenario_interval_keeps_default_and_separates_other_cadences():
@@ -25,25 +26,52 @@ def test_invalid_simulation_options_fail_before_network(monkeypatch, arguments):
 
 def test_weekly_scenario_varies_dates_sites_and_values():
     now = timestamp('2026-11-17T12:00:00-03:00')
-    rows = list(weekly_readings(now=now))
+    rows = list(weekly_readings(seed=42, now=now))
     assert len(rows) == 10
-    assert {r['site_id'] for r in rows} == {'estufa-01', 'estufa-02', 'estufa-03'}
+    counts = Counter(r['site_id'] for r in rows)
+    assert 2 <= len(counts) <= 5 and min(counts.values()) >= 2
+    assert set(counts) <= {f'estufa-{n:02d}' for n in range(1, 6)}
     dates = [datetime.fromisoformat(r['captured_at']) for r in rows]
-    assert {date.day for date in dates} == set(range(16, 23))
+    assert all(16 <= date.day <= 22 and date.month == 11 and date.year == 2026 for date in dates)
     assert all(date.utcoffset().total_seconds() == -10800 for date in dates)
-    assert len({date.hour for date in dates}) >= 7
-    assert max(r['temperature_c'] for r in rows)-min(r['temperature_c'] for r in rows) > 8
-    assert max(r['humidity_pct'] for r in rows)-min(r['humidity_pct'] for r in rows) > 12
-    assert max(r['pressure_hpa'] for r in rows)-min(r['pressure_hpa'] for r in rows) > 10
+    assert all(16.5 <= r['temperature_c'] <= 33.5 and 35 <= r['humidity_pct'] <= 90 and 995 <= r['pressure_hpa'] <= 1025 for r in rows)
     assert len({r['capture_id'] for r in rows}) == 10
-    assert rows == list(weekly_readings(now=now))
+    assert rows == list(weekly_readings(seed=42, now=now))
     assert {r['capture_id'] for r in rows}.isdisjoint(r['capture_id'] for r in weekly_readings(now=timestamp('2026-11-23T12:00:00-03:00')))
 
 
 def test_week_uses_sao_paulo_calendar_and_can_fix_site():
     rows = list(weekly_readings(site='estufa-02', now=timestamp('2026-11-16T01:00:00+00:00')))
     assert {r['site_id'] for r in rows} == {'estufa-02'}
-    assert {timestamp(r['captured_at']).day for r in rows} == set(range(9, 16))
+    assert all(9 <= timestamp(r['captured_at']).astimezone(LOCAL_ZONE).day <= 15 for r in rows)
+
+
+def test_default_runs_generate_distinct_values_times_and_capture_ids():
+    now = timestamp('2026-11-23T12:00:00-03:00')
+    first, second = list(weekly_readings(now=now)), list(weekly_readings(now=now))
+    assert first != second
+    assert {r['capture_id'] for r in first}.isdisjoint(r['capture_id'] for r in second)
+    assert [r['captured_at'] for r in first] != [r['captured_at'] for r in second]
+    assert [r['temperature_c'] for r in first] != [r['temperature_c'] for r in second]
+
+
+def test_random_scenarios_cover_five_locations_and_have_connected_chart_points():
+    seen = set()
+    for seed in range(40):
+        rows = list(weekly_readings(seed=seed, now=timestamp('2026-11-23T12:00:00-03:00')))
+        for site in {row['site_id'] for row in rows}:
+            seen.add(site)
+            dates = sorted(timestamp(row['captured_at']) for row in rows if row['site_id'] == site)
+            assert len(dates) >= 2
+            assert all(60 <= (b-a).total_seconds() <= 900 for a, b in zip(dates, dates[1:]))
+    assert seen == {f'estufa-{n:02d}' for n in range(1, 6)}
+
+
+@pytest.mark.parametrize('count', [1, 2, 3, 4, 10, 25])
+def test_count_and_calendar_across_year_boundary(count):
+    rows = list(weekly_readings(count=count, seed=73, now=timestamp('2027-01-01T12:00:00-03:00')))
+    assert len(rows) == count
+    assert all('2026-12-28' <= row['captured_at'][:10] <= '2027-01-03' for row in rows)
 
 
 def test_default_command_sends_ten_readings_and_preview_is_read_only(monkeypatch):
@@ -55,7 +83,10 @@ def test_default_command_sends_ten_readings_and_preview_is_read_only(monkeypatch
     main()
     assert posted.call_count == 10
     rows = [call.kwargs['json'] for call in posted.call_args_list]
-    assert len({row['site_id'] for row in rows}) == 3
+    assert 2 <= len({row['site_id'] for row in rows}) <= 5
+    posted.reset_mock()
+    main()
+    assert {row['capture_id'] for row in rows}.isdisjoint(call.kwargs['json']['capture_id'] for call in posted.call_args_list)
     monkeypatch.setattr('sys.argv', ['simulator', '--preview'])
     monkeypatch.setattr('simulator.run.service_token', lambda *args: pytest.fail('Prévia não deve autenticar'))
     posted.reset_mock()

@@ -21,7 +21,7 @@ docker compose run --rm simulator
 Start-Process "http://127.0.0.1:8080"
 ```
 
-O simulador gera 10 leituras distribuídas pela semana atual do Rio de Janeiro (segunda a domingo), em horários variados e nos locais `estufa-01`, `estufa-02` e `estufa-03`. Inclui dias futuros como cenário fictício; não são medições reais. Repetir o comando na mesma semana não duplica o cenário. Os valores são demonstrativos, sem calibração física. Para fotografar com leituras contemporâneas:
+O simulador gera 10 leituras distribuídas pela semana atual do Rio de Janeiro (segunda a domingo), em horários variados e em locais sorteados de `estufa-01` até `estufa-05`, com pelo menos duas leituras por local. Inclui dias futuros como cenário fictício; não são medições reais. Cada execução gera e acrescenta dez leituras novas, com locais, horários e valores sorteados novamente. Os valores são demonstrativos, sem calibração física. Para fotografar com leituras contemporâneas:
 
 ```powershell
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
@@ -63,7 +63,7 @@ Código próprio AGPL-3.0-or-later, com auxílio de OpenAI Codex. Repositório p
 
 ## Fotos do celular e dashboard
 
-Entre como operador e abra **Fotos do celular** para configurar o Google Drive, conectar a conta, escolher a pasta e definir o local das próximas fotos. Os locais reais podem ser cadastrados nessa página; as três estufas são exemplos da simulação. Depois, no celular, basta enviar o JPEG original para a pasta combinada. Não é necessário acessar o site pelo celular.
+Entre como operador e abra **Fotos do celular** para configurar o Google Drive, conectar a conta, escolher a pasta e definir o local das próximas fotos. Os locais reais podem ser cadastrados nessa página; as cinco estufas são exemplos da simulação. Depois, no celular, basta enviar o JPEG original para a pasta combinada. Não é necessário acessar o site pelo celular.
 
 A preparação inicial no Google Cloud é feita pelo responsável pelo grupo. Siga o [guia do Google Drive](docs/GOOGLE_DRIVE.md). O importador permanece pausado até ser configurado e ativado; ainda é necessário autorizar uma conta Google real.
 

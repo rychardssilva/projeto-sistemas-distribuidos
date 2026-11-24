@@ -15,7 +15,7 @@ from flask import g, redirect, render_template, request, session, Response, flas
 from common.domain import timestamp, utcnow
 from common.http import APIError, app_base
 from common.sessions import SQLiteSessions
-from common.sites import SITES
+from common.sites import SITES, normalize_site_id
 from common.ocr import recognized_text
 from common.vision import TARGET_CLASSES
 
@@ -66,6 +66,8 @@ def create_app():
     def csrf():
         session.setdefault('csrf', secrets.token_urlsafe(32))
         if request.method == 'POST' and not hmac.compare_digest(session['csrf'], request.form.get('csrf', '')):
+            if request.path == '/sites' and session.get('expires', 0) > time.time():
+                return drive_page(site_form={'site_id': request.form.get('site_id', ''), 'name': request.form.get('name', '')}, site_error='O formulário expirou. Confira os dados e clique em Salvar local novamente.', status=400)
             raise APIError(400, 'csrf_invalid', 'Formulário expirado. Recarregue a página.')
     @app.context_processor
     def context():
@@ -157,9 +159,22 @@ def create_app():
         return render_template('dashboard.html', summary=summary, images=images, filters=filters)
     @app.get('/drive')
     def drive():
-        cfg = call('media', '/drive/config').json()
-        history = call('media', '/drive/items', params={'limit': 20, 'offset': request.args.get('offset', 0)}).json()
-        return render_template('drive.html', config=cfg, history=history)
+        saved = session.pop('site_saved', None)
+        return drive_page(site_form=saved, site_saved=bool(saved))
+    def drive_page(site_form=None, site_error=None, site_saved=False, status=200):
+        cfg = {'configured': False, 'connected': False, 'enabled': False, 'folder_id': '', 'site_id': '', 'folder_name': '', 'last_check_at': None, 'last_error': None, 'redirect_uri': public.rstrip('/')+'/drive/callback'}
+        history = {'items': [], 'total': 0, 'limit': 20, 'offset': 0}
+        try: cfg = call('media', '/drive/config').json()
+        except APIError as exc:
+            if exc.status in (401, 403): raise
+            cfg['unavailable'] = True
+        except requests.RequestException: cfg['unavailable'] = True
+        try: history = call('media', '/drive/items', params={'limit': 20, 'offset': request.args.get('offset', 0)}).json()
+        except APIError as exc:
+            if exc.status in (401, 403): raise
+            history['unavailable'] = True
+        except requests.RequestException: history['unavailable'] = True
+        return render_template('drive.html', config=cfg, history=history, site_form=site_form or {}, site_error=site_error, site_saved=site_saved), status
     @app.post('/drive/credentials')
     def drive_credentials():
         upload = request.files.get('oauth_client')
@@ -198,9 +213,21 @@ def create_app():
         return redirect('/drive')
     @app.post('/sites')
     def save_site():
-        call('measurements', '/sites', method='POST', json={'site_id': request.form.get('site_id', ''), 'name': request.form.get('name', '')})
-        flash('Local monitorado salvo. Vincule-o à pasta de entrada.')
-        return redirect('/drive')
+        values = {'site_id': request.form.get('site_id', ''), 'name': request.form.get('name', '')}
+        try:
+            identifier = normalize_site_id(values['site_id'])
+            name = values['name'].strip()
+            if not 1 <= len(name) <= 100: raise ValueError('Informe um nome para exibição de até 100 caracteres.')
+            call('measurements', '/sites', method='POST', json={'site_id': identifier, 'name': name})
+        except ValueError as exc:
+            return drive_page(site_form=values, site_error=str(exc), status=400)
+        except APIError as exc:
+            if exc.status in (401, 403): raise
+            return drive_page(site_form=values, site_error=exc.message, status=exc.status)
+        except requests.RequestException:
+            return drive_page(site_form=values, site_error='Não foi possível salvar o local agora. Seus dados foram mantidos; tente novamente.', status=503)
+        session['site_saved'] = {'site_id': identifier, 'name': name}
+        return redirect('/drive#site-form')
     @app.get('/readings')
     def readings():
         filters, query = period_query(request.args)

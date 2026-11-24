@@ -8,15 +8,19 @@
   <div class="stat"><span>Fotografias</span><strong>{{ images.total }}</strong><small>Capturadas no período selecionado</small></div>
   <div class="stat latest-stat"><span>Última leitura no período</span><strong class="date-value">{{ summary.latest.captured_at|localtime if summary.latest else 'Sem leitura' }}</strong><small>{{ summary.latest.captured_at|age if summary.latest else 'Escolha outro período ou local' }}</small></div>
 </div>
-<div class="row"><div><h2>Evolução das condições ambientais</h2><p class="small muted">Cada linha representa um local e sensor. Passe sobre um ponto para consultar os valores. Lacunas maiores que vinte minutos ficam sem ligação.</p></div></div>
+<div class="row"><div><h2>Evolução das condições ambientais</h2><p class="small muted">As linhas conectam as leituras de cada local na ordem em que foram capturadas. Passe o mouse ou toque para ver a data e o valor. Para comparar os instantes reais, selecione “Por horário”.</p></div></div>
 <div class="environment-charts">
 {% for field, title, unit in [('temperature_c','Temperatura do ar','°C'), ('humidity_pct','Umidade relativa','%'), ('pressure_hpa','Pressão atmosférica','hPa')] %}
 {% set metric = summary.metrics.get(field, {}) %}
 <section class="card chart-card">
   <div class="row"><h2>{{ title }}</h2><span class="badge">{{ unit }}</span></div>
-  <div class="chart-summary"><span>Mínima <strong>{{ metric.get('min') if metric.get('min') is not none else '—' }}</strong></span><span>Média <strong>{{ metric.get('mean') if metric.get('mean') is not none else '—' }}</strong></span><span>Máxima <strong>{{ metric.get('max') if metric.get('max') is not none else '—' }}</strong></span></div>
+  <div class="chart-modes" aria-label="Escala de {{ title }}"><button type="button" data-chart-mode="sequence" aria-pressed="true" disabled>Por leitura</button><button type="button" data-chart-mode="time" aria-pressed="false" disabled>Por horário</button></div>
+  <div class="chart-summary">{% for key,label in [('min','Mínima'),('mean','Média'),('max','Máxima')] %}<span>{{ label }} no período<strong>{{ ('%.2f'|format(metric.get(key)))|replace('.',',') if metric.get(key) is not none else '—' }} <small>{{ unit }}</small></strong></span>{% endfor %}</div>
+  <div class="chart-toolbar" aria-label="Controles de {{ title }}"><button type="button" data-chart-action="in" aria-label="Aproximar {{ title }}" disabled>＋ Aproximar</button><button type="button" data-chart-action="out" aria-label="Afastar {{ title }}" disabled>− Afastar</button><button type="button" data-chart-action="reset" disabled>Restaurar zoom</button><button type="button" data-chart-action="all" disabled>Exibir todos os locais</button></div>
   <div class="chart" data-field="{{ field }}" data-title="{{ title }}" data-unit="{{ unit }}"><p class="muted">Nenhuma leitura disponível para este gráfico.</p></div>
   <div class="chart-legend" data-legend="{{ field }}"></div>
+  <p class="chart-caption small muted" aria-live="polite">As estatísticas acima consideram o período completo.</p>
+  <p class="chart-stat-note">Zoom e legenda alteram somente o gráfico; as estatísticas consideram todo o filtro selecionado.</p>
 </section>
 {% endfor %}
 </div>

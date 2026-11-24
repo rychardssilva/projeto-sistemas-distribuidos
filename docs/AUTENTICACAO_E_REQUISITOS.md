@@ -22,7 +22,7 @@ O BME280 mede três grandezas, representadas no projeto assim:
 | Umidade relativa do ar | `humidity_pct` | Porcentagem, % |
 | Pressão atmosférica absoluta | `pressure_hpa` | Hectopascal, hPa |
 
-As leituras desta entrega são **simuladas**. O cenário semanal gera 10 registros em três estufas, de segunda a domingo da semana atual do Rio de Janeiro, com temperatura aproximadamente entre 16,5 e 33,5 °C, umidade de 35 a 90% e pressão de 995 a 1025 hPa. Inclui dias futuros como cenário fictício. Os modos de intervalo fixo e tempo real mantêm temperatura de 20 a 30 °C, umidade de 40 a 80% e pressão entre 990 e 1030 hPa. São valores demonstrativos, sem calibração ou integração com sensor físico.
+As leituras desta entrega são **simuladas**. O cenário semanal gera 10 registros em locais sorteados entre estufa-01 e estufa-05, de segunda a domingo da semana atual do Rio de Janeiro, com temperatura aproximadamente entre 16,5 e 33,5 °C, umidade de 35 a 90% e pressão de 995 a 1025 hPa. Inclui dias futuros como cenário fictício. Os modos de intervalo fixo e tempo real mantêm temperatura de 20 a 30 °C, umidade de 40 a 80% e pressão entre 990 e 1030 hPa. São valores demonstrativos, sem calibração ou integração com sensor físico.
 
 ## 2. Checklist do que foi pedido
 
