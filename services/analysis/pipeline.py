@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 from common.vision import TARGET_CLASSES
 from common.ocr import recognized_text
-from services.analysis.ocr_engine import read_object, deduplicate
+from services.analysis.ocr_engine import read_object, read_scene, deduplicate
 
 
 class Pipeline:
@@ -31,14 +31,21 @@ class Pipeline:
             left, top = max(0, math.floor(x1)), max(0, math.floor(y1))
             right, bottom = min(image.width, math.ceil(x2)), min(image.height, math.ceil(y2))
             if right <= left or bottom <= top: continue
-            if time.monotonic()-start >= 90: break
-            selected, executed = read_object(image.crop((left, top, right, bottom)), start+90)
+            if time.monotonic()-start >= 60: break
+            selected, executed = read_object(image.crop((left, top, right, bottom)), start+60)
             calls += executed
             regions += 1
             for word in selected:
                 x1,y1,x2,y2 = word['box']
                 words.append({**word,'box':[max(left,min(right,left+x1)),max(top,min(bottom,top+y1)),max(left,min(right,left+x2)),max(top,min(bottom,top+y2))]})
         words = deduplicate(words)
+        target_regions=regions
+        mode='target_regions'
+        scene_regions=0
+        if not recognized_text(words) and time.monotonic()-start<89:
+            # Preserva a prioridade dos objetos e só amplia a busca quando faltou texto.
+            words,executed,scene_regions=read_scene(image,min(start+90,time.monotonic()+35))
+            calls+=executed;regions+=scene_regions;mode='scene_fallback'
         raw = ' '.join(word['text'] for word in words)
         text = recognized_text(words)
-        return {'ocr': {'raw': raw, 'normalized': text, 'state': 'texto reconhecido' if text else 'sem texto reconhecido'}, 'ocr_executed': calls > 0, 'ocr_regions': regions, 'ocr_attempts': calls, 'ocr_words': words, 'detections': detections, 'image_size': list(image.size), 'duration_seconds': round(time.monotonic()-start, 3), 'versions': self.versions, 'confidence_threshold': self.conf}
+        return {'ocr': {'raw': raw, 'normalized': text, 'state': 'texto reconhecido' if text else 'sem texto reconhecido'}, 'ocr_mode':mode, 'ocr_executed': calls > 0, 'ocr_regions': regions, 'ocr_target_regions':target_regions, 'ocr_scene_regions':scene_regions, 'ocr_attempts': calls, 'ocr_words': words, 'detections': detections, 'image_size': list(image.size), 'duration_seconds': round(time.monotonic()-start, 3), 'versions': self.versions, 'confidence_threshold': self.conf}

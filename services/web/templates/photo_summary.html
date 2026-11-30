@@ -11,8 +11,8 @@
 {% if photo.analysis_unavailable %}<p class="small">Análise temporariamente indisponível.</p>
 {% elif photo.analysis %}
 <p class="photo-analysis-status">Análise: {{ {'queued':'Na fila','running':'Processando','succeeded':'Concluída','failed':'Falhou'}.get(photo.analysis.status,photo.analysis.status) }}</p>
-{% if photo.analysis.result %}{% set text = photo.analysis.result|ocr_text %}{% if text %}
-<div class="photo-ocr"><span>Texto reconhecido</span><p>{{ text }}</p></div>
+{% if photo.analysis.result %}{% set text = photo.analysis|display_ocr %}{% if text or photo.analysis.ocr_review %}
+<div class="photo-ocr"><span>{{ 'Texto revisado por operador' if photo.analysis.ocr_review else 'Texto reconhecido' }}</span><p>{{ text or 'Nenhum texto após revisão.' }}</p></div>
 {% endif %}{% endif %}
 {% else %}<p class="small">Análise aguardando processamento.</p>{% endif %}
 </div>

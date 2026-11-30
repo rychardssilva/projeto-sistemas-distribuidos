@@ -11,6 +11,31 @@ O banco das leituras é **nosso InfluxDB 2 OSS**. Não é obrigatório existir b
 
 Os modos são alternativas. Escolha um para evitar tratar o mesmo sensor como duas fontes. Não é necessário receber dados por todos ao mesmo tempo.
 
+## Escolher entre as duas direções na apresentação
+
+**Versão A — a VPS envia:** se ela envia JSON, execute `python -m scripts.configure_sensor --mode http`. Se escreve usando o Client do InfluxDB, execute `python -m scripts.configure_sensor --mode influx-write`. Siga as seções abaixo para iniciar a entrada e disponibilizar um endereço de rede ou túnel. A credencial é nossa, de recebimento/escrita, e o local padrão deve ser o mesmo escolhido para as fotos.
+
+**Versão B — nosso programa busca:** se o IP disponibiliza InfluxDB 2 para leitura, execute `python -m scripts.configure_vps --prepare-only`. O assistente pede endereço, organização, bucket, measurement, campos, unidade da pressão, local/sensor padrão e token de leitura remoto. Confira com `python -m scripts.presentation_check`; depois ative com `python -m scripts.configure_vps --activate` e mantenha `sensor-collector` iniciado. A preparação não inventa leituras nem modifica o banco remoto.
+
+Configurar HTTP/MQTT desativa a consulta remota; ativar a consulta remota pausa HTTP/MQTT; escrita direta faz o coletor consultar apenas nosso bucket de entrada. Não mantenha publicadores enviando para uma entrada antiga depois de trocar o modo: encerre o publicador/túnel e desligue `sensor-entry` quando não precisar receber escritas. As leituras já guardadas são preservadas.
+
+Em ambos os caminhos, rode `python -m scripts.presentation_check` e confira a primeira leitura. “PENDENTE” significa que ainda não há dado suficiente para validar; não é sucesso de ponta a ponta. Não execute os assistentes com endereços ou tokens inventados para apenas testar o menu.
+
+## Como interpretar Client, HTTP e IP acessível
+
+Client do InfluxDB é uma biblioteca; não informa sozinho a direção da conexão. Pode ser usado pelo programa da VPS para escrever no nosso InfluxDB ou por um programa para consultar um banco remoto. HTTP também pode significar nossa API JSON, a API de escrita InfluxDB ou a API de consulta Flux. Um IP acessível não garante que o caminho inverso, da VPS para nosso computador, esteja aberto.
+
+| Situação confirmada na hora | Modo e credencial |
+|---|---|
+| A VPS usa o Client ou HTTP para escrever no **nosso InfluxDB** | `influx-write`: fornecemos URL acessível, organização, bucket de entrada e token nosso somente de escrita. |
+| A VPS envia JSON para **nossa API** | `http`: fornecemos URL `/sensor/readings` e nossa chave técnica Bearer. |
+| O IP expõe um **InfluxDB remoto para consulta** | `influx-pull`: recebemos URL, organização, bucket e token remoto somente de leitura. |
+| O IP expõe um **broker MQTT** | `mqtt`: recebemos host, porta, tópico e credenciais de assinatura. |
+
+Todos os modos terminam no nosso bucket `leituras`. Não entregue o token administrativo do nosso banco. Para o Client escrever, configure o Write API do InfluxDB 2 com URL base da entrada (porta 8088 ou túnel), organização, bucket e token fornecidos; a entrada encaminha `POST /api/v2/write`. Não oferece APIs administrativas nem consultas. O Client pode usar escrita em lote; confirme o flush/close do escritor para não deixar dados apenas na memória do publicador.
+
+Se for uma API HTTP remota que apenas devolve JSON, não confunda com envio JSON à nossa API: será necessário conhecer o endpoint, autenticação e formato antes de preparar um coletor específico. Não presumimos compatibilidade com qualquer API desconhecida.
+
 ## Preparar antes
 
 Com a instalação normal preparada e o Docker aberto:

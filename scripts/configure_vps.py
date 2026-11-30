@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from integrations.influxdb import validate_config
+from common.sites import normalize_site_id
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -49,6 +50,13 @@ def main():
     config.setdefault('default_site', 'demonstracao')
     config.setdefault('default_sensor', 'sensor-demonstracao')
     config.setdefault('site_map', {})
+    for field in ('temperature_c','humidity_pct','pressure_hpa'):
+        current=config['fields'][field]
+        config['fields'][field]=input(f'Nome do campo {field} [{current}]: ').strip() or current
+    current=config.get('pressure_unit','Pa')
+    config['pressure_unit']=input(f'Unidade da pressão: Pa ou hPa [{current}]: ').strip() or current
+    config['default_site']=normalize_site_id(input(f'Local padrão sem tag [{config["default_site"]}]: ').strip() or config['default_site'])
+    config['default_sensor']=input(f'Sensor padrão sem tag [{config["default_sensor"]}]: ').strip() or config['default_sensor']
     config['enabled'] = not args.prepare_only
     config['view'] = 'all' if args.prepare_only else 'real'
     validate_config(config)

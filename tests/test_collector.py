@@ -1,9 +1,30 @@
 import json
+from pathlib import Path
 from unittest.mock import Mock
 import pytest
 from common.domain import timestamp
 from integrations import sensor_collector as collector
 from integrations.influxdb import parse_readings
+
+
+def test_example_matches_professor_screen_and_preserves_capture_time():
+    config=json.loads((Path(__file__).resolve().parents[1]/'infra/influx.example.json').read_text(encoding='utf-8'))
+    assert (config['bucket'],config['measurement'])==('horticultura','measurements')
+    assert config['fields']=={'temperature_c':'temperature','humidity_pct':'humidity','pressure_hpa':'pressure'}
+    csv=',result,table,_time,_value,_field\n'
+    for field,value in [('temperature',25),('humidity',60),('pressure',101325)]:
+        csv+=f',_result,0,2026-11-30T11:00:00-03:00,{value},{field}\n'
+    rows=parse_readings(csv,config)
+    row=rows[0]
+    assert len(rows)==1 and row['site_id']==config['default_site']
+    assert row['sensor_id']==config['default_sensor'] and 'rssi' not in row
+    assert timestamp(row['captured_at'])==timestamp('2026-11-30T14:00:00Z')
+    assert row['pressure_hpa']==1013.25
+    from common.domain import correlate
+    measurement={**row,'measurement_id':row['capture_id'],'meta':{'site_id':row['site_id']}}
+    photo_time=timestamp('2026-11-30T14:05:00Z')
+    assert correlate([measurement],row['site_id'],photo_time)['measurement']
+    assert not correlate([measurement],'outro-local',photo_time)['measurement']
 
 
 @pytest.fixture

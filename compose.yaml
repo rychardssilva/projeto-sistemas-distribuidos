@@ -168,7 +168,7 @@ services:
       <<: *auth-url
       ANALYSIS_SECRET: ${ANALYSIS_SECRET}
       MONGO_URI: mongodb://analysis:${ANALYSIS_DB_PASSWORD}@mongodb:27017/analysis
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v6}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-enhanced-ocr-v8}
     depends_on:
       mongodb: {condition: service_healthy}
   analysis-worker:
@@ -186,7 +186,7 @@ services:
       <<: *auth-url
       WORKER_SECRET: ${WORKER_SECRET}
       MONGO_URI: mongodb://analysis:${ANALYSIS_DB_PASSWORD}@mongodb:27017/analysis
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v6}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-enhanced-ocr-v8}
       YOLO_CONFIDENCE: ${YOLO_CONFIDENCE:-0.25}
       YOLO_MODEL: /models/yolov8n.pt
     volumes: [models:/models]
@@ -208,7 +208,7 @@ services:
       WEB_SECRET: ${WEB_SECRET}
       WEB_CLIENT_SECRET: ${WEB_CLIENT_SECRET}
       PUBLIC_URL: ${PUBLIC_URL}
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v6}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-enhanced-ocr-v8}
     volumes: [web:/data]
   nginx:
     image: nginx:1.28.0-alpine

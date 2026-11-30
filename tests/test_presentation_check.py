@@ -122,6 +122,52 @@ def test_preparation_activation_and_pause_preserve_credentials(tmp_path,monkeypa
 
 def test_phone_input_accepts_brazilian_or_iso_date():
     assert timestamp(command.phone_instant('29/11/2026 12:00:00'))==NOW
+
+
+def test_remote_setup_accepts_field_units_and_default_site_without_starting(tmp_path,monkeypatch,setup,capsys):
+    config,_,_,_=setup
+    directory=tmp_path/'.local';directory.mkdir()
+    path=directory/'influx.json';path.write_text(json.dumps(config))
+    monkeypatch.setattr(configure_vps,'ROOT',tmp_path)
+    def answer(prompt):
+        for label,value in [('Nome do campo temperature_c','temperature'),('Nome do campo humidity_pct','humidity'),('Nome do campo pressure_hpa','pressure'),('Unidade da pressão','hPa'),('Local padrão','Campo 01'),('Sensor padrão','bme280')]:
+            if prompt.startswith(label):return value
+        return ''
+    monkeypatch.setattr('builtins.input',answer)
+    monkeypatch.setattr(configure_vps.getpass,'getpass',lambda prompt:'token-privado')
+    monkeypatch.setattr('sys.argv',['configure_vps','--prepare-only']);configure_vps.main()
+    result=json.loads(path.read_text())
+    assert result['fields']=={'temperature_c':'temperature','humidity_pct':'humidity','pressure_hpa':'pressure'}
+    assert result['pressure_unit']=='hPa' and result['default_site']=='campo-01' and result['default_sensor']=='bme280'
+    assert not result['enabled'] and result['view']=='all'
+    assert 'token-privado' not in capsys.readouterr().out
+
+
+def test_switch_receive_fetch_receive_preserves_credentials(tmp_path,monkeypatch,setup):
+    from scripts import configure_sensor
+    config,_,_,_=setup
+    directory=tmp_path/'.local';directory.mkdir()
+    influx_path=directory/'influx.json';influx_path.write_text(json.dumps(config))
+    env=tmp_path/'.env';env.write_text('AUTH_SECRET=preservar\n')
+    monkeypatch.setattr(configure_vps,'ROOT',tmp_path)
+    monkeypatch.setattr(configure_sensor,'ROOT',tmp_path)
+    monkeypatch.setattr('builtins.input',lambda prompt:'')
+    monkeypatch.setattr(configure_vps.getpass,'getpass',lambda prompt:'token-de-leitura-externo')
+    monkeypatch.setattr('sys.argv',['configure_sensor','--mode','http']);configure_sensor.main()
+    receiver_token=(directory/'sensor-token').read_text()
+    assert json.loads((directory/'sensor.json').read_text())['enabled']
+    assert not json.loads(influx_path.read_text())['enabled']
+    monkeypatch.setattr('sys.argv',['configure_vps','--prepare-only']);configure_vps.main()
+    assert not json.loads((directory/'sensor.json').read_text())['enabled']
+    monkeypatch.setattr('sys.argv',['configure_vps','--activate']);configure_vps.main()
+    assert json.loads(influx_path.read_text())['enabled']
+    assert not json.loads((directory/'sensor.json').read_text())['enabled']
+    monkeypatch.setattr('sys.argv',['configure_sensor','--mode','http']);configure_sensor.main()
+    assert json.loads((directory/'sensor.json').read_text())['enabled']
+    assert not json.loads(influx_path.read_text())['enabled']
+    assert (directory/'sensor-token').read_text()==receiver_token
+    assert (directory/'influx-token').read_text()=='token-de-leitura-externo'
+    assert env.read_text()=='AUTH_SECRET=preservar\n'
     assert timestamp(command.phone_instant('2026-11-29T12:00:00-03:00'))==NOW
 
 

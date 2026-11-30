@@ -56,6 +56,6 @@ def test_pending_analysis_refreshes_even_with_a_matching_measurement(tmp_path,mo
     monkeypatch.setattr(web.requests,'request',backend)
     response=client.get('/images/photo')
     assert response.status_code==200
-    assert 'http-equiv="refresh" content="5"' in response.text
+    assert 'detail.js' in response.text and 'data-refresh-seconds="5"' in response.text
     assert 'A análise é automática' in response.text
     assert 'Solicitar análise</button>' not in response.text

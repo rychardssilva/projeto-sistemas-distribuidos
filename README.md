@@ -1,6 +1,6 @@
 # Observatório Ambiental — Sistemas Distribuídos
 
-Aplicação acadêmica Python para relacionar fotos de cenas e condições ambientais de plantas pelo local e horário. Simula as três grandezas do BME280: temperatura do ar (°C), umidade relativa (%) e pressão atmosférica (hPa). YOLOv8n detecta copos, vasos e vasos com planta; Tesseract 5.5.4 lê texto somente nos recortes desses objetos. Fotos próprias usam a data EXIF da câmera.
+Aplicação acadêmica Python para relacionar fotos de cenas e condições ambientais de plantas pelo local e horário. Simula as três grandezas do BME280: temperatura do ar (°C), umidade relativa (%) e pressão atmosférica (hPa). YOLOv8n detecta copos, vasos e vasos com planta; Tesseract 5.5.4 prioriza os recortes desses objetos e, quando não encontra texto legível, tenta a imagem inteira e recortes gerais. Fotos próprias usam a data EXIF da câmera.
 
 Comece pelo [LEIA-ME](LEIA-ME.md). A [especificação atual](docs/MONITORAMENTO_AMBIENTAL.md) explica unidades, contratos, compatibilidade e atualização de uma instalação existente.
 
@@ -38,7 +38,7 @@ docker compose up -d
 docker compose stop
 ```
 
-Não use `down -v` para desligar: remove volumes. O nome técnico `sd-vasos` é preservado para manter dados de instalações anteriores. Em `.env` existente, use `PIPELINE_VERSION=scene-yolov8n-target-ocr-v6` antes de reconstruir/reiniciar API e worker. A interface informa pressão não registrada em leituras antigas.
+Não use `down -v` para desligar: remove volumes. O nome técnico `sd-vasos` é preservado para manter dados de instalações anteriores. Em `.env` existente, use `PIPELINE_VERSION=scene-yolov8n-enhanced-ocr-v8` antes de reconstruir/reiniciar API e worker. A interface informa pressão não registrada em leituras antigas.
 
 Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho local](docs/ESPELHO_DO_BANCO.md) atualiza automaticamente. Não compartilhe `.env`, `.local`, bancos ou backups.
 

@@ -14,7 +14,7 @@ As leituras são armazenadas em nosso InfluxDB 2. A [conexão do sensor](CONEXAO
 2. Gerar leituras do simulador, com `site_id`, sensor, horário com fuso e as três grandezas.
 3. Enviar foto original do mesmo local com captura EXIF; imagens de teste sem EXIF usam horário de cenário explicitamente identificado.
 4. Associar a medição mais próxima do mesmo local em até 600 segundos (dez minutos); `capture_id` compartilhado tem prioridade somente dentro da janela.
-5. Detectar cup, vase e potted plant com YOLOv8n; executar Tesseract 5.5.4 somente nos recortes desses objetos.
+5. Detectar cup, vase e potted plant com YOLOv8n; priorizar Tesseract 5.5.4 nos recortes desses objetos e tentar leitura geral da imagem quando não houver texto legível.
 6. Consultar imagem, caixas, pontuações, texto reconhecido e condições ambientais da ocasião.
 
 O processamento procura copo, vaso ou vaso com planta. Texto escrito no objeto é opcional. OCR vazio e ausência de detecção podem ser resultados válidos. YOLO não identifica qualquer objeto arbitrário ou doença; o modelo é limitado às classes aprendidas. O texto não é interpretado como instrução nem como medição do sensor.
@@ -25,13 +25,13 @@ O processamento procura copo, vaso ou vaso com planta. Texto escrito no objeto �
 
 Upload aceita os cinco locais preparados e os locais personalizados cadastrados pelo operador. A API mantém temporariamente `vase_id` em metadados de fotos para compatibilidade de tarefas antigas. A interface usa local monitorado. Uma nova foto ambiental não é automaticamente associada a medições antigas de um vaso.
 
-A nova versão é `scene-yolov8n-target-ocr-v6`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
+A nova versão é `scene-yolov8n-enhanced-ocr-v8`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
 
 A consulta por local também reconhece registros antigos que possuem somente `meta.vase_id`. Essa compatibilidade vale para listagem e associação temporal, inclusive por `capture_id`. Quando `meta.site_id` existe, ele tem prioridade: um campo antigo divergente não faz a medição pertencer a outro local. As fotos antigas conservam assim suas associações, e pressão ausente continua ausente.
 
 ## Atualizar instalação existente
 
-Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolov8n-target-ocr-v6`. Então execute com Docker aberto:
+Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolov8n-enhanced-ocr-v8`. Então execute com Docker aberto:
 
 ```powershell
 docker compose build

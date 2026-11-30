@@ -79,7 +79,7 @@ def create_app():
         if logged_in and not hasattr(g, 'site_catalog'):
             try: g.site_catalog = {row['site_id']: row['name'] for row in call('measurements', '/sites').json()['items']}
             except (APIError, requests.RequestException): g.site_catalog = {}
-        return {'csrf': session.get('csrf'), 'logged_in': logged_in, 'writer': 'media:write' in session.get('scope', '').split(), 'user_admin': OPERATOR_SCOPES <= set(session.get('scope', '').split()), 'sites': getattr(g, 'site_catalog', {}), 'target_classes': TARGET_CLASSES, 'pipeline_version': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v6')}
+        return {'csrf': session.get('csrf'), 'logged_in': logged_in, 'writer': 'media:write' in session.get('scope', '').split(), 'user_admin': OPERATOR_SCOPES <= set(session.get('scope', '').split()), 'sites': getattr(g, 'site_catalog', {}), 'target_classes': TARGET_CLASSES, 'pipeline_version': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-enhanced-ocr-v8')}
     @app.template_filter('age')
     def age(value):
         if not value: return 'Sem leitura no período'
@@ -97,11 +97,15 @@ def create_app():
     @app.template_filter('ocr_text')
     def ocr_text(result):
         # Usa também os dados de confiança de análises antigas, sem alterar o histórico.
-        if not any(item.get('class') in TARGET_CLASSES for item in result.get('detections', [])): return ''
+        if not any(item.get('class') in TARGET_CLASSES for item in result.get('detections', [])) and not (result.get('ocr_mode')=='scene_fallback' and result.get('ocr_executed') is True): return ''
         return recognized_text(result.get('ocr_words', []))
     @app.template_filter('status_label')
     def status_label(value):
         return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'deleting': 'Exclusão pendente; tente excluir novamente', 'deleted': 'Excluída', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado', 'influxdb': 'InfluxDB', 'sensor_http': 'Sensor via HTTP', 'sensor_mqtt': 'Sensor via MQTT'}.get(value, value)
+    @app.template_filter('display_ocr')
+    def display_ocr(job):
+        if isinstance(job.get('ocr_review'),dict):return job['ocr_review'].get('text','')
+        return ocr_text(job.get('result') or {})
     @app.errorhandler(APIError)
     def friendly(exc): return render_template('error.html', message=exc.message, request_id=g.request_id), exc.status
     @app.errorhandler(requests.RequestException)
@@ -114,7 +118,9 @@ def create_app():
         scope = READ if request.args.get('profile') == 'reader' else READ+' measurements:write media:write analysis:write'
         session.update(state=state, verifier=verifier)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
-        return redirect(public+'/auth/oauth/authorize?'+urlencode({'response_type': 'code', 'client_id': 'web', 'redirect_uri': public+'/callback', 'scope': scope, 'state': state, 'code_challenge': challenge, 'code_challenge_method': 'S256'}))
+        arguments={'response_type':'code','client_id':'web','redirect_uri':public+'/callback','scope':scope,'state':state,'code_challenge':challenge,'code_challenge_method':'S256'}
+        if request.args.get('profile')!='reader':arguments['access_mode']='account'
+        return redirect(public+'/auth/oauth/authorize?'+urlencode(arguments))
     @app.get('/callback')
     def callback():
         expected = session.pop('state', None)
@@ -149,7 +155,7 @@ def create_app():
             if isinstance(exc, APIError) and exc.status < 500: raise
             flash('As medições estão temporariamente indisponíveis. As fotos permanecem acessíveis.')
         images = call('media', '/images', params={**query, 'limit': 6}).json()
-        enrich_photos(images['items'])
+        enrich_photos(images['items'],include_result=True)
         return render_template('dashboard.html', summary=summary, images=images, filters=filters)
     def enrich_photos(photos, include_result=False):
         if not photos:return
@@ -326,9 +332,27 @@ def create_app():
             partial_error(exc, 'Análises temporariamente indisponíveis. Os resultados salvos serão consultados ao atualizar.')
             # Diferencie um histórico indisponível de um histórico vazio.
             if not results: results = None
-        version=os.getenv('PIPELINE_VERSION','scene-yolov8n-target-ocr-v6')
+        version=os.getenv('PIPELINE_VERSION','scene-yolov8n-enhanced-ocr-v8')
         analysis_pending=results is None or not any(job.get('pipeline_version')==version and job.get('status') in ('succeeded','failed') for job in results)
-        return render_template('detail.html', photo=photo, match=match, jobs=results,analysis_pending=analysis_pending)
+        draft=session.pop('ocr_review_draft',None)
+        return render_template('detail.html', photo=photo, match=match, jobs=results,analysis_pending=analysis_pending,review_draft=draft)
+    @app.post('/images/<image_id>/ocr-review')
+    def review_ocr(image_id):
+        if not OPERATOR_SCOPES<=set(session.get('scope','').split()):raise APIError(403,'operator_required','Somente operadores podem revisar o texto.')
+        job_id=str(uuid.UUID(request.form.get('job_id','')))
+        # O resultado revisado deve pertencer à foto aberta na tela.
+        job=call('analysis','/jobs/'+job_id).json()
+        if job.get('image_id')!=image_id:raise APIError(400,'wrong_image','Análise não pertence a esta foto.')
+        text=request.form.get('text','')
+        try:
+            revision=int(request.form.get('revision','0'))
+            call('analysis','/jobs/'+job_id+'/ocr-review',method='PUT',json={'text':text,'revision':revision})
+        except (APIError,requests.RequestException,ValueError) as error:
+            if isinstance(error,APIError) and error.status in (401,403):raise
+            session['ocr_review_draft']={'job_id':job_id,'text':text[:5000]}
+            flash(error.message if isinstance(error,APIError) else 'Não foi possível salvar a revisão. Seu texto foi mantido; tente novamente.')
+        else:flash('Revisão do texto salva com sucesso. O resultado automático foi preservado.','success')
+        return redirect('/images/'+image_id+'#ocr-'+job_id)
     @app.get('/images/<image_id>/content')
     def content(image_id):
         response = call('media', '/images/'+image_id+'/content')

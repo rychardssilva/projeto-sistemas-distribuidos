@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% block title %}Visão geral{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">{% endblock %}
 {% block content %}
 <div class="row dashboard-heading"><div><div class="eyebrow">Observatório / visão geral</div><h1>O ambiente, em registros.</h1><p class="muted">Medições e fotografias, conectadas pelo local e pelo momento da captura.</p></div><a class="button secondary" href="?{{ filters|urlencode }}">Atualizar dados</a></div>
@@ -29,9 +29,7 @@
 {% for photo in images['items'] %}<article class="card">
   {% if photo.status == 'ready' %}<a href="/images/{{ photo.image_id }}"><img loading="lazy" src="/images/{{ photo.image_id }}/content" alt="Fotografia de {{ sites.get(photo.site_id, photo.site_id) }}"></a>{% endif %}
   <div class="photo-copy"><h3>{{ sites.get(photo.site_id, photo.site_id|default(photo.vase_id)) }}</h3><p class="small">{{ photo.captured_at|localtime }}</p>
-    {% if photo.association_unavailable %}<span class="badge">Associação indisponível</span>{% elif photo.match and photo.match.measurement %}<span class="badge linked">Medição associada</span><p class="small">{{ photo.match.measurement.temperature_c }} °C · {{ photo.match.measurement.humidity_pct }} % · {{ photo.match.measurement.pressure_hpa|default('—') }} hPa</p>
-    {% elif photo.match %}<span class="badge">Sem leitura na janela de dez minutos</span>{% else %}<span class="badge">Associação indisponível</span>{% endif %}
-    <p class="small">{% if photo.analysis %}Análise: {{ {'queued':'Na fila', 'running':'Processando', 'succeeded':'Concluída', 'failed':'Falhou'}.get(photo.analysis.status, photo.analysis.status) }}{% elif photo.analysis_unavailable %}Processamento indisponível{% else %}Análise ainda não solicitada{% endif %}</p>
+    {% include 'photo_summary.html' %}
     <a href="/images/{{ photo.image_id }}">Abrir foto e resultados →</a>
   </div>
 </article>{% else %}<section class="card empty-state"><h3>Nenhuma foto neste período</h3><p>Escolha outro intervalo{% if writer %} ou envie fotos pela página Fotografias ou pelo Drive{% endif %}.</p></section>{% endfor %}

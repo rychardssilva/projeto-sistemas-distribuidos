@@ -70,10 +70,95 @@ def label_regions(crop):
     return regions
 
 
+def bright_text_regions(image):
+    """Localiza grupos de traços claros, sem pressupor objeto, palavra ou posição."""
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:return []
+    small=image.copy();small.thumbnail((1600,1600))
+    hsv=cv2.cvtColor(np.array(small.convert('RGB')),cv2.COLOR_RGB2HSV)
+    mask=cv2.inRange(hsv,np.array([0,0,165]),np.array([180,90,255]))
+    mask=cv2.morphologyEx(mask,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_RECT,(21,5)))
+    contours,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    sx,sy=image.width/small.width,image.height/small.height
+    boxes=[]
+    for contour in sorted(contours,key=cv2.contourArea,reverse=True):
+        x,y,w,h=cv2.boundingRect(contour)
+        if not 40<w<small.width*.9 or not 10<h<small.height*.25 or not 1.3<w/h<20:continue
+        box=(max(0,math.floor((x-8)*sx)),max(0,math.floor((y-8)*sy)),min(image.width,math.ceil((x+w+8)*sx)),min(image.height,math.ceil((y+h+8)*sy)))
+        if any(overlap(box,old)>.8 for old in boxes):continue
+        boxes.append(box)
+        if len(boxes)==4:break
+    return boxes
+
+
+def color_variants(region):
+    """Separa letras claras de fundos coloridos; não substitui a leitura original."""
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:return []
+    small=region.convert('RGB');small.thumbnail((2000,2000))
+    array=np.array(small)
+    hsv=cv2.cvtColor(array,cv2.COLOR_RGB2HSV)
+    if float((hsv[:,:,1]>60).mean())<.08:return []
+    variants=[]
+    minimum=np.array(ImageOps.autocontrast(Image.fromarray(array.min(axis=2))))
+    for threshold,opening in ((220,False),(200,True)):
+        mask=(minimum>=threshold).astype('uint8')*255
+        if not .005<float((mask>0).mean())<.85:continue
+        if opening:
+            size=max(1,min(7,round(small.width/180)))
+            mask=cv2.morphologyEx(mask,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_RECT,(size,size)))
+        prepared=ImageOps.expand(Image.fromarray(255-mask),border=12,fill=255)
+        variants.append((prepared,small.width/region.width,small.height/region.height,12))
+    return variants
+
+
+def label_variants(region):
+    """Compara limiarização local e global em placas já corrigidas de perspectiva."""
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:return []
+    factor=min(3,2000/max(region.size))
+    gray=ImageOps.autocontrast(ImageOps.grayscale(region))
+    gray=gray.resize((max(1,round(gray.width*factor)),max(1,round(gray.height*factor))),Image.Resampling.BICUBIC)
+    array=np.array(gray)
+    adaptive=cv2.adaptiveThreshold(array,255,cv2.ADAPTIVE_THRESH_GAUSSIAN_C,cv2.THRESH_BINARY,31,11)
+    _,otsu=cv2.threshold(array,0,255,cv2.THRESH_BINARY+cv2.THRESH_OTSU)
+    return [(Image.fromarray(adaptive),factor),(Image.fromarray(otsu),factor)]
+
+
 def read_object(crop, deadline):
     import pytesseract
     candidates = [(crop, lambda box: box, False)]+[(image,restore,True) for image,restore in label_regions(crop)]
     best, best_score, calls, timeouts = [], -1, 0, 0
+    observations=[]
+    def attempt(prepared,mode,sx,sy,restore,border=0):
+        nonlocal best,best_score,calls,timeouts
+        remaining=deadline-time.monotonic()
+        if remaining<1:return
+        calls+=1
+        try:
+            data=pytesseract.image_to_data(prepared,lang='por+eng',config=f'--psm {mode}',output_type=pytesseract.Output.DICT,timeout=min(15,remaining))
+        except RuntimeError as exc:
+            if 'timeout' not in str(exc).lower():raise
+            timeouts+=1;return
+        words=[]
+        for i,text in enumerate(data['text']):
+            if not text.strip():continue
+            box=[(data['left'][i]-border)/sx,(data['top'][i]-border)/sy,(data['left'][i]+data['width'][i]-border)/sx,(data['top'][i]+data['height'][i]-border)/sy]
+            word={'text':text.strip(),'confidence':float(data['conf'][i]),'box':restore(box)}
+            if recognized_text([word]):words.append(word)
+        words=deduplicate(words)
+        observations.extend((word,calls) for word in words)
+        if not any(sum(c.isalnum() for c in word['text'])>=3 for word in words):words=[]
+        chars=sum(sum(c.isalnum() for c in word['text']) for word in words)
+        confidence=sum(word['confidence'] for word in words)/max(1,len(words))
+        score=math.log1p(chars)*confidence
+        if score>best_score:best,best_score=words,score
     for region,restore,is_label in candidates:
         gray = ImageOps.autocontrast(ImageOps.grayscale(region))
         factor = min(3 if is_label else 2, 2000/max(gray.size))
@@ -89,28 +174,39 @@ def read_object(crop, deadline):
             binary = gray.filter(ImageFilter.MedianFilter(3)).point(lambda value: 255 if value>150 else 0)
             variants += [(binary, 6, factor), (gray, 7, factor)]
         for prepared, mode, scale in variants:
-            remaining = deadline-time.monotonic()
-            if remaining<1: break
-            calls += 1
-            try:
-                data = pytesseract.image_to_data(prepared, lang='por+eng', config=f'--psm {mode}', output_type=pytesseract.Output.DICT, timeout=min(15,remaining))
-            except RuntimeError as exc:
-                if 'timeout' not in str(exc).lower(): raise
-                timeouts += 1
-                continue
-            words = []
-            for i,text in enumerate(data['text']):
-                if not text.strip(): continue
-                box = [data['left'][i]/scale,data['top'][i]/scale,(data['left'][i]+data['width'][i])/scale,(data['top'][i]+data['height'][i])/scale]
-                word = {'text': text.strip(),'confidence':float(data['conf'][i]),'box':restore(box)}
-                if recognized_text([word]): words.append(word)
-            words = deduplicate(words)
-            # Letras ou dígitos curtos isolados em texturas não bastam para afirmar que há texto.
-            if not any(sum(c.isalnum() for c in word['text'])>=3 for word in words): words=[]
-            chars = sum(sum(c.isalnum() for c in word['text']) for word in words)
-            confidence = sum(word['confidence'] for word in words)/max(1,len(words))
-            # Seleciona uma tentativa inteira; não concatena variantes incompatíveis.
-            score = math.log1p(chars)*confidence
-            if score>best_score: best,best_score = words,score
+            attempt(prepared,mode,scale,scale,restore)
+        if is_label and deadline-time.monotonic()>=1:
+            for prepared,scale in label_variants(region):attempt(prepared,11,scale,scale,restore)
+        if not best and deadline-time.monotonic()>=1:
+            for prepared,sx,sy,border in color_variants(region):
+                for mode in (6,11):attempt(prepared,mode,sx,sy,restore,border)
     if calls and timeouts==calls: raise TimeoutError('OCR excedeu o tempo disponível; tente novamente')
+    def supported(word):
+        key=''.join(c.casefold() for c in word['text'] if c.isalnum())
+        if len(key)>2 or key.isdigit():return True
+        # Fragmentos alfabéticos muito curtos precisam reaparecer na mesma posição.
+        return len({number for other,number in observations if ''.join(c.casefold() for c in other['text'] if c.isalnum())==key and overlap(word['box'],other['box'])>.55})>=2
+    best=[word for word in best if supported(word)]
     return best,calls
+
+
+def read_scene(image, deadline):
+    """Alternativa geral: imagem completa e recortes sobrepostos para textos pequenos."""
+    boxes=bright_text_regions(image)+[(0,0,image.width,image.height)]
+    if max(image.size)>1600:
+        # A sobreposição evita cortar palavras próximas às bordas dos quadrantes.
+        for y in (0,.4):
+            for x in (0,.4):
+                boxes.append((round(image.width*x),round(image.height*y),round(image.width*(x+.6)),round(image.height*(y+.6))))
+    words=[];calls=0;regions=0
+    for left,top,right,bottom in boxes:
+        if deadline-time.monotonic()<1:break
+        try:selected,executed=read_object(image.crop((left,top,right,bottom)),deadline)
+        except TimeoutError:
+            if not words:raise
+            break
+        calls+=executed;regions+=1
+        for word in selected:
+            x1,y1,x2,y2=word['box']
+            words.append({**word,'box':[max(left,min(right,left+x1)),max(top,min(bottom,top+y1)),max(left,min(right,left+x2)),max(top,min(bottom,top+y2))]})
+    return deduplicate(words),calls,regions

@@ -94,3 +94,12 @@ button[aria-pressed=true]:hover,button[aria-selected=true]:hover,.chart-modes bu
 .photo-ocr{border:1px solid #4d9464;background:#f1f9f3;border-radius:10px;padding:12px 14px}
 .photo-ocr>span{font-size:15px;font-weight:700;color:#265b40}
 .photo-ocr p{font-size:18px;line-height:1.5;margin:6px 0 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.ocr-editor{margin:20px 0;border:1px solid #bad3c1;border-radius:10px;padding:16px;background:#f5faf6}
+.ocr-editor summary{font-weight:700;color:#246a50;cursor:pointer}
+.ocr-editor textarea{display:block;width:100%;max-width:100%;box-sizing:border-box;resize:vertical;min-height:120px;margin:8px 0 16px;padding:12px;border:1px solid #749e80;border-radius:8px;font:inherit;line-height:1.5;color:#183c30;background:white}
+.ocr-editor textarea:focus{outline:3px solid #92c6a4;outline-offset:2px}
+.review-label{font-size:16px;font-weight:650;color:#246a50}
+.ocr-original{margin:12px 0}.ocr-original p,.recognized-text{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.notice.success{background:#e0f2e5;border:1px solid #499b62;border-left:5px solid #246a50;color:#173f32;font-weight:600}

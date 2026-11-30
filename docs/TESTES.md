@@ -30,8 +30,8 @@ Logs e capturas ficam em `.local/verificacoes`; `--output` escolhe outra pasta. 
 
 - [Conectar o sensor](CONEXAO_SENSOR.md): HTTP, MQTT, escrita no nosso InfluxDB ou consulta remota alternativa.
 - [Diagnóstico e foto original](APRESENTACAO.md): conexão, unidades, horários, EXIF, associação e análise.
-- `scripts/check_sensor_collection.py`: ensaio real com bucket temporário, conversão Pa/hPa, retomada e deduplicação.
-- `scripts/check_ocr.py`: comparação do OCR e validação de perspectiva em imagens sintéticas.
+- `scripts/check_sensor_collection.py`: ensaio com buckets temporários de origem e destino e catálogo SQLite temporário, sem gravar nas leituras do usuário. Verifica consulta sem tags, conversão Pa/hPa, token remoto somente de leitura, retomada em novo processo, deduplicação e remapeamento de local. Remove os buckets e a credencial temporária ao terminar.
+- `scripts/check_ocr.py`: comparação do OCR em placas inclinadas/desfocadas, validação de perspectiva, cenas gerais em papel, fundo escuro/colorido e pouca luz e imagens vazias. Usa texto conhecido apenas para conferir o resultado do ensaio; o leitor não recebe a palavra esperada.
 
 Os dois scripts anteriores precisam rodar no ambiente Docker correspondente, pois usam dependências e endereços internos. Envie seus arquivos ao Python do contêiner conforme o ambiente de execução, preservando UTF-8.
 

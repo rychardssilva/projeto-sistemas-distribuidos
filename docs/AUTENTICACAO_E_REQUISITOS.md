@@ -4,6 +4,8 @@ Este documento explica o sistema implementado, suas APIs, a comunicação entre 
 
 Para instalar e executar, siga o [LEIA-ME](../LEIA-ME.md). Aqui o foco é entender e apresentar o projeto.
 
+A entrada padrão do site reconhece as permissões reais da conta: ao entrar como leitor, a solicitação OAuth é reduzida para consulta antes da autorização; operadores mantêm as permissões cadastradas. O atalho de leitura continua solicitando somente consulta. Isso não promove contas nem libera escopos adicionais; pedidos explícitos indevidos continuam bloqueados, com uma tela explicativa para a pessoa escolher acesso de leitura ou outra conta.
+
 ## 1. Para que serve o projeto?
 
 O Observatório Ambiental reúne medições ambientais e fotografias de um mesmo local, relacionando esses registros pelo horário. Também processa as fotos para detectar objetos com YOLO e extrair textos com Tesseract OCR.
@@ -278,7 +280,7 @@ Fotos próprias usam DateTimeOriginal do EXIF, e são recusadas se essa informa�
 
 **YOLOv8n**, executado com Ultralytics/PyTorch em CPU, detecta objetos pertencentes às classes que o modelo conhece. O resultado inclui nome da classe, pontuação de confiança e caixa delimitadora. Não significa reconhecer qualquer objeto possível ou avaliar a saúde de uma planta.
 
-**Tesseract 5.5.4** executa OCR em português e inglês somente nos recortes de objetos-alvo detectados pelo YOLOv8n: cup, vase e potted plant. Sem objeto-alvo, não executa OCR. Sem texto confiável, a interface não mostra a seção de texto.
+**Tesseract 5.5.4** executa OCR em português e inglês, priorizando os recortes de cup, vase e potted plant detectados pelo YOLOv8n. Quando não há objeto-alvo ou não há texto legível nesses recortes, tenta a imagem inteira e recortes gerais sobrepostos. Isso permite testar outras cenas, sem ampliar artificialmente as classes detectadas pelo YOLO. Sem texto confiável, o resultado automático continua vazio; operadores podem fazer uma revisão manual identificada.
 
 Os resultados ficam associados à foto e ao trabalho de análise no MongoDB, com versão do processamento e dados de execução. A interface permite consultá-los junto da cena e de suas condições ambientais. Essa consulta é a finalidade implementada: auxiliar a observação e recuperar informações visuais. As anotações do trabalho não definem uma ação automática posterior, como irrigar, disparar diagnóstico ou modificar as medições.
 

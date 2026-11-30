@@ -208,8 +208,16 @@ def create_app(test_config=None):
         allowed = set(current.scope.split())
         # Authlib lê request.scope do conteúdo enviado. Valide as permissões antes de responder.
         requested = grant.request.payload.scope or ''
+        # A entrada padrão do site adapta a solicitação ao perfil real da conta.
+        # Pedidos explícitos ou adulterados no POST continuam sujeitos ao bloqueio.
+        if request.method=='GET' and request.args.get('client_id')=='web' and request.args.get('access_mode')=='account' and set(requested.split())==set(ALL.split()) and allowed==set(READ.split()):
+            arguments=request.args.to_dict()
+            arguments.update(scope=READ)
+            arguments.pop('access_mode',None)
+            return redirect('/auth/oauth/authorize?'+urlencode(arguments))
         if any(s not in allowed for s in requested.split()):
-            raise APIError(403, 'invalid_scope', 'Escopo não permitido para este usuário')
+            session['authorize_query']=request.query_string.decode()
+            return render_template('access.html',title='Acesso não permitido para esta conta',scope_error=True,csrf=token,message='Esta conta não possui as permissões solicitadas. Entre com acesso de leitura ou use outra conta autorizada.'),403
         if request.method == 'POST':
             return server.create_authorization_response(grant_user=current if request.form.get('approve') == 'yes' else None)
         permissions = [('Consultar medições, fotos e resultados', True), ('Enviar dados e solicitar análises', any(s.endswith(':write') for s in requested.split())), ('Administrar perfis de usuários', set(ALL.split()).issubset(requested.split()))]

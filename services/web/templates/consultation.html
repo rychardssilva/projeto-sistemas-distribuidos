@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% block title %}Consultas{% endblock %}
 {% block content %}
 <div class="eyebrow">Observatório / consultas</div><h1>Consultas</h1>
 <p>Escolha a data ou o período para consultar as leituras, as fotografias e as identificações.</p>
@@ -17,16 +17,8 @@
 {% for photo in photos['items'] %}<article class="card">
   {% if photo.status == 'ready' %}<img class="photo" loading="lazy" src="/images/{{ photo.image_id }}/content" alt="Foto do local {{ photo.site_id|default(photo.vase_id) }}">{% endif %}
   <h3>{{ photo.site_id|default(photo.vase_id) }} · {{ photo.captured_at|localtime }}</h3>
-  {% if photo.association_unavailable %}<p>Associação temporariamente indisponível. Tente atualizar.</p>{% elif photo.match.measurement %}<p>Medição associada: {{ photo.match.measurement.temperature_c }} °C · {{ photo.match.measurement.humidity_pct }} %{% if photo.match.measurement.pressure_hpa is defined %} · {{ photo.match.measurement.pressure_hpa }} hPa{% endif %}</p>{% else %}<p>Sem medição dentro da tolerância do mesmo local.</p>{% endif %}
-  {% if photo.analysis_unavailable %}<p>Análise temporariamente indisponível. Tente atualizar.</p>{% endif %}
-  {% if photo.analysis %}
-    <p>Análise: {{ {'queued':'Na fila','running':'Processando','succeeded':'Concluída','failed':'Falhou'}[photo.analysis.status] }}</p>
-    {% if photo.analysis.result %}
-      {% set text = photo.analysis.result|ocr_text %}{% if text %}<p>Texto: {{ text }}</p>{% endif %}
-      <ul>{% for item in photo.analysis.result.detections %}{% if item['class'] in target_classes %}<li>{{ item['class'] }} · {{ '%.0f'|format(item.confidence*100) }}%</li>{% endif %}{% endfor %}</ul>
-    {% endif %}
-  {% endif %}
-  <a href="/images/{{ photo.image_id }}">Consultar foto e análise →</a>
+  {% include 'photo_summary.html' %}
+  <a href="/images/{{ photo.image_id }}">Consultar coleta →</a>
 </article>{% else %}<p>Nenhuma fotografia nesta página do período.</p>{% endfor %}
 </div>
 {% endif %}

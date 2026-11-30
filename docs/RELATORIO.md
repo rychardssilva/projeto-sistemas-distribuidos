@@ -4,7 +4,7 @@ O Observatório Ambiental relaciona fotografias e medições ambientais por loca
 
 ## Objetivo e cenário de uso
 
-O cliente consulta uma data ou um período para visualizar medições, fotos e resultados de identificação. A administração do grupo envia fotografias originais. O sistema extrai a data da câmera, armazena a imagem e agenda o processamento. YOLOv8n procura copos, vasos e vasos com planta; Tesseract executa OCR somente nos recortes desses objetos.
+O cliente consulta uma data ou um período para visualizar medições, fotos e resultados de identificação. A administração do grupo envia fotografias originais. O sistema extrai a data da câmera, armazena a imagem e agenda o processamento. YOLOv8n procura copos, vasos e vasos com planta; Tesseract prioriza os recortes desses objetos e tenta leitura geral da imagem quando os recortes não produzem texto legível.
 
 As leituras reais são armazenadas em nosso InfluxDB 2. A VPS/sensor pode enviar JSON HTTP, publicar em um broker MQTT que nosso programa assina ou escrever no nosso bucket de entrada. Os nomes dos campos, unidade e identificação são configuráveis; sem local/sensor informado, são usados os padrões da demonstração. Consultar um InfluxDB remoto continua como alternativa: nesse caso, `horticultura` é o bucket inicialmente escolhido. A pressão em Pa é convertida para hPa uma vez. O transporte e o acesso efetivos ainda dependem do professor. A simulação não substitui dados reais na avaliação. Veja [Conectar o sensor](CONEXAO_SENSOR.md).
 

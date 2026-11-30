@@ -77,12 +77,12 @@ def main():
     check('anonymous web content denied', requests.get(upload.url+'/content', timeout=10).status_code == 401)
     for attempt in range(90):
         result = operator.get(upload.url, timeout=20)
-        if 'Análise · Concluída' in result.text: break
-        if 'Análise · Falhou' in result.text: raise AssertionError('Analysis failed; inspect worker diagnostics')
+        if 'class="card analysis-card analysis-succeeded"' in result.text: break
+        if 'class="card analysis-card analysis-failed"' in result.text: raise AssertionError('Analysis failed; inspect worker diagnostics')
         time.sleep(2)
     # Concluir sem texto é válido: a seção fica oculta quando não há leitura confiável.
     # A precisão do OCR é verificada separadamente com placas de texto conhecido.
-    check('real vision processing completed', 'Análise · Concluída' in result.text)
+    check('real vision processing completed', 'class="card analysis-card analysis-succeeded"' in result.text)
     check('token absent from HTML', token not in result.text and 'access_token' not in result.text)
     logout = operator.post(base+'/logout', data={'csrf': csrf(result)}, timeout=15)
     logout = operator.post(logout.url, data={'csrf': csrf(logout), 'approve': 'yes'}, timeout=15)

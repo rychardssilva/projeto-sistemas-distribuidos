@@ -9,7 +9,7 @@ def test_upgrade_adds_collector_without_replacing_existing_credentials(tmp_path,
     data = (tmp_path/'.env').read_text(encoding='utf-8')
     assert 'AUTH_SECRET=preservar' in data
     assert 'INFLUX_TOKEN=token-externo-privado' in data
-    assert 'PIPELINE_VERSION=scene-yolov8n-target-ocr-v6' in data
+    assert 'PIPELINE_VERSION=scene-yolov8n-enhanced-ocr-v8' in data
     assert len(next(line.split('=', 1)[1] for line in data.splitlines() if line.startswith('COLLECTOR_SECRET='))) == 48
     configure.main()
     assert (tmp_path/'.env').read_text(encoding='utf-8') == data

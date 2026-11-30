@@ -3,10 +3,10 @@ import json
 import time
 import unicodedata
 from difflib import SequenceMatcher
-from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter, ImageEnhance
 import pytesseract
 from common.ocr import recognized_text
-from services.analysis.ocr_engine import read_object, label_regions
+from services.analysis.ocr_engine import read_object, read_scene, label_regions
 
 
 def normalize(text):
@@ -40,8 +40,26 @@ def main():
         results.append({'angle':angle,'blur':blur,'before':before,'after':after,'before_similarity':a,'after_similarity':b,'attempts':calls})
     print(json.dumps(results,ensure_ascii=False,indent=2))
     assert sum(row['after_similarity'] for row in results)>=sum(row['before_similarity'] for row in results)
-    assert sum(row['after_similarity']==1 for row in results)>=2
-    print('PASS: comparação controlada sem regressão média; pelo menos duas placas lidas integralmente.')
+    assert all(row['after_similarity']==1 for row in results)
+    print('PASS: comparação controlada sem regressão média; três placas lidas integralmente.')
+    # Cenas gerais exercitam contraste, cor e baixa iluminação sem palavras predefinidas no leitor.
+    scene_font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',64)
+    scenes=[]
+    for name,background,foreground,brightness in [('papel','white','black',1),('fundo-escuro','#183649','white',1),('fundo-colorido','#512b7a','white',1),('pouca-luz','#183649','white',.45)]:
+        scene=Image.new('RGB',(1200,420),background);draw=ImageDraw.Draw(scene)
+        if name=='fundo-colorido':
+            for x in range(-400,1300,55):draw.line((x,0,x+400,420),fill='#e8a626',width=5)
+        draw.text((90,160),'LEITURA AMBIENTAL',font=scene_font,fill=foreground)
+        scene=ImageEnhance.Brightness(scene).enhance(brightness)
+        words,calls,regions=read_scene(scene,time.monotonic()+35)
+        text=recognized_text(words)
+        assert normalize(text)==normalize('LEITURA AMBIENTAL'),(name,text)
+        scenes.append({'case':name,'text':text,'attempts':calls,'regions':regions})
+    for background in ('white','#512b7a','#222222'):
+        words,_,_=read_scene(Image.new('RGB',(600,350),background),time.monotonic()+20)
+        assert not recognized_text(words)
+    print(json.dumps(scenes,ensure_ascii=False,indent=2))
+    print('PASS: quatro cenas gerais e três imagens vazias, sem completar palavras.')
 
 
 if __name__=='__main__':main()

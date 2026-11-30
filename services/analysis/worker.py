@@ -27,7 +27,7 @@ def schedule_pending(version,token=None):
 def main():
     db = database('analysis')
     pipeline = Pipeline()
-    version = os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v6')
+    version = os.getenv('PIPELINE_VERSION', 'scene-yolov8n-enhanced-ocr-v8')
     next_schedule=0
     scheduling_token=None;scheduling_token_until=0
     while True:

@@ -1168,7 +1168,7 @@
                   },
                   "pipeline_version": {
                     "type": "string",
-                    "default": "scene-yolo11n-ocr-v2"
+                    "default": "scene-yolov8n-enhanced-ocr-v8"
                   }
                 }
               }
@@ -2144,6 +2144,78 @@
           },
           "503": {
             "description": "Requisição inválida, acesso recusado ou indisponibilidade"
+          }
+        }
+      }
+    },
+    "/api/analises/jobs/{job_id}/ocr-review": {
+      "put": {
+        "summary": "Revisar texto OCR mantendo o resultado original",
+        "description": "Somente usuario operador. Clientes tecnicos e leitores nao podem editar. Revision impede sobrescrita concorrente.",
+        "security": [
+          {
+            "oauth2": [
+              "analysis:write",
+              "media:read",
+              "media:write",
+              "measurements:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text",
+                  "revision"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revisao salva com data, autor e numero."
+          },
+          "400": {
+            "description": "Dados invalidos"
+          },
+          "401": {
+            "description": "Sem autenticacao"
+          },
+          "403": {
+            "description": "Somente operador humano"
+          },
+          "404": {
+            "description": "Analise ou foto inexistente"
+          },
+          "409": {
+            "description": "Revisao desatualizada ou analise/foto indisponivel"
           }
         }
       }

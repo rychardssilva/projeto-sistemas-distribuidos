@@ -115,6 +115,27 @@ def exchange(client, response, verifier):
     return client.post('/oauth/token', auth=('web', 'test-only-secret'), data={'grant_type': 'authorization_code', 'code': value, 'redirect_uri': 'http://127.0.0.1:8080/callback', 'code_verifier': verifier})
 
 
+def test_default_web_login_adapts_to_reader_without_granting_writes(auth):
+    _,client=auth
+    response,verifier=code(client,user='leitor',scope=ALL,access_mode='account')
+    assert response.status_code==302
+    query=parse_qs(urlsplit(response.location).query)
+    assert set(query['scope'][0].split())==set(READ.split())
+    assert query['state']==['test-state'] and query['code_challenge_method']==['S256']
+    # O prefixo /auth é aplicado pelo proxy em produção.
+    path='/oauth/authorize?'+urlsplit(response.location).query
+    consent=client.get(path)
+    assert consent.status_code==200
+    authorized=client.post(path,data={'csrf':csrf(consent),'approve':'yes'})
+    token=exchange(client,authorized,verifier)
+    assert token.status_code==200 and set(token.json['scope'].split())==set(READ.split())
+    forged_args={key:values[0] for key,values in query.items()}
+    forged_args.update(scope=ALL,access_mode='account')
+    forged=client.post('/oauth/authorize?'+urlencode(forged_args),data={'csrf':csrf(consent),'approve':'yes'})
+    assert forged.status_code==403 and 'application/json' not in forged.content_type
+    assert 'Continuar com acesso de leitura' in forged.text
+
+
 def authorized_header(client, username='operador', scope=ALL):
     response, verifier = code(client, user=username, scope=scope)
     token = exchange(client, response, verifier).json['access_token']

@@ -1,5 +1,5 @@
-{% extends 'base.html' %}
-{% block head %}{% if analysis_pending %}<meta http-equiv="refresh" content="5">{% elif match and not match.measurement %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+{% extends 'base.html' %}{% block title %}Detalhes da coleta{% endblock %}
+{% block head %}{% if analysis_pending or (match and not match.measurement) %}<script defer src="{{ url_for('static',filename='detail.js') }}" data-refresh-seconds="{{ 5 if analysis_pending else 30 }}"></script>{% endif %}{% endblock %}
 {% block content %}
 <div class="row">
   <div><div class="eyebrow">Detalhe da coleta</div><h1>Local {{ photo.site_id|default(photo.vase_id) }}</h1></div>
@@ -44,8 +44,28 @@
     {% if writer and job.pipeline_version == pipeline_version %}<form method="post" action="/images/{{ photo.image_id }}/analyze"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="job_id" value="{{ job.job_id }}"><button>Tentar novamente</button></form>{% endif %}
   {% endif %}
   {% if job.result %}
-    {% set text = job.result|ocr_text %}
-    {% if text %}<section class="recognized-section"><h3>Texto reconhecido na cena</h3><p class="recognized-text">{{ text }}</p></section>{% endif %}
+    {% set text = job|display_ocr %}
+    {% set automatic_text = job.result|ocr_text %}
+    {% if text or job.ocr_review or (user_admin and job.status == 'succeeded') %}
+    <section class="recognized-section" id="ocr-{{ job.job_id }}">
+      <h3>{{ 'Texto revisado por operador' if job.ocr_review else 'Texto reconhecido na cena' }}</h3>
+      {% if text or job.ocr_review %}<p class="recognized-text">{{ text or 'Nenhum texto após revisão.' }}</p>{% endif %}
+      {% if text and not job.ocr_review and job.result.ocr_mode == 'scene_fallback' %}<p class="review-label">Leitura geral da imagem: os objetos prioritários não produziram texto legível.</p>{% endif %}
+      {% if job.ocr_review %}<p class="review-label">Revisão manual · {{ job.ocr_review.reviewed_at|localtime }}</p><details class="ocr-original"><summary>Ver texto automático original</summary><p>{{ automatic_text or 'Nenhum texto legível reconhecido automaticamente.' }}</p><p class="small">A revisão pertence a esta análise. Uma nova versão de processamento recebe uma revisão própria.</p></details>{% endif %}
+      {% if user_admin and job.status == 'succeeded' %}
+      <details class="ocr-editor" {% if review_draft and review_draft.job_id == job.job_id %}open{% endif %}>
+        <summary>{{ 'Editar revisão do texto' if job.ocr_review else 'Editar texto reconhecido' }}</summary>
+        <p>Corrija o texto conferindo a fotografia. O resultado original do Tesseract permanece salvo. Deixe vazio se não houver texto na imagem.</p>
+        <form method="post" action="/images/{{ photo.image_id }}/ocr-review">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="job_id" value="{{ job.job_id }}"><input type="hidden" name="revision" value="{{ job.ocr_review_revision|default(0) }}">
+          <label for="review-{{ job.job_id }}">Texto revisado</label>
+          <textarea id="review-{{ job.job_id }}" name="text" maxlength="5000" rows="4">{{ review_draft.text if review_draft and review_draft.job_id == job.job_id else text }}</textarea>
+          <button>Salvar revisão</button>
+        </form>
+      </details>
+      {% endif %}
+    </section>
+    {% endif %}
     {% if job.result.detections %}
       <svg viewBox="0 0 {{ job.result.image_size[0] }} {{ job.result.image_size[1] }}" role="img" aria-label="Foto com caixas de detecção" style="width:100%;max-height:650px">
         <image href="/images/{{ photo.image_id }}/content" width="100%" height="100%"/>
@@ -58,7 +78,7 @@
       <section class="object-results">
         <h3>O que foi identificado na foto</h3>
         <p class="object-explanation">O <strong>YOLOv8</strong> identifica objetos e marca suas regiões com caixas na imagem. A confiança aparece em porcentagem e, abaixo, na escala de 0 a 1: quanto maior o valor, mais confiante o modelo está naquela identificação, mas isso não garante um acerto.</p>
-        <p class="object-explanation">O <strong>Tesseract OCR</strong> tenta ler os textos nos recortes identificados pelo YOLO. A pontuação dos cartões pertence à identificação do objeto, não à leitura do texto. Regiões sobrepostas podem representar o mesmo objeto. Esses resultados não avaliam a saúde da planta.</p>
+        <p class="object-explanation">O <strong>Tesseract OCR</strong> prioriza os recortes de copos, vasos e plantas em vasos identificados pelo YOLO. Se não conseguir texto legível neles, tenta uma leitura geral da imagem. A pontuação dos cartões pertence à identificação do objeto, não à leitura do texto. Regiões sobrepostas podem representar o mesmo objeto. Esses resultados não avaliam a saúde da planta.</p>
         <div class="object-cards">
           {% for d in job.result.detections %}
           <article class="object-card">

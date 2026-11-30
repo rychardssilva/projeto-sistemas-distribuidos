@@ -10,6 +10,17 @@ def test_low_confidence_and_punctuation_are_hidden_but_text_is_retained():
     assert recognized_text(words) == 'ESTUFA 2 25°C'
 
 
+def test_general_text_requires_explicit_fallback_provenance(tmp_path,monkeypatch):
+    monkeypatch.setenv('WEB_SECRET','test');monkeypatch.setenv('WEB_DB',str(tmp_path/'web.sqlite'))
+    app=create_app();show=app.jinja_env.filters['ocr_text']
+    result={'detections':[],'ocr_words':[{'text':'PLACA','confidence':95}]}
+    assert show(result)==''
+    result.update(ocr_mode='scene_fallback',ocr_executed=True)
+    assert show(result)=='PLACA'
+    result['ocr_words'][0]['confidence']=20
+    assert show(result)==''
+
+
 def test_existing_results_are_filtered_and_technical_details_are_not_rendered(tmp_path, monkeypatch):
     monkeypatch.setenv('WEB_SECRET', 'test')
     monkeypatch.setenv('WEB_DB', str(tmp_path/'web.sqlite'))

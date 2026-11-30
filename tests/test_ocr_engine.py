@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 import pytest
 from PIL import Image
-from services.analysis.ocr_engine import deduplicate, read_object, order_quad
+from services.analysis.ocr_engine import deduplicate, read_object, read_scene, order_quad
 from itertools import permutations
 
 
@@ -46,3 +46,30 @@ def test_symmetric_diamond_always_keeps_four_distinct_corners():
         ordered=order_quad(permutation)
         assert len(set(ordered))==4
         assert ordered==corners
+
+
+def test_scene_tiles_preserve_positions_and_remove_overlap(monkeypatch):
+    word={'text':'PLACA','confidence':95,'box':[100,100,200,150]}
+    global_word={**word,'box':[900,900,1000,950]}
+    calls=Mock(side_effect=[([global_word],2),([],2),([],2),([],2),([word],2)])
+    monkeypatch.setattr('services.analysis.ocr_engine.read_object',calls)
+    words,attempts,regions=read_scene(Image.new('RGB',(2000,2000)),time.monotonic()+10)
+    assert calls.call_count==5 and attempts==10 and regions==5
+    assert words==[global_word]
+
+
+def test_small_scene_does_not_create_unnecessary_tiles(monkeypatch):
+    calls=Mock(return_value=([],2))
+    monkeypatch.setattr('services.analysis.ocr_engine.read_object',calls)
+    assert read_scene(Image.new('RGB',(300,200)),time.monotonic()+10)==([],2,1)
+    calls.assert_called_once()
+
+
+@pytest.mark.parametrize('repeat,expected',[(False,['ABC']),(True,['ABC','HE'])])
+def test_short_alphabetic_fragments_require_corroboration(monkeypatch,repeat,expected):
+    def result(words):return {'text':words,'conf':[95]*len(words),'left':[0,80][:len(words)],'top':[0]*len(words),'width':[60]*len(words),'height':[20]*len(words)}
+    ocr=Mock(side_effect=[result(['ABC','HE']),result(['ABC','HE'] if repeat else ['ABC'])])
+    monkeypatch.setitem(sys.modules,'pytesseract',SimpleNamespace(image_to_data=ocr,Output=SimpleNamespace(DICT='dict')))
+    monkeypatch.setattr('services.analysis.ocr_engine.label_regions',lambda image:[])
+    words,_=read_object(Image.new('RGB',(100,80),'white'),time.monotonic()+10)
+    assert [word['text'] for word in words]==expected

@@ -1,8 +1,10 @@
 # Leituras do sensor e InfluxDB 2 OSS
 
-Atualizado em 29/11/2026. Esta arquitetura substitui a consulta direta à VPS descrita no planejamento de 17/11: agora guardamos as leituras em nosso próprio InfluxDB.
+Atualizado em 30/11/2026. O banco das leituras é nosso InfluxDB. A informação recebida menciona Client do InfluxDB, HTTP e um IP acessível; isso ainda não define quem envia, quem consulta ou se haverá banco remoto. Mantemos os quatro modos preparados e escolhemos o transporte quando o responsável confirmar a conexão.
 
-Não é necessário existir InfluxDB na VPS. O [roteiro de conexão do sensor](CONEXAO_SENSOR.md) permite escolher HTTP, MQTT ou escrita direta no nosso bucket de entrada. A configuração de consulta remota descrita nas seções seguintes continua como alternativa, se o professor disponibilizar esse banco.
+Se a VPS envia as leituras, usamos entrada HTTP, MQTT ou escrita direta no nosso bucket. Se ela disponibiliza um InfluxDB com dados, o coletor pode consultá-lo e armazenar no nosso banco. Client é uma biblioteca que também se comunica por HTTP: pode tanto ler quanto escrever, conforme a operação. Veja a seleção de modo no [roteiro de conexão do sensor](CONEXAO_SENSOR.md). Não é obrigatório obter token de leitura externo quando a VPS escreve no nosso sistema.
+
+A foto da tela confirma bucket `horticultura`, measurement `measurements` e campos `temperature`, `humidity`, `pressure` e `rssi`. Ela não confirma unidades nem credenciais. A pressão em Pa segue a configuração preparada a partir das informações anteriores e precisa ser conferida com a primeira leitura real. Nenhuma tag apareceu naquele período; a ausência de local e sensor é suportada pelos valores padrão, sem adivinhar a origem dos dados.
 
 ## Como funciona
 
@@ -15,7 +17,7 @@ flowchart LR
   Assinante --> Local
   Bucket --> Coletor[Normalização a cada 30 segundos]
   Coletor --> Local
-  Remoto[InfluxDB remoto opcional] -->|alternativa de consulta| Coletor
+  Remoto[InfluxDB remoto: se disponibilizado] -->|consulta somente de leitura| Coletor
   Simulador -->|API autenticada| Local
   Local --> API[API de medições]
   API --> Tela[Gráficos e associação com fotos]
