@@ -1,5 +1,6 @@
 """Verifica indisponibilidade temporária real da mídia e histórico de versões do processamento."""
 from scripts.support import evidence_dir, evidence_file
+from scripts.test_artifacts import clean_test_data
 import json
 import os
 import subprocess
@@ -10,6 +11,7 @@ import requests
 from scripts.support import api_token
 from scripts.support import config
 
+@clean_test_data
 def main():
     config_values = config()
     base = config_values['PUBLIC_URL']

@@ -1,4 +1,5 @@
 """Verifica cadastro real com uma conexão do espelho local mantida aberta."""
+from scripts.test_artifacts import clean_test_data
 from scripts.support import evidence_dir, evidence_file
 import json
 import secrets
@@ -11,6 +12,7 @@ import requests
 from scripts.support import config, csrf
 
 
+@clean_test_data
 def main():
     env=config()
     folder=Path('.local/banco')

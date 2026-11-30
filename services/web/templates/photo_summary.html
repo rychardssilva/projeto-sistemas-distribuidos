@@ -1,0 +1,18 @@
+<div class="photo-summary">
+{% if photo.association_unavailable %}<p class="small">Medição temporariamente indisponível.</p>
+{% elif photo.match.measurement %}
+{% set reading = photo.match.measurement %}
+<dl class="photo-metrics" aria-label="Medição associada à fotografia">
+  <div class="photo-temperature"><dt>Temperatura do ar</dt><dd>{{ reading.temperature_c }} <small>°C</small></dd></div>
+  <div><dt>Umidade relativa</dt><dd>{{ reading.humidity_pct }} <small>%</small></dd></div>
+  <div><dt>Pressão atmosférica</dt><dd>{% if reading.pressure_hpa is defined and reading.pressure_hpa is not none %}{{ reading.pressure_hpa }} <small>hPa</small>{% else %}Não registrada{% endif %}</dd></div>
+</dl>
+{% else %}<p class="small">Sem medição na janela de dez minutos do mesmo local.</p>{% endif %}
+{% if photo.analysis_unavailable %}<p class="small">Análise temporariamente indisponível.</p>
+{% elif photo.analysis %}
+<p class="photo-analysis-status">Análise: {{ {'queued':'Na fila','running':'Processando','succeeded':'Concluída','failed':'Falhou'}.get(photo.analysis.status,photo.analysis.status) }}</p>
+{% if photo.analysis.result %}{% set text = photo.analysis.result|ocr_text %}{% if text %}
+<div class="photo-ocr"><span>Texto reconhecido</span><p>{{ text }}</p></div>
+{% endif %}{% endif %}
+{% else %}<p class="small">Análise aguardando processamento.</p>{% endif %}
+</div>

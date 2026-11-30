@@ -1,4 +1,5 @@
 """Executa as suítes de integração em sequência: os testes de falha interrompem serviços compartilhados."""
+from scripts.test_artifacts import clean_test_data
 from scripts.support import evidence_dir, evidence_file
 import json
 import os
@@ -10,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+@clean_test_data
 def main():
     root = Path(__file__).resolve().parents[1]
     suites = ['test_local', 'environment_check', 'legacy_check', 'simulator_check', 'smoke', 'environment_browser', 'api_edges', 'internal_checks', 'failure_tests', 'recovery_tests', 'pipeline_lifecycle', 'ui_failures', 'registration_browser_test', 'mirror_check']

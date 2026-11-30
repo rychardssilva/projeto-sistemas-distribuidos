@@ -1,4 +1,5 @@
 """Testa confirmações interrompidas e encerramento real do worker em registros isolados de teste."""
+from scripts.test_artifacts import clean_test_data
 from scripts.support import evidence_dir, evidence_file
 import hashlib
 import json
@@ -16,6 +17,7 @@ def inside(service, code):
 
 def dc(*args): subprocess.run(['docker', 'compose', *args], check=True, stdout=subprocess.DEVNULL)
 
+@clean_test_data
 def main():
     env = config()
     base = env['PUBLIC_URL']
@@ -31,9 +33,9 @@ def main():
     response = session.post(base+'/api/medicoes/readings', headers={'Idempotency-Key': key}, json=body, timeout=15)
     response.raise_for_status()
     mid = response.json()['measurement_id']
-    inside('measurements', f"from common.http import database\nd=database('measurements')\nd.ingestions.update_one({{'measurement_id':{mid!r}}},{{'$set':{{'status':'pending'}}}})\n")
+    inside('measurements', f"from services.measurements.store import control_db\nwith control_db() as d: d.execute('DELETE FROM ingestions WHERE measurement_id=?',({mid!r},))\n")
     replay = session.post(base+'/api/medicoes/readings', headers={'Idempotency-Key': key}, json=body, timeout=15)
-    count = inside('measurements', f"from common.http import database\nprint(database('measurements').readings.count_documents({{'measurement_id':{mid!r}}}))\n")
+    count = inside('measurements', f"from services.measurements.store import InfluxStore\nprint(len(InfluxStore().readings(measurement_id={mid!r})))\n")
     check('recovery between time-series write and confirmation', replay.json()['measurement_id'] == mid and count == '1')
     photo = Path('tests/fixtures/fixture-04.png').read_bytes()
     response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': key}, data={'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('recovery.png', photo, 'image/png')}, timeout=20)

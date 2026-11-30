@@ -1,65 +1,120 @@
-# Consulta direta ao InfluxDB 2
+# Leituras do sensor e InfluxDB 2 OSS
 
-A API de medições consulta o InfluxDB 2 do professor por período, sem importar leituras para MongoDB. O acesso externo é somente de leitura. MongoDB continua guardando metadados das fotos, resultados e leituras simuladas de desenvolvimento.
+Atualizado em 29/11/2026. Esta arquitetura substitui a consulta direta à VPS descrita no planejamento de 17/11: agora guardamos as leituras em nosso próprio InfluxDB.
 
-```text
-Navegador → Nginx → Web → API de medições → InfluxDB 2
-                              ↓
-                         Auth valida JWT
+Não é necessário existir InfluxDB na VPS. O [roteiro de conexão do sensor](CONEXAO_SENSOR.md) permite escolher HTTP, MQTT ou escrita direta no nosso bucket de entrada. A configuração de consulta remota descrita nas seções seguintes continua como alternativa, se o professor disponibilizar esse banco.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+  Sensor[Sensor e VPS do professor] -->|JSON HTTP| Entrada[Entrada autenticada]
+  Sensor -->|MQTT| Assinante[Assinante MQTT]
+  Sensor -->|line protocol| Bucket[Bucket local de entrada]
+  Entrada --> Local[Nosso InfluxDB 2 OSS]
+  Assinante --> Local
+  Bucket --> Coletor[Normalização a cada 30 segundos]
+  Coletor --> Local
+  Remoto[InfluxDB remoto opcional] -->|alternativa de consulta| Coletor
+  Simulador -->|API autenticada| Local
+  Local --> API[API de medições]
+  API --> Tela[Gráficos e associação com fotos]
 ```
 
-## Configuração
+O coletor consulta a VPS; não configura nem escreve no sensor ou no banco do professor. O InfluxDB local roda no serviço `influxdb`, versão fixada em 2.7.12, organização `observatorio` e bucket `leituras`. Os dados persistem em volumes Docker. Não há porta do banco publicada na rede.
 
-Execute `python scripts/configure.py`. O script cria `.local/influx.json` a partir de `infra/influx.example.json` somente se o arquivo não existir, preservando configurações anteriores.
+O banco remoto inicialmente usa bucket `horticultura`, measurement `measurements`, campos `temperature` (°C), `humidity` (%), `pressure` (Pa) e `rssi` opcional. Pressão é convertida para hPa uma única vez na coleta. O horário original é preservado, com precisão local de microssegundos. Leituras reais têm origem `influxdb`; dados de teste têm origem `simulated` ou `simulated_scenario`.
 
-Preencha esse JSON com endereço, organização, measurement, campos, tags e mapeamento dos locais/sensores reais. O bucket escolhido é `horticultura`, a measurement de referência é `measurements` e os campos são `temperature`, `humidity` e `pressure`. A pressão em Pa é convertida para hPa na resposta. O uso de `rssi` permanece pendente.
+MongoDB continua com fotos, trabalhos, resultados e Drive. SQLite mantém autenticação, sessões e, em um volume próprio de medições, o catálogo de locais e o controle técnico de idempotência. As séries de temperatura, umidade e pressão ficam no InfluxDB.
 
-No `.env`, configure:
-
-```dotenv
-MEASUREMENTS_SOURCE=influxdb
-INFLUX_TOKEN=TOKEN_DE_LEITURA_DO_PROFESSOR
-MATCH_WINDOW_SECONDS=600
-```
-
-Não publique o token nem `.local/influx.json`. O token externo é diferente dos JWT dos usuários e deve ter somente leitura. Ainda faltam o acesso e a identificação real dos sensores. Para um InfluxDB no Windows do mesmo PC, pode ser necessário usar `http://host.docker.internal:8086`.
-
-Atualize os serviços:
+## Preparar a instalação
 
 ```powershell
+python scripts/configure.py
 docker compose build
-docker compose up -d measurements media web
-docker compose restart nginx
+docker compose up -d
+python scripts/bootstrap.py
 ```
 
-No site, use **Consultar período**. Cada requisição consulta o banco externo; não há importação, sincronização nem substituição por simulação em caso de falha. Sem configuração ou com falha externa, a API informa indisponibilidade. Sem período informado, considera as últimas 24 horas.
+Em uma instalação nova, prepare o modelo como descrito no LEIA-ME antes de iniciar o worker. O configure gera credenciais locais sem substituir as existentes. Não troque o token local ou a senha sobre volumes já inicializados. `MEASUREMENTS_SOURCE` não seleciona mais o banco: as APIs sempre consultam o InfluxDB local.
 
-## Associação temporal
+A migração antiga só é executada explicitamente com `python scripts/bootstrap.py --migrate-legacy`, preservando nomes e IDs. O bootstrap normal não consulta as medições antigas do MongoDB. Os originais ficam intactos no MongoDB como histórico da migração, mas não são mais consultados pela API de medições. A marca de conclusão impede que repetir o bootstrap recrie simulações já apagadas ou desfaça renomeações posteriores. Leituras antigas sem pressão continuam sem pressão; nenhum valor é inventado.
 
-Seleciona a leitura mais próxima do mesmo local em até **dez minutos antes ou depois** da captura, incluindo os extremos. Em empate, prefere a leitura anterior; persistindo o empate, desempata pelo identificador. Fora da janela, não associa. Um identificador de captura compartilhado só tem prioridade dentro da janela.
+## Na apresentação
 
-Exemplo: foto às 14h07; leituras às 14h00 e 14h10. Seleciona 14h10, com diferença de três minutos. A interface mostra o horário e a diferença, sem afirmar simultaneidade.
+O [roteiro de apresentação](APRESENTACAO.md) reúne preparação sem ativação, diagnóstico de acesso/campos, conferência de relógios/EXIF e envio de uma foto para validar a associação e a análise. Use `python -m scripts.configure_vps --prepare-only` para salvar primeiro, `python -m scripts.presentation_check` para conferir e `python -m scripts.configure_vps --activate` para ativar os dados reais.
 
-O PDF define a cadência de dez minutos, mas não especifica o algoritmo de associação: esta é a regra adotada pelo projeto.
-
-## Consulta técnica opcional
+Com os serviços já preparados, execute na pasta do projeto:
 
 ```powershell
-docker compose run --rm influx-query
+python -m scripts.configure_vps
 ```
 
-Consulta e valida as últimas 24 horas sem gravar dados. Para escolher um período:
+Informe endereço da VPS, organização, bucket e measurement. O token solicitado deve permitir somente leitura e não aparece enquanto é digitado. Ele fica no arquivo privado `.local/influx-token`, ignorado pelo Git. O programa grava `.local/influx.json`; o coletor recarrega a configuração a cada rodada, sem reconstruir imagens.
+
+Ao ativar a conexão, a visualização muda para **somente leituras reais**, evitando associar a foto da apresentação a uma simulação. Os dados simulados continuam armazenados. Em até 30 segundos começa uma tentativa de coleta; a conclusão depende da rede e da quantidade de dados.
+
+Confira:
 
 ```powershell
-docker compose run --rm influx-query python -m integrations.influxdb --start 2026-11-19T00:00:00-03:00 --stop 2026-11-20T00:00:00-03:00
+docker compose logs --tail 20 sensor-collector
+docker compose exec -T measurements python -c "from pathlib import Path; print(Path('/data/collector-status.json').read_text())"
 ```
 
-O comando Flux usa início inclusivo e fim exclusivo. A API adapta o fim para manter o contrato inclusivo dos filtros do projeto.
+O estado mostra espera, conexão ou falha e o horário da tentativa. Não confunda processo saudável com conexão confirmada à VPS. Para conferir o mapeamento e obter uma mensagem de erro mais específica, execute `docker compose run --rm influx-query`; esse comando só consulta o banco remoto.
 
-## Desenvolvimento e limites
+## Quando não existir local ou identificação do sensor
 
-Sem acesso externo, mantenha `MEASUREMENTS_SOURCE=simulated` no `.env` e recrie medições com `docker compose up -d measurements`. Nesse modo, o simulador e as consultas locais continuam funcionando. No modo `influxdb`, a ingestão pela API é bloqueada.
+Não é obrigatório que o sensor forneça esses campos. A configuração padrão usa `default_site: demonstracao` e `default_sensor: sensor-demonstracao` quando as respectivas tags estiverem ausentes. No envio da foto, selecione **Local da demonstração**.
 
-Não existe mais rotina de importação. Leituras antigas no MongoDB são preservadas, mas não são consultadas no modo InfluxDB. Limpar medições locais não altera o banco do professor nem os dados exibidos pela consulta direta.
+Se houver tags, ajuste em `.local/influx.json`:
 
-Cada consulta aceita no máximo 50 mil leituras e 20 MiB; reduza o período quando necessário. Temperatura, umidade e pressão precisam compartilhar instante, local e sensor. Locais sem mapeamento ou leituras incompletas são recusados. A avaliação final exige validação com dados reais e fotos próprias com metadados.
+```json
+{
+  "tags": {"site": "site_id", "sensor": "sensor_id"},
+  "site_map": {"identificador-na-vps": "campo-01"},
+  "default_site": "demonstracao",
+  "default_sensor": "sensor-demonstracao"
+}
+```
+
+Esse trecho é parte do arquivo completo; não substitua todo o arquivo por ele. Locais mapeados são cadastrados automaticamente sem sobrescrever nomes existentes. Identificadores externos presentes mas desconhecidos exigem mapeamento, para não misturar locais diferentes. Sensores identificados são mantidos separados. Se vários sensores não tiverem identificação alguma, o sistema não consegue distingui-los.
+
+## Retomada, duplicação e fotos
+
+O coletor salva um cursor somente depois de gravar todas as leituras de cada intervalo. Consulta intervalos de uma hora e revisita a última hora para recuperar leituras atrasadas ou campos que chegaram separados. Uma identidade estável por origem, instante, local e sensor impede duplicação quando o mesmo ponto é recebido novamente. Falha na rede não apaga os dados locais nem os substitui por simulação.
+
+Reconsultar uma leitura sem alterações não a regrava nem muda seu primeiro horário de recebimento. Se o mapeamento mudar o local de uma leitura já coletada, o programa confirma a escrita no novo local antes de remover a cópia antiga. Uma interrupção nessa etapa pode ser retomada sem perder a leitura ou criar uma duplicação permanente. O estado `coletando` é atualizado durante buscas longas para distinguir trabalho em andamento de processo parado.
+
+A primeira conexão procura as últimas 24 horas. `lookback_hours` aceita de 1 a 720; alterá-lo reinicia a busca inicial dessa configuração. Atrasos maiores que a sobreposição de uma hora exigem essa busca retroativa. Leituras ainda incompletas são revisitadas nas rodadas seguintes; campos ambientais inválidos fazem a rodada falhar, sem avançar sobre aquele intervalo. `rssi` é preservado se existir, mas não é obrigatório nem aparece como um quarto gráfico.
+
+A foto usa a data EXIF, e a associação procura o mesmo local em até 600 segundos antes ou depois. A associação é recalculada a cada consulta. Se a foto chegar primeiro, a página sem associação atualiza automaticamente em 30 segundos; a leitura poderá aparecer depois. Os relógios e a interpretação do horário do celular e do sensor precisam estar coerentes. A chegada ao Drive não substitui o instante da captura.
+
+## Simulação e limpeza
+
+```powershell
+docker compose run --rm simulator
+python scripts/clear_measurements.py
+```
+
+O primeiro acrescenta dez leituras aleatórias no InfluxDB pela API autenticada. O segundo pede `LIMPAR` e apaga **somente leituras simuladas**, preservando as reais, usuários, locais, fotos e análises. Encerre simuladores antes da limpeza.
+
+Para pausar a coleta e voltar a visualizar dados reais e simulados:
+
+```powershell
+python -m scripts.configure_vps --pause
+```
+
+Em `.local/influx.json`, `view` pode ser `real`, `simulated` ou `all`. Essa seleção afeta consultas, gráficos e associação; não apaga dados. Para retomar, execute novamente a configuração da VPS. Para consultar o armazenamento pelo terminal Docker: `docker compose exec -T measurements python -c "from services.measurements.store import InfluxStore; print(InfluxStore().readings())"`.
+
+## Teste sem a VPS
+
+`scripts/check_sensor_collection.py` testa o protocolo contra um bucket temporário no InfluxDB real. Não substitui a configuração da apresentação e remove seus pontos de teste. No PowerShell:
+
+```powershell
+Get-Content scripts/check_sensor_collection.py -Raw -Encoding utf8 | docker compose exec -T measurements python -
+```
+
+A conexão final continua dependendo do endereço, organização, credencial e estrutura efetiva fornecidos pelo professor. Os testes locais não comprovam acesso à VPS.
+
+Referências: [instalação oficial com Docker](https://docs.influxdata.com/influxdb/v2/install/use-docker-compose/), [escrita HTTP](https://docs.influxdata.com/influxdb/v2/get-started/write/), [exclusão por predicado](https://docs.influxdata.com/influxdb/v2/write-data/delete-data/).

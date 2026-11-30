@@ -1,12 +1,12 @@
 # Relatório técnico do Observatório Ambiental
 
-O Observatório Ambiental relaciona fotografias e medições ambientais por local e instante de captura. A aplicação usa microsserviços Python, autenticação OAuth com tokens JWT, armazenamento de objetos e processamento assíncrono de imagens. Esta versão acompanha o planejamento da turma de 17 de novembro de 2026, com consulta direta, janela temporal de dez minutos e acessos S3 separados.
+O Observatório Ambiental relaciona fotografias e medições ambientais por local e instante de captura. A aplicação usa microsserviços Python, autenticação OAuth com tokens JWT, armazenamento de objetos e processamento assíncrono de imagens. Esta versão acompanha o planejamento da turma de 17 de novembro de 2026, com a atualização de 29/11: coleta da VPS para InfluxDB próprio, janela temporal de dez minutos e acessos S3 separados.
 
 ## Objetivo e cenário de uso
 
 O cliente consulta uma data ou um período para visualizar medições, fotos e resultados de identificação. A administração do grupo envia fotografias originais. O sistema extrai a data da câmera, armazena a imagem e agenda o processamento. YOLOv8n procura copos, vasos e vasos com planta; Tesseract executa OCR somente nos recortes desses objetos.
 
-As leituras reais deverão vir do InfluxDB 2 do professor. O bucket escolhido é `horticultura`, com measurement `measurements` e campos conhecidos `temperature`, `humidity` e `pressure`. A pressão externa indicada em Pa é convertida para hPa pelo conector. O acesso real e a identificação dos locais e sensores ainda dependem das informações do professor. A simulação é mantida para desenvolvimento e não substitui os dados reais na avaliação.
+As leituras reais são armazenadas em nosso InfluxDB 2. A VPS/sensor pode enviar JSON HTTP, publicar em um broker MQTT que nosso programa assina ou escrever no nosso bucket de entrada. Os nomes dos campos, unidade e identificação são configuráveis; sem local/sensor informado, são usados os padrões da demonstração. Consultar um InfluxDB remoto continua como alternativa: nesse caso, `horticultura` é o bucket inicialmente escolhido. A pressão em Pa é convertida para hPa uma vez. O transporte e o acesso efetivos ainda dependem do professor. A simulação não substitui dados reais na avaliação. Veja [Conectar o sensor](CONEXAO_SENSOR.md).
 
 ## Arquitetura e tecnologias
 
@@ -22,11 +22,13 @@ Os serviços próprios são escritos em Python com Flask e executados por Gunico
 | Análises | Trabalhos assíncronos, estados, tentativas e histórico de resultados. |
 | Worker | YOLOv8n pré-treinado e Tesseract 5.5.4 nas regiões dos objetos-alvo. |
 | Simulador | Cenário de dez leituras semanais ou envio em tempo real para desenvolvimento. |
-| Conector InfluxDB | Consulta direta externa de leitura pela API de medições, sem importação. |
+| Coletor InfluxDB | Consulta a VPS e grava no InfluxDB próprio; a API de medições consulta o banco local. |
 
-MongoDB guarda séries temporais, metadados das fotos e resultados, em bancos lógicos separados por serviço. SQLite guarda usuários, clientes OAuth e sessões. SeaweedFS guarda os arquivos das fotos. PostgreSQL não é necessário para esta implementação: sua adoção no planejamento recebido era uma escolha de outro grupo.
+InfluxDB 2 OSS guarda séries temporais; MongoDB guarda metadados das fotos, trabalhos, resultados e Drive, em bancos lógicos separados por serviço. SQLite guarda usuários, clientes OAuth e sessões. SeaweedFS guarda os arquivos das fotos. PostgreSQL não é necessário para esta implementação: sua adoção no planejamento recebido era uma escolha de outro grupo.
 
 Os diagramas UML estão em [UML.puml](UML.puml), com versões renderizadas de [casos de uso](casos_de_uso.svg), [componentes](componentes.svg) e [sequência de fotografia](sequencia_fotografia.svg).
+
+Os diagramas UML incluem HTTP, MQTT e escrita direta no bucket local, além da consulta remota opcional. O [diagrama das leituras](INFLUXDB.md) resume esses caminhos; o recebimento direto não exige banco na VPS.
 
 ## Autenticação e autorização
 
@@ -36,9 +38,9 @@ O access token é um JWT assinado com HS256. Contém identificador do usuário o
 
 As APIs consultam o Auth internamente. Ele verifica assinatura, algoritmo permitido, emissor, audiência, validade e registro de revogação. A chave de assinatura permanece no Auth, e os demais serviços não precisam recebê-la. Tokens expirados, adulterados ou revogados não liberam operações. A indisponibilidade do Auth também não libera acesso.
 
-O cadastro público cria somente leitores, equivalentes aos clientes de consulta. A conta inicial `operador` representa a administração do grupo. Outros acessos de escrita só podem ser concedidos pelo comando interno `set-role`, que exige acesso ao ambiente Docker. Alterar o perfil revoga os tokens da conta. Não existe promoção pública de privilégios.
+O cadastro público cria somente leitores, equivalentes aos clientes de consulta. A conta inicial `operador` representa a administração do grupo. Outros acessos de escrita podem ser concedidos por operadores na página **Usuários** ou pelo comando interno `set-role`, que exige acesso ao ambiente Docker. A página também permite rebaixar outras contas para leitor, sem exibir senhas e sem permitir alterar o próprio perfil. Alterar o perfil revoga os tokens da conta. Não existe promoção pública de privilégios.
 
-Usuários possuem UUID como chave primária, nome de login único e senha armazenada como hash scrypt. Na atualização da política, as contas são preservadas; operadores que vinham do antigo cadastro público retornam à leitura, exceto a conta inicial do grupo. Autorizações concedidas posteriormente pelo comando interno são preservadas.
+Usuários possuem UUID como chave primária, nome de login único e senha armazenada como hash scrypt. Na atualização da política, as contas são preservadas; operadores que vinham do antigo cadastro público retornam à leitura, exceto a conta inicial do grupo. Autorizações concedidas posteriormente pela interface ou pelo comando interno são preservadas.
 
 ## Fotografias e processamento
 
@@ -58,13 +60,13 @@ A rota Web `/consulta` reúne medições, fotografias, associação temporal e o
 
 A associação seleciona a leitura mais próxima do mesmo local em até dez minutos antes ou depois da captura, incluindo os extremos. Empates favorecem a leitura anterior. Identificadores compartilhados só têm prioridade dentro da janela. A cadência é definida no PDF; o algoritmo é uma decisão do projeto.
 
-A API consulta diretamente o InfluxDB 2 por período no modo influxdb, sem gravar leituras no MongoDB e sem recorrer à simulação em caso de falha. O modo simulated continua disponível para desenvolvimento. SeaweedFS usa credenciais distintas de leitura e escrita, além de uma credencial administrativa para preparação.
+A API consulta o InfluxDB local por período. Um coletor consulta a VPS a cada 30 segundos e persiste leituras com identidade estável, retomada e sobreposição de uma hora. Falhas não substituem dados reais por simulação. O simulador continua disponível para desenvolvimento, usando o mesmo InfluxDB local. SeaweedFS usa credenciais distintas de leitura e escrita, além de uma credencial administrativa para preparação.
 
 ## Verificação e demonstração
 
 Os testes locais verificam login, PKCE, JWT adulterado, expiração, revogação, restrição do cadastro, promoção interna, metadados EXIF, OCR condicionado, coordenadas dos recortes, intervalos de datas e regras de correlação. A integração exercita Docker, Nginx, bancos, arquivos S3 e o processamento real do worker.
 
-A suíte completa desta atualização passou em 86 testes locais. A regressão adicional de versão de análise aposentada e as verificações finais também passaram. No Docker, foram verificados EXIF, consulta por período, permissões, salto do OCR sem alvo e execução real nos recortes. A coleção Bruno passou em dez requisições e dez testes.
+A última reexecução da revisão geral de 29/11 passou em 153 testes locais na rodada completa, 13 suítes de integração e 13 testes no Bruno, sem falhas novas. Foram verificados reinício do InfluxDB, recuperação do worker encerrado, navegador, cadastro, espelho e exclusão completa de uma foto temporária pela API. A correção de perspectiva foi exercitada com OpenCV real em 131 losangos. A restauração em volumes separados preservou contagens e hashes dos arquivos de fotos. A coleta e o remapeamento de locais foram exercitados com InfluxDB real em bucket temporário, sem depender da VPS. Resultados e limites do OCR estão em [TESTES.md](TESTES.md).
 
 A coleção [Bruno](../bruno/bruno.json) cobre autenticação obrigatória, uso de JWT, consulta pelo leitor, bloqueio de escrita e exclusão, isolamento de tokens de aplicação, introspecção interna e validação de período. `python -m scripts.bruno_env` gera um ambiente privado com tokens de curta duração; esses tokens não fazem parte do repositório.
 

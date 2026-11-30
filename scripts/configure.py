@@ -18,6 +18,11 @@ def storage_config(values):
     template = ROOT / 'infra/influx.example.json'
     if not config.exists() and template.exists():
         config.write_text(template.read_text(encoding='utf-8'), encoding='utf-8')
+    elif config.is_file():
+        settings = json.loads(config.read_text(encoding='utf-8'))
+        for key, value in {'enabled': False, 'default_site': 'demonstracao', 'default_sensor': 'sensor-demonstracao', 'lookback_hours': 24, 'rssi_field': 'rssi', 'view': 'all'}.items():
+            settings.setdefault(key, value)
+        config.write_text(json.dumps(settings, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 def main():
     target = ROOT / '.env'
@@ -33,8 +38,8 @@ def main():
         updated = original
         if existing.get('MATCH_WINDOW_SECONDS') == '60':
             updated = updated.replace('MATCH_WINDOW_SECONDS=60\n', 'MATCH_WINDOW_SECONDS=600\n')
-        if existing.get('PIPELINE_VERSION') in ('scene-yolo11n-ocr-v2', 'scene-yolov8n-ocr-v3'):
-            updated = updated.replace('PIPELINE_VERSION='+existing['PIPELINE_VERSION'], 'PIPELINE_VERSION=scene-yolov8n-target-ocr-v4')
+        if existing.get('PIPELINE_VERSION') in ('scene-yolo11n-ocr-v2', 'scene-yolov8n-ocr-v3', 'scene-yolov8n-target-ocr-v4', 'scene-yolov8n-target-ocr-v5'):
+            updated = updated.replace('PIPELINE_VERSION='+existing['PIPELINE_VERSION'], 'PIPELINE_VERSION=scene-yolov8n-target-ocr-v6')
         missing = {key: value for key, value in values.items() if key not in existing}
         if missing:
             updated = updated.rstrip()+'\n'+''.join(f'{key}={value}\n' for key, value in missing.items())

@@ -8,7 +8,7 @@ O cenário semanal usa temperatura aproximadamente entre 16,5 e 33,5 °C, umidad
 
 ## Fluxo
 
-Além da simulação, há um [conector opcional para InfluxDB 2](INFLUXDB.md). O banco externo é consultado com token de leitura, e os registros são devolvidos pela API de medições sem importação para MongoDB. O esquema real do professor permanece pendente de confirmação; nenhuma conexão externa é presumida. O MongoDB continua sendo o banco local do sistema.
+As leituras são armazenadas em nosso InfluxDB 2. A [conexão do sensor](CONEXAO_SENSOR.md) pode receber JSON HTTP, assinar MQTT ou aceitar escrita direta em um bucket local de entrada, normalizado pelo coletor. Consultar um InfluxDB remoto é uma alternativa, não um requisito. Simulações usam o banco local, com origem identificada. O MongoDB permanece para fotos e processamento; o transporte e acesso efetivos serão configurados na apresentação.
 
 1. Preparar os cinco locais de demonstração, de `estufa-01` até `estufa-05`, pelo bootstrap.
 2. Gerar leituras do simulador, com `site_id`, sensor, horário com fuso e as três grandezas.
@@ -25,13 +25,13 @@ O processamento procura copo, vaso ou vaso com planta. Texto escrito no objeto �
 
 Upload aceita os cinco locais preparados e os locais personalizados cadastrados pelo operador. A API mantém temporariamente `vase_id` em metadados de fotos para compatibilidade de tarefas antigas. A interface usa local monitorado. Uma nova foto ambiental não é automaticamente associada a medições antigas de um vaso.
 
-A nova versão é `scene-yolov8n-target-ocr-v4`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
+A nova versão é `scene-yolov8n-target-ocr-v6`. Mantenha API e worker com a mesma configuração. Resultados anteriores são históricos e não são reescritos. As coleções temporais não são migradas destrutivamente.
 
 A consulta por local também reconhece registros antigos que possuem somente `meta.vase_id`. Essa compatibilidade vale para listagem e associação temporal, inclusive por `capture_id`. Quando `meta.site_id` existe, ele tem prioridade: um campo antigo divergente não faz a medição pertencer a outro local. As fotos antigas conservam assim suas associações, e pressão ausente continua ausente.
 
 ## Atualizar instalação existente
 
-Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolov8n-target-ocr-v4`. Então execute com Docker aberto:
+Na pasta do projeto, confira em `.env` que `PIPELINE_VERSION=scene-yolov8n-target-ocr-v6`. Então execute com Docker aberto:
 
 ```powershell
 docker compose build
@@ -54,10 +54,10 @@ Não use `down -v`. O nome técnico Compose `sd-vasos` permanece para preservar 
 
 ## Tecnologias e limites
 
-Flask/Jinja apresentam páginas e APIs; Authlib implementa OAuth; MongoDB guarda séries temporais, metadados e tarefas; SeaweedFS guarda fotos por S3; SQLite guarda autenticação e sessões; Nginx encaminha requisições. YOLOv8n/PyTorch e Tesseract executam no worker CPU. Docker Compose organiza serviços e volumes.
+Flask/Jinja apresentam páginas e APIs; Authlib implementa OAuth; InfluxDB guarda séries temporais; MongoDB guarda metadados, resultados e tarefas; SeaweedFS guarda fotos por S3; SQLite guarda autenticação e sessões; Nginx encaminha requisições. YOLOv8n/PyTorch e Tesseract executam no worker CPU. Docker Compose organiza serviços e volumes.
 
 O ambiente usa um host, uma réplica por componente e dados compartilhados pelo grupo. Não oferece alta disponibilidade nem isolamento por organização. A ingestão usa um processo escritor por serviço; aumentar réplicas exige revisar os controles de concorrência. Sessões usam cookies opacos e tokens no servidor. Instalação pública exige revisão de HTTPS e configuração.
 
-O cadastro público permite somente leitor. O perfil operador é a administração e depende de concessão interna. A conta de operador pode escrever; leitor consulta. As contas iniciais são preparadas pelo bootstrap. O armazenamento e as análises têm estados separados, com tentativas e recuperação por lease. Não há transação distribuída entre MongoDB e S3.
+O cadastro público permite somente leitor. O perfil operador é a administração e depende de concessão por outro operador na página **Usuários** ou pelo comando interno. A conta de operador pode escrever; leitor consulta. As contas iniciais são preparadas pelo bootstrap. O armazenamento e as análises têm estados separados, com tentativas e recuperação por lease. Não há transação distribuída entre MongoDB e S3.
 
 A verificação atual está em [TESTES.md](TESTES.md). Resultados são locais, em `.local/verificacoes`; relatórios antigos permanecem no histórico do Git. Hardware, precisão de campo e ensaio humano precisam de validação própria.

@@ -22,18 +22,16 @@ objects = s.get_object(Bucket='photos', Key=photo['object_key'])['Body'].read()
 assert hashlib.sha256(objects).hexdigest() == photo['sha256']
 print(json.dumps({'anonymous_s3': response.status_code, 'hash_matches': True}))
 ''')
-    measurements = execute('measurements', '''
+    measurements = execute('measurements', """
 import json
-from common.http import database
-d = database('measurements')
-info = list(d.list_collections(filter={'name':'readings'}))[0]
-assert info['options']['timeseries']['timeField'] == 'captured_at'
-scenario = d.readings.count_documents({'meta.sensor_id': {'$regex': '^bme280-simulado-'}, 'pressure_hpa': {'$exists':True}})
-assert scenario >= 10
-ids = list(d.readings.aggregate([{'$group': {'_id':'$measurement_id','n':{'$sum':1}}},{'$match': {'n':{'$gt':1}}}]))
-assert not ids
-print(json.dumps({'time_series': True, 'scenario_count': scenario, 'duplicate_ids': len(ids)}))
-''')
+from services.measurements.store import InfluxStore
+rows=InfluxStore().readings()
+ids=[row['measurement_id'] for row in rows]
+assert len(ids)==len(set(ids))
+scenario=sum(row['meta']['sensor_id'].startswith('bme280-simulado-') for row in rows)
+assert scenario>=10
+print(json.dumps({'time_series':'InfluxDB 2 OSS','scenario_count':scenario,'duplicate_ids':0}))
+""")
     output = {'media': media, 'measurements': measurements}
     evidence_file('internal.json').write_text(json.dumps(output, indent=2))
     print(json.dumps(output))

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="eyebrow">Observatório / administração</div>
+<h1>Usuários e permissões</h1>
+<p class="muted">O cadastro público cria leitores. Aqui, os operadores podem autorizar a escrita ou devolver uma conta ao acesso de consulta.</p>
+{% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
+{% if success %}<div class="site-success" role="status"><span class="site-success-icon" aria-hidden="true">✓</span><div><strong class="site-success-title">{{ 'Perfil atualizado com sucesso!' if success.changed else 'O perfil já está configurado.' }}</strong><p><strong>{{ success.username }}</strong> está como <strong>{{ 'operador' if success.role == 'operador' else 'leitor' }}</strong>.{% if success.changed %} A pessoa precisa entrar novamente para usar as novas permissões.{% endif %}</p></div></div>{% endif %}
+<section class="card scroll">
+<table><thead><tr><th>Usuário</th><th>Perfil atual</th><th>Alterar acesso</th></tr></thead><tbody>
+{% for user in data['items'] %}<tr>
+<td><strong>{{ user.username }}</strong>{% if user.is_current %} <span class="badge">Sua conta</span>{% endif %}<p class="small muted">{{ user.id }}</p></td>
+<td><span class="badge">{{ 'Operador' if user.role == 'operador' else 'Leitor' }}</span></td>
+<td>{% if user.is_current %}<span class="small muted">Outro operador pode alterar seu perfil.</span>{% else %}<form class="user-role-form" method="post" action="/users/{{ user.id }}/role"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="offset" value="{{ data.offset }}"><label class="sr-only" for="role-{{ user.id }}">Perfil de {{ user.username }}</label><select name="role" id="role-{{ user.id }}"><option value="leitor" {% if user.role == 'leitor' %}selected{% endif %}>Leitor</option><option value="operador" {% if user.role == 'operador' %}selected{% endif %}>Operador</option></select><button>Salvar perfil</button></form>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="3">{{ 'Lista de usuários temporariamente indisponível.' if data.unavailable else 'Nenhum usuário cadastrado.' }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="small">{% if data.total is not none %}{{ data.total }} usuários cadastrados. {% endif %}Senhas e tokens não são exibidos.</p>
+</section>
+{% if data.offset > 0 %}<a class="button secondary" href="?offset={{ [0,data.offset-data.limit]|max }}">Página anterior</a>{% endif %}
+{% if data.total is not none and data.offset+data.limit < data.total %}<a class="button secondary" href="?offset={{ data.offset+data.limit }}">Próxima página</a>{% endif %}
+<section class="card"><h2>O que cada perfil pode fazer</h2><p><strong>Leitor:</strong> consultar medições, fotografias, análises e dashboard.</p><p><strong>Operador:</strong> também enviar e excluir fotos, solicitar análises, cadastrar locais, configurar o Drive e administrar os perfis das outras contas.</p><p class="small muted">Uma mudança de perfil encerra os tokens existentes daquela pessoa. Seu próprio perfil só pode ser alterado por outro operador, evitando a perda acidental do acesso à administração.</p></section>
+{% endblock %}

@@ -10,11 +10,36 @@ from common.domain import utcnow
 from common.http import database, service_token
 from services.analysis.pipeline import Pipeline
 
+def schedule_pending(version,token=None):
+    token=token or service_token('worker','media:read analysis:write')
+    headers={'Authorization':'Bearer '+token}
+    media=os.getenv('MEDIA_URL','http://media:8000')
+    analysis=os.getenv('ANALYSIS_URL','http://analysis:8000')
+    response=requests.get(media+'/worker/analysis/pending',params={'version':version},headers=headers,timeout=10)
+    response.raise_for_status()
+    for photo in response.json()['items']:
+        response=requests.post(analysis+'/jobs',json={'image_id':photo['image_id']},headers=headers,timeout=15)
+        if response.status_code==404:continue
+        response.raise_for_status()
+        response=requests.post(media+'/worker/analysis/'+photo['image_id']+'/scheduled',json={'version':version},headers=headers,timeout=10)
+        if response.status_code!=404:response.raise_for_status()
+
 def main():
     db = database('analysis')
     pipeline = Pipeline()
-    version = os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4')
+    version = os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v6')
+    next_schedule=0
+    scheduling_token=None;scheduling_token_until=0
     while True:
+        if time.monotonic()>=next_schedule:
+            try:
+                if scheduling_token is None or time.monotonic()>=scheduling_token_until:
+                    scheduling_token=service_token('worker','media:read analysis:write');scheduling_token_until=time.monotonic()+600
+                schedule_pending(version,scheduling_token)
+            except Exception:
+                scheduling_token=None
+                print(json.dumps({'scheduler':'retry','message':'Agendamento automático será tentado novamente.'}),flush=True)
+            next_schedule=time.monotonic()+10
         now = utcnow()
         # Uma queda na última tentativa deve se tornar uma falha final visível.
         db.jobs.update_many({'status': 'running', 'lease_until': {'$lt': now}, 'attempts': {'$gte': 3}}, {'$set': {'status': 'failed', 'error_code': 'lease_expired_attempts_exhausted', 'updated_at': now}})

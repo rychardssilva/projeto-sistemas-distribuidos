@@ -14,6 +14,57 @@ x-app: &app
 x-auth-url: &auth-url
   AUTH_URL: http://auth:8000
 services:
+  sensor-input:
+    <<: *app
+    profiles: [sensor]
+    command: [gunicorn, --bind, '0.0.0.0:8000', --workers, '1', --threads, '4', 'integrations.sensor_input:create_app()']
+    environment: &sensor-store
+      LOCAL_INFLUX_URL: http://influxdb:8086
+      LOCAL_INFLUX_ORG: ${LOCAL_INFLUX_ORG:-observatorio}
+      LOCAL_INFLUX_BUCKET: ${LOCAL_INFLUX_BUCKET:-leituras}
+      LOCAL_INFLUX_TOKEN: ${LOCAL_INFLUX_TOKEN:?run configure}
+    volumes:
+      - measurements:/data
+      - ./.local:/config:ro
+    depends_on:
+      influxdb: {condition: service_healthy}
+  mqtt-sensor:
+    <<: *app
+    profiles: [sensor]
+    command: [python, -m, integrations.mqtt_sensor]
+    environment: *sensor-store
+    volumes:
+      - measurements:/data
+      - ./.local:/config:ro
+    depends_on:
+      influxdb: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "assert b'integrations.mqtt_sensor' in open('/proc/1/cmdline','rb').read()"]
+  sensor-entry:
+    image: nginx:1.28.0-alpine
+    profiles: [sensor]
+    ports: ['${SENSOR_BIND:-127.0.0.1}:${SENSOR_PORT:-8088}:80']
+    volumes: ['./infra/nginx/sensor.conf:/etc/nginx/conf.d/default.conf:ro']
+    networks: [backend]
+    depends_on: [sensor-input, influxdb]
+    restart: unless-stopped
+  influxdb:
+    image: influxdb:2.7.12
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: administrador
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${LOCAL_INFLUX_PASSWORD:?run configure}
+      DOCKER_INFLUXDB_INIT_ORG: ${LOCAL_INFLUX_ORG:-observatorio}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${LOCAL_INFLUX_BUCKET:-leituras}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${LOCAL_INFLUX_TOKEN:?run configure}
+    volumes: [influx:/var/lib/influxdb2, influx-config:/etc/influxdb2]
+    healthcheck:
+      test: [CMD, influx, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 12
   mongodb:
     image: mongo:8.0.16
     environment:
@@ -68,14 +119,31 @@ services:
     environment:
       <<: *auth-url
       MEASUREMENTS_SECRET: ${MEASUREMENTS_SECRET}
-      MONGO_URI: mongodb://measurements:${MEASUREMENTS_DB_PASSWORD}@mongodb:27017/measurements
-      MEASUREMENTS_SOURCE: ${MEASUREMENTS_SOURCE:-simulated}
-      INFLUX_TOKEN: ${INFLUX_TOKEN:-}
+      LOCAL_INFLUX_URL: http://influxdb:8086
+      LOCAL_INFLUX_ORG: ${LOCAL_INFLUX_ORG:-observatorio}
+      LOCAL_INFLUX_BUCKET: ${LOCAL_INFLUX_BUCKET:-leituras}
+      LOCAL_INFLUX_TOKEN: ${LOCAL_INFLUX_TOKEN:?run configure}
       MATCH_WINDOW_SECONDS: ${MATCH_WINDOW_SECONDS:-600}
     depends_on:
-      mongodb: {condition: service_healthy}
+      influxdb: {condition: service_healthy}
     volumes:
-      - ./.local/influx.json:/config/influx.json:ro
+      - measurements:/data
+      - ./.local:/config:ro
+  sensor-collector:
+    <<: *app
+    command: [python, -m, integrations.sensor_collector]
+    environment:
+      LOCAL_INFLUX_URL: http://influxdb:8086
+      LOCAL_INFLUX_ORG: ${LOCAL_INFLUX_ORG:-observatorio}
+      LOCAL_INFLUX_BUCKET: ${LOCAL_INFLUX_BUCKET:-leituras}
+      LOCAL_INFLUX_TOKEN: ${LOCAL_INFLUX_TOKEN:?run configure}
+    volumes:
+      - measurements:/data
+      - ./.local:/config:ro
+    depends_on:
+      influxdb: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import os,time; assert b'integrations.sensor_collector' in open('/proc/1/cmdline','rb').read(); assert time.time()-os.path.getmtime('/data/collector-status.json') < 600"]
   media:
     <<: *app
     command: [gunicorn, --bind, '0.0.0.0:8000', --workers, '1', --threads, '8', 'services.media.app:create_app()']
@@ -100,7 +168,7 @@ services:
       <<: *auth-url
       ANALYSIS_SECRET: ${ANALYSIS_SECRET}
       MONGO_URI: mongodb://analysis:${ANALYSIS_DB_PASSWORD}@mongodb:27017/analysis
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v4}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v6}
     depends_on:
       mongodb: {condition: service_healthy}
   analysis-worker:
@@ -118,7 +186,7 @@ services:
       <<: *auth-url
       WORKER_SECRET: ${WORKER_SECRET}
       MONGO_URI: mongodb://analysis:${ANALYSIS_DB_PASSWORD}@mongodb:27017/analysis
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v4}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v6}
       YOLO_CONFIDENCE: ${YOLO_CONFIDENCE:-0.25}
       YOLO_MODEL: /models/yolov8n.pt
     volumes: [models:/models]
@@ -140,7 +208,7 @@ services:
       WEB_SECRET: ${WEB_SECRET}
       WEB_CLIENT_SECRET: ${WEB_CLIENT_SECRET}
       PUBLIC_URL: ${PUBLIC_URL}
-      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v4}
+      PIPELINE_VERSION: ${PIPELINE_VERSION:-scene-yolov8n-target-ocr-v6}
     volumes: [web:/data]
   nginx:
     image: nginx:1.28.0-alpine
@@ -167,6 +235,21 @@ services:
     environment:
       YOLO_MODEL: /models/yolov8n.pt
     volumes: [models:/models]
+  measurements-migrate:
+    <<: *app
+    profiles: [tools]
+    restart: 'no'
+    command: [python, -m, services.measurements.migrate]
+    healthcheck: {disable: true}
+    environment:
+      MONGO_URI: mongodb://measurements:${MEASUREMENTS_DB_PASSWORD}@mongodb:27017/measurements
+      LOCAL_INFLUX_TOKEN: ${LOCAL_INFLUX_TOKEN:?run configure}
+      LOCAL_INFLUX_ORG: ${LOCAL_INFLUX_ORG:-observatorio}
+      LOCAL_INFLUX_BUCKET: ${LOCAL_INFLUX_BUCKET:-leituras}
+    volumes: [measurements:/data]
+    depends_on:
+      influxdb: {condition: service_healthy}
+      mongodb: {condition: service_healthy}
   influx-query:
     <<: *app
     profiles: [tools]
@@ -177,13 +260,16 @@ services:
       INFLUX_TOKEN: ${INFLUX_TOKEN:-}
     volumes:
       - type: bind
-        source: ./.local/influx.json
-        target: /config/influx.json
+        source: ./.local
+        target: /config
         read_only: true
         bind: {create_host_path: false}
 networks:
   backend:
 volumes:
+  influx:
+  influx-config:
+  measurements:
   mongo:
   seaweed:
   auth:

@@ -5,16 +5,19 @@ title Observatório Ambiental — casos de uso
 actor "Cliente / leitor" as Cliente
 actor "Administração do grupo" as Admin
 actor "InfluxDB 2 externo" as Influx
+actor "VPS / sensor" as Sensor
 rectangle "Observatório Ambiental" {
   usecase "Autenticar e autorizar\nOAuth + JWT" as Login
   usecase "Consultar período" as Consultar
   usecase "Ver medições, fotos\ne resultados" as Resultados
   usecase "Enviar foto original\ncom data EXIF" as Enviar
   usecase "Detectar objetos-alvo\ne executar OCR nos recortes" as Analisar
+  usecase "Administrar perfis\nde usuários" as Perfis
   usecase "Excluir foto e análises" as Excluir
   usecase "Configurar entrada de fotos\npelo Google Drive" as ConfigurarDrive
   usecase "Consultar dashboard\npor período e local" as Dashboard
   usecase "Consultar leituras no InfluxDB\n(somente leitura)" as Importar
+  usecase "Receber leituras reais\nHTTP, MQTT ou escrita InfluxDB" as Receber
 }
 Cliente --> Login
 Cliente --> Consultar
@@ -23,14 +26,17 @@ Admin --> Login
 Admin --> Consultar
 Admin --> Enviar
 Admin --> Excluir
+Admin --> Perfis
 Admin --> ConfigurarDrive
 Cliente --> Dashboard
 Admin --> Dashboard
 Enviar ..> Analisar : <<include>>
 Admin --> Importar
 Importar --> Influx
+Sensor --> Receber
+Admin --> Receber : configura transporte
 note bottom of Importar
-  Configuração externa pendente.
+  Consulta remota é uma alternativa.
   Simulação mantida para desenvolvimento.
 end note
 @enduml
@@ -51,11 +57,27 @@ node "Docker Compose — rede interna" {
   component "Importador de fotos\nGoogle Drive" as DriveImporter
   database "SQLite Auth" as SQLiteAuth
   database "SQLite sessões Web" as SQLiteWeb
-  database "MongoDB\nmeasurements / media / analysis" as Mongo
+  database "SQLite medições\ncatálogo e confirmações" as SQLiteMedicoes
+  database "MongoDB\nmedia / analysis" as Mongo
+  database "InfluxDB 2 local\nleituras reais e simuladas" as InfluxLocal
+  component "Normalização de leituras" as Coletor
+  component "Entrada HTTP do sensor\ncredencial técnica" as Entrada
+  component "Assinante MQTT" as MQTT
+  database "Bucket local de entrada\ncredencial somente escrita" as BucketEntrada
   database "SeaweedFS\narquivos das fotos" as Seaweed
 }
 cloud "Google Drive / OAuth" as Google
-database "InfluxDB 2 do professor\nbucket horticultura" as Influx
+database "InfluxDB 2 remoto opcional\nbucket configurável" as Influx
+cloud "Sensor → VPS do professor" as Sensor
+cloud "Broker MQTT fornecido" as Broker
+Sensor --> Entrada : JSON / HTTP
+Entrada --> InfluxLocal : grava leituras normalizadas
+Sensor --> Broker : publica leituras
+MQTT --> Broker : assina tópico
+MQTT --> InfluxLocal : grava leituras normalizadas
+Sensor --> BucketEntrada : API InfluxDB / escrita restrita
+BucketEntrada --> Coletor : consulta local
+Coletor --> InfluxLocal : grava leituras
 Pessoa --> Nginx : HTTP local
 Nginx --> Web
 Nginx --> Auth
@@ -71,7 +93,9 @@ Medicoes --> Auth : introspecção
 Fotos --> Auth : introspecção
 Analises --> Auth : introspecção
 Auth --> SQLiteAuth
-Medicoes --> Mongo
+Medicoes --> InfluxLocal
+Medicoes --> SQLiteMedicoes
+Coletor --> SQLiteMedicoes : cadastra locais
 Fotos --> Mongo
 Fotos --> Seaweed : S3
 Analises --> Mongo
@@ -83,7 +107,7 @@ DriveImporter --> Google : leitura de originais
 DriveImporter --> Fotos : configuração, reserva e upload
 DriveImporter --> Analises : agenda análise
 Fotos --> Google : troca de código OAuth
-Medicoes --> Influx : Flux / token externo de leitura
+Coletor --> Influx : Flux / token externo de leitura
 @enduml
 
 @startuml sequencia_fotografia

@@ -2,7 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Observatório Ambiental",
-    "version": "0.1.0"
+    "version": "0.1.0",
+    "description": "As APIs de medições consultam InfluxDB 2 OSS local. O coletor consulta a VPS e grava leituras reais; o simulador usa POST /readings com origem identificada. Fotos e análises permanecem no MongoDB e SeaweedFS."
   },
   "servers": [
     {
@@ -200,6 +201,19 @@
             "name": "to",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Ordem global por captura, aplicada antes da paginação.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ],
+              "default": "newest"
             }
           }
         ],
@@ -1937,6 +1951,202 @@
           }
         }
       ]
+    },
+    "/auth/users": {
+      "get": {
+        "summary": "Lista usuários; somente operadores humanos",
+        "security": [
+          {
+            "oauth2": [
+              "measurements:read",
+              "media:read",
+              "analysis:read",
+              "measurements:write",
+              "media:write",
+              "analysis:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página com items (id, username, role e is_current), total, limit e offset; sem senhas ou tokens"
+          },
+          "400": {
+            "description": "Paginação inválida"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Operador humano necessário"
+          }
+        }
+      }
+    },
+    "/auth/users/{user_id}/role": {
+      "post": {
+        "summary": "Altera o perfil de outra conta e revoga seus tokens e códigos pendentes",
+        "security": [
+          {
+            "oauth2": [
+              "measurements:read",
+              "media:read",
+              "analysis:read",
+              "measurements:write",
+              "media:write",
+              "analysis:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role"
+                ],
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "leitor",
+                      "operador"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "id, username, role e changed; perfil repetido não revoga acesso"
+          },
+          "400": {
+            "description": "Corpo inválido"
+          },
+          "401": {
+            "description": "Token inválido"
+          },
+          "403": {
+            "description": "Operador humano necessário"
+          },
+          "404": {
+            "description": "Conta inexistente"
+          },
+          "409": {
+            "description": "Não é permitido alterar o próprio perfil"
+          }
+        }
+      }
+    },
+    "/api/analises/jobs/latest": {
+      "post": {
+        "summary": "Consultar análises recentes em lote",
+        "security": [
+          {
+            "oauth2": [
+              "analysis:read"
+            ]
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "image_ids"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "image_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "include_result": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Última análise por identificador de foto; fotos sem análise são omitidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requisição inválida, acesso recusado ou indisponibilidade"
+          },
+          "401": {
+            "description": "Requisição inválida, acesso recusado ou indisponibilidade"
+          },
+          "403": {
+            "description": "Requisição inválida, acesso recusado ou indisponibilidade"
+          },
+          "503": {
+            "description": "Requisição inválida, acesso recusado ou indisponibilidade"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2037,7 +2247,7 @@
             "type": "number",
             "minimum": 300,
             "maximum": 1100,
-            "description": "Press?o atmosf?rica absoluta em hPa"
+            "description": "Pressão atmosférica absoluta em hPa"
           }
         }
       },

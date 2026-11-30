@@ -4,7 +4,7 @@
 <div class="row dashboard-heading"><div><div class="eyebrow">Observatório / visão geral</div><h1>O ambiente, em registros.</h1><p class="muted">Medições e fotografias, conectadas pelo local e pelo momento da captura.</p></div><a class="button secondary" href="?{{ filters|urlencode }}">Atualizar dados</a></div>
 <section class="card dashboard-filters">{% include 'period_filters.html' %}</section>
 <div class="dashboard-stats">
-  <div class="stat"><span>Leituras no período</span><strong>{{ summary.total if summary.total is not none else '—' }}</strong><small>{% if summary.source == 'influxdb' %}Consulta direta ao InfluxDB{% elif summary.source %}Dados simulados para desenvolvimento{% else %}Fonte indisponível{% endif %}</small></div>
+  <div class="stat"><span>Leituras no período</span><strong>{{ summary.total if summary.total is not none else '—' }}</strong><small>{% if summary.source == 'local_influxdb' %}Leituras armazenadas no InfluxDB local{% elif summary.source %}{{ summary.source }}{% else %}Fonte indisponível{% endif %}</small></div>
   <div class="stat"><span>Fotografias</span><strong>{{ images.total }}</strong><small>Capturadas no período selecionado</small></div>
   <div class="stat latest-stat"><span>Última leitura no período</span><strong class="date-value">{{ summary.latest.captured_at|localtime if summary.latest else 'Sem leitura' }}</strong><small>{{ summary.latest.captured_at|age if summary.latest else 'Escolha outro período ou local' }}</small></div>
 </div>
@@ -29,7 +29,7 @@
 {% for photo in images['items'] %}<article class="card">
   {% if photo.status == 'ready' %}<a href="/images/{{ photo.image_id }}"><img loading="lazy" src="/images/{{ photo.image_id }}/content" alt="Fotografia de {{ sites.get(photo.site_id, photo.site_id) }}"></a>{% endif %}
   <div class="photo-copy"><h3>{{ sites.get(photo.site_id, photo.site_id|default(photo.vase_id)) }}</h3><p class="small">{{ photo.captured_at|localtime }}</p>
-    {% if photo.match and photo.match.measurement %}<span class="badge linked">Medição associada</span><p class="small">{{ photo.match.measurement.temperature_c }} °C · {{ photo.match.measurement.humidity_pct }} % · {{ photo.match.measurement.pressure_hpa|default('—') }} hPa</p>
+    {% if photo.association_unavailable %}<span class="badge">Associação indisponível</span>{% elif photo.match and photo.match.measurement %}<span class="badge linked">Medição associada</span><p class="small">{{ photo.match.measurement.temperature_c }} °C · {{ photo.match.measurement.humidity_pct }} % · {{ photo.match.measurement.pressure_hpa|default('—') }} hPa</p>
     {% elif photo.match %}<span class="badge">Sem leitura na janela de dez minutos</span>{% else %}<span class="badge">Associação indisponível</span>{% endif %}
     <p class="small">{% if photo.analysis %}Análise: {{ {'queued':'Na fila', 'running':'Processando', 'succeeded':'Concluída', 'failed':'Falhou'}.get(photo.analysis.status, photo.analysis.status) }}{% elif photo.analysis_unavailable %}Processamento indisponível{% else %}Análise ainda não solicitada{% endif %}</p>
     <a href="/images/{{ photo.image_id }}">Abrir foto e resultados →</a>

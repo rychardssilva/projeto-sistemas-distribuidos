@@ -1,4 +1,5 @@
 """Verifica associação de medições antigas sem reescrever os dados históricos."""
+from scripts.test_artifacts import clean_test_data
 from scripts.support import evidence_dir, evidence_file
 import json
 import os
@@ -10,6 +11,7 @@ from scripts.support import api_token
 from scripts.support import config
 
 
+@clean_test_data
 def main():
     env=config()
     client=requests.Session()
@@ -17,16 +19,13 @@ def main():
     site='legacy-test-'+uuid.uuid4().hex
     capture='capture-'+uuid.uuid4().hex
     mid=str(uuid.uuid4())
-    program=f'''from common.http import database
+    program=f'''from services.measurements.store import InfluxStore
 from common.domain import timestamp, utcnow
 import uuid
-d=database('measurements')
+d=InfluxStore()
 base={{'captured_at':timestamp('2025-01-01T00:00:00Z'),'received_at':utcnow(),'temperature_c':25,'humidity_pct':60,'source':'simulated_scenario','capture_id':{capture!r}}}
-d.readings.insert_many([
-{{**base,'measurement_id':{mid!r},'meta':{{'vase_id':{site!r},'sensor_id':'legacy-regression'}}}},
-{{**base,'measurement_id':str(uuid.uuid4()),'meta':{{'site_id':'outro-local','vase_id':{site!r},'sensor_id':'legacy-regression'}}}},
-{{**base,'measurement_id':str(uuid.uuid4()),'meta':{{'vase_id':'outro-vaso','sensor_id':'legacy-regression'}}}}
-])
+d.write({{**base,'measurement_id':{mid!r},'meta':{{'site_id':{site!r},'sensor_id':'legacy-regression'}}}})
+d.write({{**base,'measurement_id':str(uuid.uuid4()),'meta':{{'site_id':'outro-local','sensor_id':'legacy-regression'}}}})
 '''
     subprocess.run(['docker','compose','exec','-T','measurements','python'],input=program,text=True,check=True)
     base=env['PUBLIC_URL']+'/api/medicoes'

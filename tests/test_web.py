@@ -18,6 +18,9 @@ def test_period_uses_capture_calendar_and_includes_entire_last_day():
     _, query = period_query({'start_date': '2026-11-20', 'end_date': '2026-11-22'})
     assert query['to'].startswith('2026-11-22T23:59:59')
     with pytest.raises(APIError): period_query({'start_date': '2026-11-22', 'end_date': '2026-11-20'})
+    filters,query=period_query({'start_date':'2026-11-20','sort':'oldest','offset':'10'})
+    assert filters['sort']==query['sort']=='oldest' and query['offset']=='10'
+    with pytest.raises(APIError):period_query({'sort':'invalid'})
 
 def test_state_csrf_and_opaque_session(tmp_path, monkeypatch):
     monkeypatch.setenv('WEB_SECRET', 'test-only')
@@ -39,3 +42,11 @@ def test_templates_compile(tmp_path, monkeypatch):
     app = create_app()
     for template in app.jinja_env.list_templates():
         app.jinja_env.get_template(template)
+
+
+def test_old_measurement_page_redirects_to_consultations_with_filters(tmp_path,monkeypatch):
+    monkeypatch.setenv('WEB_SECRET','test-only');monkeypatch.setenv('WEB_DB',str(tmp_path/'web.sqlite'))
+    response=create_app().test_client().get('/readings?site_id=estufa-01&sort=oldest&offset=10')
+    assert response.status_code==302
+    assert response.location.startswith('/consulta?')
+    assert all(part in response.location for part in ('tab=measurements','site_id=estufa-01','sort=oldest','offset=10'))

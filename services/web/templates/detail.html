@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% block head %}{% if analysis_pending %}<meta http-equiv="refresh" content="5">{% elif match and not match.measurement %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
 {% block content %}
 <div class="row">
   <div><div class="eyebrow">Detalhe da coleta</div><h1>Local {{ photo.site_id|default(photo.vase_id) }}</h1></div>
@@ -7,57 +8,69 @@
 <p>Captura: {{ photo.captured_at|localtime }} · Envio: {{ photo.uploaded_at|localtime }} · {{ photo.source|status_label }}</p>
 <p class="small muted">{% if photo.captured_at_source == 'exif' %}Data de captura obtida dos metadados originais da câmera.{% elif photo.captured_at_source == 'manual_scenario' %}Data informada para um cenário de teste.{% else %}Registro anterior à leitura automática de metadados.{% endif %}</p><div class="grid">
   <div class="card"><img class="photo" src="/images/{{ photo.image_id }}/content" alt="Fotografia original"></div>
-  <div class="card">
+  <div class="card association-card">
     <h2>Associação temporal</h2>
     {% if match %}
       <p>Busca no mesmo local, com tolerância de {{ (match.window_seconds / 60)|int }} minutos antes ou depois da captura.</p>
       {% if match.measurement %}
-        <p class="metric">{{ match.measurement.temperature_c }} °C</p>
-        <p>Umidade relativa: {{ match.measurement.humidity_pct }} %</p>
-        <p>Pressão atmosférica: {{ match.measurement.pressure_hpa|default("Não registrada") }}{% if match.measurement.pressure_hpa is defined %} hPa{% endif %}</p>
-        <p>Horário da medição: {{ match.measurement.captured_at|localtime }}</p>
-        <p>Diferença entre os registros: {{ '%.1f'|format((match.delta_ms / 1000)|abs) }} segundos</p>
+        <dl class="measurement-metrics">
+          <div class="measurement-primary"><dt>Temperatura do ar</dt><dd>{{ match.measurement.temperature_c }} <span>°C</span></dd></div>
+          <div class="measurement-tile"><dt>Umidade relativa</dt><dd>{{ match.measurement.humidity_pct }} <span>%</span></dd></div>
+          <div class="measurement-tile"><dt>Pressão atmosférica</dt><dd>{{ match.measurement.pressure_hpa|default("Não registrada") }}{% if match.measurement.pressure_hpa is defined %} <span>hPa</span>{% endif %}</dd></div>
+        </dl>
+        <dl class="measurement-context"><div><dt>Horário da medição</dt><dd>{{ match.measurement.captured_at|localtime }}</dd></div><div><dt>Diferença entre a foto e a medição</dt><dd><span class="time-distance">{{ ('%.1f'|format((match.delta_ms / 1000)|abs))|replace('.',',') }} segundos</span></dd></div></dl>
       {% else %}
         <p>Nenhuma medição deste local dentro da tolerância. Confira o local, a data e a hora informados.</p>
+        <p class="small muted">A associação será consultada novamente automaticamente em 30 segundos.</p>
       {% endif %}
       {% if match.temporal_warning %}<div class="notice">O identificador coincide, mas o horário está fora da tolerância. Confira a origem dos dados.</div>{% endif %}
     {% else %}<p>Associação temporariamente indisponível.</p>{% endif %}
-    <p class="muted">Uma fotografia comum não valida temperatura, umidade, pressão nem saúde da planta.</p>
+    <p class="measurement-note">As condições acima vêm da medição associada. A fotografia não mede temperatura, umidade ou pressão e não determina a saúde da planta.</p>
   </div>
 </div>
 {% if writer %}
 <form method="post" action="/images/{{ photo.image_id }}/delete" onsubmit="return confirm('Excluir esta foto e todas as análises associadas? Esta ação não pode ser desfeita.');" style="margin:20px 0">
   <input type="hidden" name="csrf" value="{{ csrf }}"><button style="background:#a33232">Excluir foto e análises</button>
 </form>
-<form method="post" action="/images/{{ photo.image_id }}/analyze">
-  <input type="hidden" name="csrf" value="{{ csrf }}"><button>Solicitar análise</button>
-</form>
 {% endif %}
+{% if analysis_pending %}<p class="notice" role="status">A análise é automática. Aguarde o processamento; os resultados serão atualizados nesta página.</p>{% endif %}
 {% if jobs is none %}<p>Histórico de análises temporariamente indisponível.</p>
 {% else %}
 {% for job in jobs %}
-<section class="card">
-  <h2>Análise · {{ {'queued':'Na fila','running':'Processando','succeeded':'Concluída','failed':'Falhou'}[job.status] }}</h2>
+<section class="card analysis-card analysis-{{ job.status }}">
+  <header class="analysis-header"><div><div class="eyebrow">Resultado do processamento</div><h2><span class="analysis-status-icon" aria-hidden="true">{{ '✓' if job.status == 'succeeded' else '!' if job.status == 'failed' else '◷' }}</span>{{ {'queued':'Análise na fila','running':'Análise em processamento','succeeded':'Análise concluída','failed':'Análise não concluída'}[job.status] }}</h2></div>{% if job.result %}<div class="analysis-timing"><span>Tempo de processamento</span><strong>{{ ('%.2f'|format(job.result.duration_seconds))|replace('.',',') }} s</strong></div>{% endif %}</header>
   {% if job.error_code %}
     <p class="notice">Não foi possível concluir esta análise. Tentativa {{ job.attempts }}/3.</p>
     {% if writer and job.pipeline_version == pipeline_version %}<form method="post" action="/images/{{ photo.image_id }}/analyze"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="job_id" value="{{ job.job_id }}"><button>Tentar novamente</button></form>{% endif %}
   {% endif %}
   {% if job.result %}
     {% set text = job.result|ocr_text %}
-    {% if text %}<h3>Texto reconhecido na cena</h3><p>{{ text }}</p>{% endif %}
-    <p>Tempo de processamento: {{ job.result.duration_seconds }} s</p>
+    {% if text %}<section class="recognized-section"><h3>Texto reconhecido na cena</h3><p class="recognized-text">{{ text }}</p></section>{% endif %}
     {% if job.result.detections %}
       <svg viewBox="0 0 {{ job.result.image_size[0] }} {{ job.result.image_size[1] }}" role="img" aria-label="Foto com caixas de detecção" style="width:100%;max-height:650px">
         <image href="/images/{{ photo.image_id }}/content" width="100%" height="100%"/>
         {% for d in job.result.detections %}
+          <g><title>Região {{ loop.index }}: {{ {'potted plant':'Planta em vaso','vase':'Vaso','cup':'Copo'}.get(d['class'],'Objeto identificado') }}, pontuação de confiança {{ '%.1f'|format(d.confidence*100)|replace('.',',') }}%</title>
           <rect x="{{ d.box[0] }}" y="{{ d.box[1] }}" width="{{ d.box[2]-d.box[0] }}" height="{{ d.box[3]-d.box[1] }}" fill="none" stroke="#f5b728" stroke-width="3"/>
-          <text x="{{ d.box[0] }}" y="{{ d.box[1]+20 }}" fill="#f5b728" font-size="20">{{ d['class'] }} {{ '%.2f'|format(d.confidence) }}</text>
+          <text x="{{ d.box[0] }}" y="{{ d.box[1]+20 }}" fill="#f5b728" font-size="20">Região {{ loop.index }}</text></g>
         {% endfor %}
       </svg>
-      <ul>{% for d in job.result.detections %}<li>{{ d['class'] }} · confiança {{ '%.3f'|format(d.confidence) }}</li>{% endfor %}</ul>
+      <section class="object-results">
+        <h3>O que foi identificado na foto</h3>
+        <p class="object-explanation">O <strong>YOLOv8</strong> identifica objetos e marca suas regiões com caixas na imagem. A confiança aparece em porcentagem e, abaixo, na escala de 0 a 1: quanto maior o valor, mais confiante o modelo está naquela identificação, mas isso não garante um acerto.</p>
+        <p class="object-explanation">O <strong>Tesseract OCR</strong> tenta ler os textos nos recortes identificados pelo YOLO. A pontuação dos cartões pertence à identificação do objeto, não à leitura do texto. Regiões sobrepostas podem representar o mesmo objeto. Esses resultados não avaliam a saúde da planta.</p>
+        <div class="object-cards">
+          {% for d in job.result.detections %}
+          <article class="object-card">
+            <div><span class="object-region">Região {{ loop.index }}</span><h4>{{ {'potted plant':'Planta em vaso','vase':'Vaso','cup':'Copo'}.get(d['class'],'Objeto identificado') }}</h4><p>{{ {'potted plant':'Uma região reconhecida como uma planta cultivada em vaso.','vase':'Uma região reconhecida como um vaso ou recipiente semelhante.','cup':'Uma região reconhecida como um copo ou recipiente semelhante.'}.get(d['class'],'Uma região reconhecida pelo detector de objetos.') }}</p></div>
+            <div class="object-confidence"><span>Pontuação de confiança</span><div class="confidence-values"><strong>{{ '%.1f'|format(d.confidence*100)|replace('.',',') }}%</strong><small><span class="sr-only">Escala de zero a um: </span>{{ '%.3f'|format(d.confidence)|replace('.',',') }}</small></div></div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
     {% endif %}
   {% endif %}
 </section>
-{% else %}<p>A foto foi salva e ainda não tem tarefa de análise.</p>{% endfor %}
+{% else %}<p>A foto foi salva e aguarda o agendamento automático da análise.</p>{% endfor %}
 {% endif %}
 {% endblock %}

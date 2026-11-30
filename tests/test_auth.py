@@ -4,7 +4,7 @@ import re
 import sqlite3
 from urllib.parse import parse_qs, urlencode, urlsplit
 import pytest
-from services.auth.app import create_app
+from services.auth.app import create_app, ALL, READ
 from werkzeug.security import check_password_hash
 
 @pytest.fixture
@@ -113,6 +113,70 @@ def code(client, user='operador', scope='measurements:read', **changes):
 def exchange(client, response, verifier):
     value = parse_qs(urlsplit(response.location).query)['code'][0]
     return client.post('/oauth/token', auth=('web', 'test-only-secret'), data={'grant_type': 'authorization_code', 'code': value, 'redirect_uri': 'http://127.0.0.1:8080/callback', 'code_verifier': verifier})
+
+
+def authorized_header(client, username='operador', scope=ALL):
+    response, verifier = code(client, user=username, scope=scope)
+    token = exchange(client, response, verifier).json['access_token']
+    return {'Authorization': 'Bearer '+token}, token
+
+
+def test_user_administration_requires_full_operator_human_token(auth):
+    _, client = auth
+    assert client.get('/users').status_code == 401
+    reader, _ = authorized_header(client, 'leitor', READ)
+    assert client.get('/users', headers=reader).status_code == 403
+    restricted, _ = authorized_header(client, scope=READ)
+    assert client.get('/users', headers=restricted).status_code == 403
+    operator, _ = authorized_header(client)
+    response = client.get('/users', headers=operator)
+    assert response.status_code == 200 and response.json['total'] == 2
+    assert {row['role'] for row in response.json['items']} == {'leitor', 'operador'}
+    assert all(set(row) == {'id', 'username', 'role', 'is_current'} for row in response.json['items'])
+    assert 'password' not in response.text and 'tokens' not in response.text
+    application = client.post('/oauth/token', auth=('drive-importer', 'test-only-secret'), data={'grant_type':'client_credentials', 'scope':ALL}).json['access_token']
+    assert client.get('/users', headers={'Authorization':'Bearer '+application}).status_code == 403
+
+
+def test_operator_can_promote_demote_and_revoke_target_tokens_and_codes(auth):
+    app, client = auth
+    target = app.test_client()
+    assert register(target, 'conta.perfil').status_code == 303
+    reader, old_token = authorized_header(target, 'conta.perfil', READ)
+    pending, verifier = code(target, user='conta.perfil', scope=READ)
+    operator, _ = authorized_header(client)
+    rows = client.get('/users', headers=operator).json['items']
+    identity = next(row['id'] for row in rows if row['username'] == 'conta.perfil')
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        original_password = db.execute('SELECT password FROM users WHERE id=?',(identity,)).fetchone()[0]
+    result = client.post('/users/'+identity+'/role', headers=operator, json={'role':'operador'})
+    assert result.status_code == 200 and result.json['changed'] and result.json['id'] == identity
+    assert not client.post('/oauth/introspect', auth=('measurements','test-only-secret'), data={'token':old_token}).json['active']
+    assert exchange(target, pending, verifier).status_code == 400
+    promoted, promoted_token = authorized_header(target, 'conta.perfil', ALL)
+    assert target.get('/users', headers=promoted).status_code == 200
+    assert client.post('/users/'+identity+'/role', headers=operator, json={'role':'leitor'}).status_code == 200
+    assert target.get('/users', headers=promoted).status_code == 401
+    reader, reader_token = authorized_header(target, 'conta.perfil', READ)
+    assert target.get('/users', headers=reader).status_code == 403
+    assert not client.post('/users/'+identity+'/role', headers=operator, json={'role':'leitor'}).json['changed']
+    assert client.post('/oauth/introspect', auth=('measurements','test-only-secret'), data={'token':reader_token}).json['active']
+    with sqlite3.connect(app.config['DB_PATH']) as db:
+        password, scope = db.execute('SELECT password,scope FROM users WHERE id=?',(identity,)).fetchone()
+    assert password == original_password and scope == READ
+
+
+def test_operator_cannot_demote_self_or_accept_arbitrary_permissions(auth):
+    _, client = auth
+    operator, _ = authorized_header(client)
+    rows = client.get('/users', headers=operator).json['items']
+    current = next(row['id'] for row in rows if row['is_current'])
+    other = next(row['id'] for row in rows if not row['is_current'])
+    assert client.post('/users/'+current+'/role', headers=operator, json={'role':'leitor'}).status_code == 409
+    for body in ({'role':'admin'}, {'role':'operador','scope':'admin:all'}, [], {}):
+        assert client.post('/users/'+other+'/role', headers=operator, json=body).status_code == 400
+    assert client.post('/users/missing/role', headers=operator, json={'role':'operador'}).status_code == 404
+    assert client.get('/users', headers=operator).status_code == 200
 
 def test_pkce_and_reuse(auth):
     app, client = auth

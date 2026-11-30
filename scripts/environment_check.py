@@ -1,4 +1,5 @@
 """Verifica pressão, local e correlação temporal pelas APIs autenticadas reais."""
+from scripts.test_artifacts import clean_test_data
 from scripts.support import evidence_dir, evidence_file
 import json
 import uuid
@@ -7,6 +8,7 @@ import requests
 from scripts.support import api_token
 from scripts.support import config
 
+@clean_test_data
 def main():
     env = config()
     session = requests.Session()

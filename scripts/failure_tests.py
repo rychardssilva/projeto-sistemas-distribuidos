@@ -1,5 +1,6 @@
 """Interrompe apenas os contêineres deste projeto; sempre os reinicia nos blocos finally."""
 from scripts.support import evidence_dir, evidence_file
+from scripts.test_artifacts import clean_test_data
 import hashlib
 import json
 import subprocess
@@ -13,6 +14,7 @@ from scripts.support import api_token
 def dc(*args):
     subprocess.run(['docker', 'compose', *args], check=True, stdout=subprocess.DEVNULL)
 
+@clean_test_data
 def main():
     env = config()
     base = env['PUBLIC_URL']
@@ -67,7 +69,7 @@ def main():
         time.sleep(2)
     check('worker resumes and persists real result', job['status'] == 'succeeded')
     before = client.get(base+'/api/medicoes/readings?limit=1', timeout=10).json()['total']
-    dc('restart', 'measurements', 'mongodb', 'media', 'seaweedfs', 'analysis')
+    dc('restart', 'measurements', 'influxdb', 'mongodb', 'media', 'seaweedfs', 'analysis')
     ready('measurements')
     ready('media')
     ready('analysis')

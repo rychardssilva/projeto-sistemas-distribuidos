@@ -1,4 +1,5 @@
 """Verifica cadastro, login e visual responsivo no navegador com uma conta de teste."""
+from scripts.test_artifacts import clean_test_data
 from scripts.support import evidence_dir, evidence_file
 import json
 import argparse
@@ -9,6 +10,7 @@ from playwright.sync_api import sync_playwright
 from scripts.support import config
 
 
+@clean_test_data
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--role', choices=['operador', 'leitor'], default='leitor')
@@ -54,7 +56,7 @@ def main():
         browser.close()
     (folder/'browser.json').write_text(json.dumps({'cadastro': True, 'confirmacao_senha': True,
         'login_oauth_nova_conta': True, 'perfil': role, 'permissoes_conferidas': True,
-        'mobile_sem_rolagem_horizontal': True, 'conta_teste_preservada': username}, indent=2), encoding='utf-8')
+        'mobile_sem_rolagem_horizontal': True, 'conta_teste_removida_ao_final': username}, indent=2), encoding='utf-8')
     print('PASS: cadastro, confirmação, login OAuth, permissões de '+role+' e visual móvel.')
 
 

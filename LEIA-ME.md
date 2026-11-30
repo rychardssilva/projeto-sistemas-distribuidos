@@ -6,6 +6,8 @@ Relaciona fotos do ambiente das plantas com temperatura do ar, umidade relativa 
 
 ## Programas necessários
 
+Para receber as leituras do sensor na apresentação, consulte [Conectar o sensor](docs/CONEXAO_SENSOR.md): HTTP, MQTT ou escrita direta no nosso InfluxDB. O acesso ao banco do professor é apenas uma alternativa.
+
 | Programa | Finalidade |
 |---|---|
 | Docker Desktop com Compose e contêineres Linux | Executar os serviços e bancos. |
@@ -43,7 +45,7 @@ Execute um comando por vez e aguarde terminar:
 ```powershell
 python scripts/configure.py
 docker compose build
-docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx drive-importer
+docker compose up -d mongodb influxdb seaweedfs auth measurements media analysis web nginx drive-importer sensor-collector
 python scripts/bootstrap.py
 docker compose run --rm model-prepare
 docker compose up -d analysis-worker
@@ -53,7 +55,7 @@ Start-Process "http://127.0.0.1:8080"
 
 `configure` gera credenciais privadas; `build` prepara os ambientes; `bootstrap` prepara contas, local e armazenamento; `prepare_model` baixa e confere o detector; o simulador envia as leituras. Esses comandos preservam dados existentes. Se algum falhar, corrija o erro antes de continuar.
 
-Em instalação antiga, confira no `.env` que `PIPELINE_VERSION=scene-yolov8n-target-ocr-v4` antes de reconstruir e reiniciar. Não gere senhas novas sobre volumes antigos: o preparo preserva contas já existentes.
+Em instalação antiga, confira no `.env` que `PIPELINE_VERSION=scene-yolov8n-target-ocr-v6` antes de reconstruir e reiniciar. Não gere senhas novas sobre volumes antigos: o preparo preserva contas já existentes.
 
 ## Abrir nas próximas vezes
 
@@ -76,9 +78,13 @@ Não use `docker compose down -v`: isso remove volumes. O grupo continua chamado
 
 ## Contas e dados
 
+Para conferir a instalação com o sensor do professor, siga o [roteiro da apresentação](docs/APRESENTACAO.md). O comando `.venv\Scripts\python.exe -m scripts.presentation_check` diagnostica o acesso na rede Docker; com `--photo`, `--phone-time` e `--upload`, confere também o fluxo de uma foto original.
+
 ### Cadastro e administração do grupo
 
-O cadastro público cria apenas contas de consulta. A conta `operador`, preparada pelo bootstrap, representa a administração do grupo. Para conceder escrita a outra conta já cadastrada, use o terminal na pasta do projeto:
+O cadastro público cria apenas contas de consulta. A conta `operador`, preparada pelo bootstrap, representa a administração do grupo. Para conceder ou retirar escrita de outra conta já cadastrada, entre como operador, abra **Usuários**, escolha **Operador** ou **Leitor** na linha da pessoa e clique em **Salvar perfil**. A pessoa precisa entrar novamente após a mudança. Você não pode alterar seu próprio perfil nessa tela; outro operador deve fazê-lo. Senhas não são exibidas.
+
+Como alternativa, use o terminal na pasta do projeto:
 
 ```powershell
 docker compose exec -T auth flask --app services.auth.app set-role nome.usuario --role operador
@@ -90,11 +96,11 @@ Para retirar a escrita:
 docker compose exec -T auth flask --app services.auth.app set-role nome.usuario --role leitor
 ```
 
-O comando exige acesso ao Docker do grupo, revoga os tokens da conta e pede novo login. Não existe promoção pública pela tela de cadastro. Nesta atualização, contas antigas são preservadas; a escrita concedida pelo antigo cadastro público é retirada uma única vez, exceto da conta inicial `operador`. Novas concessões por comando são preservadas.
+O comando exige acesso ao Docker do grupo, revoga os tokens da conta e pede novo login. Não existe promoção pública pela tela de cadastro. Nesta atualização, contas antigas são preservadas; a escrita concedida pelo antigo cadastro público é retirada uma única vez, exceto da conta inicial `operador`. Novas concessões pela interface ou pelo comando são preservadas.
 
 O login usa OAuth com PKCE e emite JWT assinado com validade de 15 minutos. A assinatura, emissor, audiência, expiração e revogação são verificados pelo Auth. JWT não é criptografia: suas informações de identificação e permissões são legíveis, sem incluir senhas. Tokens da versão anterior deixam de funcionar; entre novamente após atualizar.
 
-Abra `.local/credentials.txt` para consultar as senhas das contas de demonstração. `operador` consulta, envia fotos e solicita análises; `leitor` consulta. O cadastro público cria somente leitores. A escrita é concedida pelo grupo, por comando interno. Todos compartilham os dados do grupo, sem área privada por pessoa. A senha de cada instalação é própria.
+Abra `.local/credentials.txt` para consultar as senhas das contas de demonstração. `operador` consulta, envia fotos e solicita análises; `leitor` consulta. O cadastro público cria somente leitores. A escrita é concedida pelo grupo, pela página **Usuários** ou por comando interno. Todos compartilham os dados do grupo, sem área privada por pessoa. A senha de cada instalação é própria.
 
 Nomes: 3–32 caracteres, começando por letra ou número, com letras sem acento, números, ponto, hífen ou sublinhado. Senhas: 12–128 caracteres, com confirmação. Se atingir o limite de tentativas, aguarde um minuto. Quando a sessão expirar, entre novamente.
 
@@ -108,7 +114,7 @@ Copiar o código não transfere as contas, fotos enviadas ou medições deste PC
 
 ### Consultar uma data ou período
 
-No menu **Consultar período**, selecione a data inicial e, se necessário, a final. Apenas a data inicial consulta aquele dia inteiro. A tela reúne medições, fotografias, leitura associada e resultados de visão, com paginação. O último dia é incluído por completo. As páginas Medições e Fotografias também oferecem esses calendários, sem exigir ISO ou fuso na interface.
+No menu **Consultas**, selecione a data inicial e, se necessário, a final. Apenas a data inicial consulta aquele dia inteiro, e o último dia do intervalo é incluído por completo. Alterne entre **Medições** e **Fotografias e análises**; os filtros são mantidos e cada aba tem paginação própria de dez registros. A aba Medições permite ordenar por capturas mais recentes ou antigas. A página Fotografias continua disponível para enviar e gerenciar arquivos. Endereços antigos de Medições redirecionam para Consultas.
 
 ### Enviar uma foto original
 
@@ -116,9 +122,9 @@ Use o JPEG original da câmera. Fotos próprias precisam conter `DateTimeOrigina
 
 Para desenvolvimento, imagens marcadas como teste/reutilização podem usar data e hora de cenário quando não têm EXIF. Esse uso fica identificado e não substitui fotos próprias e dados reais na avaliação. Fotos antigas permanecem acessíveis com a identificação de registro anterior à extração automática.
 
-YOLOv8n procura somente `cup`, `vase` e `potted plant`. O Tesseract 5.5.4 executa somente nos recortes desses objetos. Se não houver objeto-alvo, não há OCR. Se não houver texto confiável, a seção de texto não aparece. O processamento usa `scene-yolov8n-target-ocr-v4`; resultados antigos ficam no histórico.
+YOLOv8n procura somente `cup`, `vase` e `potted plant`. O Tesseract 5.5.4 executa somente nos recortes desses objetos. Se não houver objeto-alvo, não há OCR. Se não houver texto confiável, a seção de texto não aparece. O processamento usa `scene-yolov8n-target-ocr-v6`; resultados antigos ficam no histórico.
 
-O MongoDB e a simulação continuam disponíveis. Para consultar diretamente o InfluxDB 2 do professor, selecione MEASUREMENTS_SOURCE=influxdb. Não há importação para MongoDB. Configure o acesso e os nomes reais dos campos conforme [INFLUXDB.md](docs/INFLUXDB.md). O sistema não acessa automaticamente esse banco sem configuração.
+As leituras reais e simuladas ficam no nosso InfluxDB 2 OSS. O coletor busca as leituras na VPS e as grava localmente, preservando o instante original e evitando duplicações. Prepare a conexão na apresentação com `python -m scripts.configure_vps`. Sem tags de local/sensor, usamos o Local da demonstração. Veja [INFLUXDB.md](docs/INFLUXDB.md). MongoDB permanece para fotos, trabalhos, resultados e Drive.
 
 ### Demonstrar as medições vazias e depois preencher
 
@@ -128,7 +134,7 @@ Encerre qualquer simulador em execução antes de limpar. No terminal, execute:
 python scripts/clear_measurements.py
 ```
 
-Digite `LIMPAR` quando solicitado. O comando apaga todas as medições e os controles de ingestão, recria a coleção temporal e preserva usuários, locais, fotos e análises. A API de medições fica brevemente indisponível durante a operação. Atualize a página no navegador: a lista de medições estará vazia. Fotos e análises anteriores continuam aparecendo; fotos podem ficar sem medição correspondente até o cenário ser preenchido novamente.
+Digite `LIMPAR` quando solicitado. O comando apaga somente medições simuladas do InfluxDB e seus controles de ingestão, preservando leituras reais, usuários, locais, fotos e análises. A API de medições fica brevemente indisponível durante a operação. Atualize a página: se havia apenas simulações, a lista estará vazia. Fotos de teste podem ficar sem medição correspondente até o cenário ser preenchido novamente.
 
 Para adicionar novamente as 10 leituras de demonstração:
 
@@ -193,7 +199,9 @@ Para backup, usando o ambiente acima:
 .venv\Scripts\python -X utf8 -m scripts.backup backup
 ```
 
-O comando pausa os escritores, exporta MongoDB, SQLite e fotos, e retoma os serviços. Guarda o backup privado em `backups/`. Para restaurar, use um projeto novo sem volumes, com configuração correspondente ao backup:
+O comando pausa os escritores, copia o InfluxDB com o processo parado, exporta MongoDB, SQLite e fotos, e retoma os serviços. Guarda o backup privado em `backups/`. Para restaurar, use um projeto novo sem volumes, com configuração correspondente ao backup:
+
+A restauração confere também `.local/s3.json`, `.local/influx.json` e `.local/influx-token`, quando presentes no backup. Faça essa preparação em uma cópia separada do projeto: uma configuração de armazenamento ou VPS diferente é recusada antes de criar os volumes da restauração.
 
 ```powershell
 .venv\Scripts\python -X utf8 -m scripts.backup restore --directory backups/SEU_BACKUP --project sd-restore-NOME_NOVO
@@ -231,3 +239,11 @@ Entre como operador e abra **Fotos do celular** para configurar o Google Drive, 
 A preparação inicial no Google Cloud é feita pelo responsável pelo grupo. Siga o [guia do Google Drive](docs/GOOGLE_DRIVE.md). O importador permanece pausado até ser configurado e ativado; ainda é necessário autorizar uma conta Google real.
 
 A **Visão geral** agora tem filtros por local e período, gráficos de temperatura, umidade e pressão, estatísticas, última leitura e fotos com o estado da associação e do processamento. Os alertas permanecem para depois.
+
+## Atualização de 29/11: sensor e OCR
+
+As medições ficam no InfluxDB 2 OSS local. O `bootstrap` normal prepara a instalação atual. Somente para atualizar uma instalação antiga com medições no MongoDB, execute `python scripts/bootstrap.py --migrate-legacy`; os originais são preservados e a migração não é repetida. MongoDB permanece para fotos, resultados e Drive; SQLite e SeaweedFS continuam.
+
+Na apresentação, escolha HTTP, MQTT ou escrita no nosso InfluxDB com `python -m scripts.configure_sensor`, conforme o [guia de conexão](docs/CONEXAO_SENSOR.md). A VPS não precisa ter banco próprio; `configure_vps` é somente a alternativa de consulta remota. Se o sensor não trouxer local, selecione **Local da demonstração** nas fotos. A limpeza de medições preserva leituras reais.
+
+O OCR v6 compara recortes, regiões de placas claras com correção de perspectiva, ampliações alternativas e modos do Tesseract. Seleciona uma tentativa por objeto, remove palavras sobrepostas e descarta fragmentos curtos isolados. Não completa palavras por adivinhação. O processador agenda automaticamente a versão atual para fotos prontas que ainda não a tenham. Resultados anteriores permanecem no histórico; não é preciso clicar em Solicitar análise.

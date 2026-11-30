@@ -1,4 +1,6 @@
 {
+  "enabled": false,
+  "view": "all",
   "url": "http://ENDERECO_DO_PROFESSOR:8086",
   "org": "ORGANIZACAO_DO_PROFESSOR",
   "bucket": "horticultura",
@@ -10,9 +12,9 @@
   },
   "pressure_unit": "Pa",
   "tags": {"site": "site_id", "sensor": "sensor_id"},
-  "site_map": {
-    "LOCAL_EXTERNO_01": "estufa-01",
-    "LOCAL_EXTERNO_02": "estufa-02",
-    "LOCAL_EXTERNO_03": "estufa-03"
-  }
+  "site_map": {},
+  "default_site": "demonstracao",
+  "default_sensor": "sensor-demonstracao",
+  "rssi_field": "rssi",
+  "lookback_hours": 24
 }

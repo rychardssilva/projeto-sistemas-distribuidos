@@ -20,6 +20,7 @@ from common.ocr import recognized_text
 from common.vision import TARGET_CLASSES
 
 READ = 'measurements:read media:read analysis:read'
+OPERATOR_SCOPES = set((READ+' measurements:write media:write analysis:write').split())
 
 
 def capture_time(value):
@@ -30,9 +31,10 @@ def capture_time(value):
 
 
 def period_query(arguments):
-    filters = {key: value for key, value in arguments.items() if key in ('site_id', 'start_date', 'end_date', 'offset') and value}
-    query = {key: value for key, value in filters.items() if key in ('site_id', 'offset')}
+    filters = {key: value for key, value in arguments.items() if key in ('site_id', 'start_date', 'end_date', 'offset', 'sort') and value}
+    query = {key: value for key, value in filters.items() if key in ('site_id', 'offset', 'sort')}
     try:
+        if filters.get('sort','newest') not in ('newest','oldest'):raise ValueError('Ordenação inválida')
         start = date.fromisoformat(filters['start_date']) if filters.get('start_date') else None
         end = date.fromisoformat(filters['end_date']) if filters.get('end_date') else start
         if start and end and start > end: raise ValueError('Data inicial posterior à final')
@@ -68,6 +70,8 @@ def create_app():
         if request.method == 'POST' and not hmac.compare_digest(session['csrf'], request.form.get('csrf', '')):
             if request.path == '/sites' and session.get('expires', 0) > time.time():
                 return drive_page(site_form={'site_id': request.form.get('site_id', ''), 'name': request.form.get('name', '')}, site_error='O formulário expirou. Confira os dados e clique em Salvar local novamente.', status=400)
+            if request.path.startswith('/users/') and session.get('expires', 0) > time.time():
+                return users_page(error='O formulário expirou. Confira o perfil e tente novamente.', status=400)
             raise APIError(400, 'csrf_invalid', 'Formulário expirado. Recarregue a página.')
     @app.context_processor
     def context():
@@ -75,7 +79,7 @@ def create_app():
         if logged_in and not hasattr(g, 'site_catalog'):
             try: g.site_catalog = {row['site_id']: row['name'] for row in call('measurements', '/sites').json()['items']}
             except (APIError, requests.RequestException): g.site_catalog = {}
-        return {'csrf': session.get('csrf'), 'logged_in': logged_in, 'writer': 'media:write' in session.get('scope', '').split(), 'sites': getattr(g, 'site_catalog', {}), 'target_classes': TARGET_CLASSES, 'pipeline_version': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4')}
+        return {'csrf': session.get('csrf'), 'logged_in': logged_in, 'writer': 'media:write' in session.get('scope', '').split(), 'user_admin': OPERATOR_SCOPES <= set(session.get('scope', '').split()), 'sites': getattr(g, 'site_catalog', {}), 'target_classes': TARGET_CLASSES, 'pipeline_version': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v6')}
     @app.template_filter('age')
     def age(value):
         if not value: return 'Sem leitura no período'
@@ -97,7 +101,7 @@ def create_app():
         return recognized_text(result.get('ocr_words', []))
     @app.template_filter('status_label')
     def status_label(value):
-        return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'deleting': 'Exclusão pendente; tente excluir novamente', 'deleted': 'Excluída', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado', 'influxdb': 'InfluxDB'}.get(value, value)
+        return {'ready': 'Pronta', 'uploading': 'Enviando', 'failed': 'Falha', 'deleting': 'Exclusão pendente; tente excluir novamente', 'deleted': 'Excluída', 'digitally_edited': 'Foto modificada digitalmente (teste)', 'own_photo': 'Foto própria', 'authorized_photo': 'Foto autorizada', 'reused_demo': 'Reutilizada no cenário', 'synthetic_fixture': 'Teste sintético', 'simulated': 'Simulada em tempo real', 'simulated_scenario': 'Cenário simulado', 'influxdb': 'InfluxDB', 'sensor_http': 'Sensor via HTTP', 'sensor_mqtt': 'Sensor via MQTT'}.get(value, value)
     @app.errorhandler(APIError)
     def friendly(exc): return render_template('error.html', message=exc.message, request_id=g.request_id), exc.status
     @app.errorhandler(requests.RequestException)
@@ -145,18 +149,25 @@ def create_app():
             if isinstance(exc, APIError) and exc.status < 500: raise
             flash('As medições estão temporariamente indisponíveis. As fotos permanecem acessíveis.')
         images = call('media', '/images', params={**query, 'limit': 6}).json()
-        matches = {}
-        if images['items']:
-            try: matches = call('measurements', '/associations', method='POST', json={'items': [{'image_id': photo['image_id'], 'site_id': photo.get('site_id', photo.get('vase_id')), 'captured_at': photo['captured_at'], 'capture_id': photo.get('capture_id')} for photo in images['items']]}).json()['items']
-            except (APIError, requests.RequestException): pass
-        for photo in images['items']:
-            photo['match'] = matches.get(photo['image_id'])
-            photo['analysis'] = None
-            try:
-                history = call('analysis', '/jobs', params={'image_id': photo['image_id'], 'limit': 1}).json()['items']
-                photo['analysis'] = history[0] if history else None
-            except (APIError, requests.RequestException): photo['analysis_unavailable'] = True
+        enrich_photos(images['items'])
         return render_template('dashboard.html', summary=summary, images=images, filters=filters)
+    def enrich_photos(photos, include_result=False):
+        if not photos:return
+        for start in range(0,len(photos),12):
+            batch=photos[start:start+12]
+            matches={};analyses={};match_unavailable=False;analysis_unavailable=False
+            try:
+                matches=call('measurements','/associations',method='POST',json={'items':[{'image_id':photo['image_id'],'site_id':photo.get('site_id',photo.get('vase_id')),'captured_at':photo['captured_at'],'capture_id':photo.get('capture_id')} for photo in batch]}).json()['items']
+            except (APIError,requests.RequestException) as error:
+                if isinstance(error,APIError) and error.status<500:raise
+                match_unavailable=True
+            try:
+                analyses=call('analysis','/jobs/latest',method='POST',json={'image_ids':[photo['image_id'] for photo in batch],'include_result':include_result}).json()['items']
+            except (APIError,requests.RequestException) as error:
+                if isinstance(error,APIError) and error.status<500:raise
+                analysis_unavailable=True
+            for photo in batch:
+                photo.update(match=matches.get(photo['image_id'],{'measurement':None}),analysis=analyses.get(photo['image_id']),association_unavailable=match_unavailable,analysis_unavailable=analysis_unavailable)
     @app.get('/drive')
     def drive():
         saved = session.pop('site_saved', None)
@@ -230,9 +241,32 @@ def create_app():
         return redirect('/drive#site-form')
     @app.get('/readings')
     def readings():
-        filters, query = period_query(request.args)
-        data = call('measurements', '/readings', params=query).json()
-        return render_template('readings.html', data=data, filters=filters)
+        return redirect('/consulta?'+urlencode({**request.args.to_dict(),'tab':'measurements'}))
+    def users_page(error=None, status=200):
+        try: data = call('auth', '/users', params={'limit': 20, 'offset': request.args.get('offset', request.form.get('offset', 0))}).json()
+        except APIError as exc:
+            if exc.status in (401, 403): raise
+            error, status = error or exc.message, exc.status
+            data = {'items': [], 'total': None, 'offset': 0, 'limit': 20, 'unavailable': True}
+        except requests.RequestException:
+            error, status = error or 'A administração de usuários está temporariamente indisponível. Tente novamente.', 503
+            data = {'items': [], 'total': None, 'offset': 0, 'limit': 20, 'unavailable': True}
+        return render_template('users.html', data=data, error=error, success=session.pop('role_update', None)), status
+    @app.get('/users')
+    def users(): return users_page()
+    @app.post('/users/<user_id>/role')
+    def update_user_role(user_id):
+        try:
+            role = request.form.get('role')
+            if role not in ('leitor', 'operador'): raise APIError(400, 'invalid_role', 'Escolha leitor ou operador')
+            result = call('auth', '/users/'+user_id+'/role', method='POST', json={'role': role}).json()
+        except APIError as exc:
+            if exc.status in (401, 403): raise
+            return users_page(error=exc.message, status=exc.status)
+        except requests.RequestException:
+            return users_page(error='Não foi possível alterar o perfil agora. Tente novamente.', status=503)
+        session['role_update'] = {'username': result['username'], 'role': result['role'], 'changed': result['changed']}
+        return redirect('/users?'+urlencode({'offset': request.form.get('offset', '0')}))
     @app.route('/images', methods=['GET', 'POST'])
     def images():
         if request.method == 'POST':
@@ -242,10 +276,11 @@ def create_app():
             response = call('media', '/images', method='POST', headers={'Idempotency-Key': request.form['upload_key']}, data=fields, files={'image': (upload.filename, upload.stream, upload.mimetype)})
             image_id = response.json()['image_id']
             try: call('analysis', '/jobs', method='POST', json={'image_id': image_id})
-            except (APIError, requests.RequestException): flash('Foto salva. A análise não foi iniciada; use “Solicitar análise” no detalhe.')
+            except (APIError, requests.RequestException): flash('Foto salva. A análise será iniciada automaticamente quando o processador estiver disponível.')
             return redirect('/images/'+image_id)
         filters, query = period_query(request.args)
         data = call('media', '/images', params=query).json()
+        enrich_photos(data['items'],include_result=True)
         return render_template('images.html', data=data, filters=filters, upload_key=str(uuid.uuid4()))
     @app.get('/consulta')
     def consultation():
@@ -253,13 +288,24 @@ def create_app():
         if not args.get('start_date') and not args.get('end_date'):
             args['start_date'] = utcnow().astimezone(ZoneInfo('America/Sao_Paulo')).date().isoformat()
         filters, query = period_query(args)
-        readings = call('measurements', '/readings', params={**query, 'limit': 10}).json()
-        photos = call('media', '/images', params={**query, 'limit': 10}).json()
-        for photo in photos['items']:
-            photo['match'] = call('measurements', '/nearest', params={'site_id': photo.get('site_id', photo.get('vase_id')), 'captured_at': photo['captured_at'], **({'capture_id': photo['capture_id']} if photo.get('capture_id') else {})}).json()
-            history = call('analysis', '/jobs', params={'image_id': photo['image_id'], 'limit': 1}).json()['items']
-            photo['analysis'] = call('analysis', '/jobs/'+history[0]['job_id']).json() if history else None
-        return render_template('consultation.html', filters=filters, readings=readings, photos=photos)
+        tab=args.get('tab','measurements')
+        if tab not in ('measurements','photos'):raise APIError(400,'invalid_tab','Escolha uma aba válida.')
+        offsets={}
+        try:
+            for name in ('measurements','photos'):
+                value=int(args.get(name+'_offset',args.get('offset',0) if tab==name else 0))
+                if not 0<=value<=2**63-1:raise ValueError('Página inválida')
+                offsets[name]=value
+        except (ValueError,TypeError):raise APIError(400,'invalid_page','Escolha uma página válida.')
+        filters.pop('offset',None)
+        filters.update(tab=tab,measurements_offset=offsets['measurements'],photos_offset=offsets['photos'])
+        query['offset']=offsets[tab]
+        readings=photos=None
+        if tab=='measurements':readings=call('measurements','/readings',params={**query,'limit':20}).json()
+        else:
+            photos=call('media','/images',params={key:value for key,value in {**query,'limit':10}.items() if key!='sort'}).json()
+            enrich_photos(photos['items'],include_result=True)
+        return render_template('consultation.html',filters=filters,readings=readings,photos=photos,tab=tab,page_data=readings if tab=='measurements' else photos)
     @app.get('/images/<image_id>')
     def detail(image_id):
         photo = call('media', '/images/'+image_id).json()
@@ -280,7 +326,9 @@ def create_app():
             partial_error(exc, 'Análises temporariamente indisponíveis. Os resultados salvos serão consultados ao atualizar.')
             # Diferencie um histórico indisponível de um histórico vazio.
             if not results: results = None
-        return render_template('detail.html', photo=photo, match=match, jobs=results)
+        version=os.getenv('PIPELINE_VERSION','scene-yolov8n-target-ocr-v6')
+        analysis_pending=results is None or not any(job.get('pipeline_version')==version and job.get('status') in ('succeeded','failed') for job in results)
+        return render_template('detail.html', photo=photo, match=match, jobs=results,analysis_pending=analysis_pending)
     @app.get('/images/<image_id>/content')
     def content(image_id):
         response = call('media', '/images/'+image_id+'/content')

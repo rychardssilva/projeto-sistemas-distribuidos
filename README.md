@@ -4,7 +4,9 @@ Aplicação acadêmica Python para relacionar fotos de cenas e condições ambie
 
 Comece pelo [LEIA-ME](LEIA-ME.md). A [especificação atual](docs/MONITORAMENTO_AMBIENTAL.md) explica unidades, contratos, compatibilidade e atualização de uma instalação existente.
 
-A dashboard reúne gráficos, filtros e fotos associadas. Operadores podem configurar a entrada de originais pelo Google Drive e cadastrar locais pela interface; no celular, basta enviar a foto para a pasta combinada. O acesso Google precisa ser autorizado pelo grupo conforme o [guia](docs/GOOGLE_DRIVE.md). As leituras reais são consultadas diretamente no InfluxDB 2, quando configurado; a simulação permanece para desenvolvimento.
+Para o dia da banca, use o [roteiro de preparação e diagnóstico](docs/APRESENTACAO.md): acesso à VPS, campos, horários, EXIF e ensaio com envio de uma foto original.
+
+A dashboard reúne gráficos, filtros e fotos associadas. Operadores podem configurar a entrada de originais pelo Google Drive e cadastrar locais pela interface; no celular, basta enviar a foto para a pasta combinada. O acesso Google precisa ser autorizado pelo grupo conforme o [guia](docs/GOOGLE_DRIVE.md). As leituras reais chegam ao nosso InfluxDB 2 por HTTP, MQTT ou escrita direta em um bucket de entrada; consultar um InfluxDB remoto continua como alternativa. A simulação permanece para desenvolvimento nesse mesmo banco, com origem identificada.
 
 ## Instalação
 
@@ -13,7 +15,7 @@ Docker Desktop Linux com Compose e Python 3.12. Internet na preparação inicial
 ```powershell
 python scripts/configure.py
 docker compose build
-docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx drive-importer
+docker compose up -d mongodb influxdb seaweedfs auth measurements media analysis web nginx drive-importer sensor-collector
 python scripts/bootstrap.py
 docker compose run --rm model-prepare
 docker compose up -d analysis-worker
@@ -27,7 +29,7 @@ O simulador gera 10 leituras distribuídas pela semana atual do Rio de Janeiro (
 docker compose run --rm simulator python -m simulator.run --realtime --site estufa-01 --count 10 --interval 10
 ```
 
-Contas `operador` e `leitor`: senhas em `.local/credentials.txt`. Cadastro público cria somente leitores; o grupo concede administração por comando interno. Todos compartilham os dados do grupo. O operador representa a administração, envia fotos e solicita análises. OAuth emite JWT assinado, válido por 15 minutos. A associação usa o local e a medição mais próxima em até 600 segundos (dez minutos); um `capture_id` compartilhado tem prioridade somente dentro da janela. OCR não mede condições ambientais nem diagnostica plantas.
+Contas `operador` e `leitor`: senhas em `.local/credentials.txt`. Cadastro público cria somente leitores; o grupo concede administração pela página **Usuários**, acessível aos operadores, ou pelo comando interno. Todos compartilham os dados do grupo. O operador representa a administração, envia fotos e solicita análises. OAuth emite JWT assinado, válido por 15 minutos. A associação usa o local e a medição mais próxima em até 600 segundos (dez minutos); um `capture_id` compartilhado tem prioridade somente dentro da janela. OCR não mede condições ambientais nem diagnostica plantas.
 
 ## Uso diário
 
@@ -36,7 +38,7 @@ docker compose up -d
 docker compose stop
 ```
 
-Não use `down -v` para desligar: remove volumes. O nome técnico `sd-vasos` é preservado para manter dados de instalações anteriores. Em `.env` existente, use `PIPELINE_VERSION=scene-yolov8n-target-ocr-v4` antes de reconstruir/reiniciar API e worker. A interface informa pressão não registrada em leituras antigas.
+Não use `down -v` para desligar: remove volumes. O nome técnico `sd-vasos` é preservado para manter dados de instalações anteriores. Em `.env` existente, use `PIPELINE_VERSION=scene-yolov8n-target-ocr-v6` antes de reconstruir/reiniciar API e worker. A interface informa pressão não registrada em leituras antigas.
 
 Usuários podem ser consultados em `.local/banco/usuarios.html`; o [espelho local](docs/ESPELHO_DO_BANCO.md) atualiza automaticamente. Não compartilhe `.env`, `.local`, bancos ou backups.
 
@@ -68,3 +70,14 @@ Entre como operador e abra **Fotos do celular** para configurar o Google Drive, 
 A preparação inicial no Google Cloud é feita pelo responsável pelo grupo. Siga o [guia do Google Drive](docs/GOOGLE_DRIVE.md). O importador permanece pausado até ser configurado e ativado; ainda é necessário autorizar uma conta Google real.
 
 A **Visão geral** agora tem filtros por local e período, gráficos de temperatura, umidade e pressão, estatísticas, última leitura e fotos com o estado da associação e do processamento. Os alertas permanecem para depois.
+
+## Atualização de 29/11: sensor e OCR
+
+As medições agora ficam no InfluxDB 2 OSS local. O `bootstrap` prepara a instalação atual. Somente ao atualizar uma instalação antiga com leituras no MongoDB, use `python scripts/bootstrap.py --migrate-legacy`; a migração preserva os originais e não é repetida. MongoDB permanece para fotos, resultados e Drive; SQLite e SeaweedFS continuam.
+
+Na apresentação, escolha o transporte com `python -m scripts.configure_sensor`: HTTP, MQTT ou escrita no nosso InfluxDB. Consulte o [guia de conexão](docs/CONEXAO_SENSOR.md). Não é obrigatório existir um banco na VPS; `configure_vps` é somente a alternativa para consultar um InfluxDB remoto. Sem local informado pelo sensor, use **Local da demonstração** nas fotos. Para pausar as entradas, execute `python -m scripts.configure_sensor --pause` e desligue os serviços opcionais conforme o guia. A limpeza de medições apaga somente simulações.
+
+O OCR v6 compara recortes, regiões de placas claras com correção de perspectiva, ampliações alternativas e modos do Tesseract. Seleciona uma tentativa por objeto, remove palavras sobrepostas e descarta fragmentos curtos isolados. Não completa palavras por adivinhação. O processador agenda automaticamente a versão atual para fotos prontas que ainda não a tenham. Resultados anteriores permanecem no histórico; não é preciso clicar em Solicitar análise.
+## Conexão do sensor na apresentação
+
+O InfluxDB das leituras é nosso. Para receber por HTTP, MQTT ou escrita direta no banco, consulte [Conectar o sensor](docs/CONEXAO_SENSOR.md). A consulta a um InfluxDB remoto continua disponível como alternativa.

@@ -13,7 +13,8 @@ def create_app():
         db.jobs.create_index([('image_id', 1), ('pipeline_version', 1)], unique=True)
         db.jobs.create_index('job_id', unique=True)
         db.jobs.create_index([('status', 1), ('lease_until', 1)])
-        db.jobs.update_many({'pipeline_version': {'$ne': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4')}, 'status': {'$in': ['queued', 'running']}}, {'$set': {'status': 'failed', 'error_code': 'pipeline_retired', 'updated_at': utcnow()}})
+        db.jobs.create_index([('image_id', 1), ('created_at', -1)])
+        db.jobs.update_many({'pipeline_version': {'$ne': os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v6')}, 'status': {'$in': ['queued', 'running']}}, {'$set': {'status': 'failed', 'error_code': 'pipeline_retired', 'updated_at': utcnow()}})
     @app.get('/health/ready')
     def ready():
         db.command('ping')
@@ -25,8 +26,8 @@ def create_app():
         if not isinstance(body, dict) or not isinstance(body.get('image_id'), str): raise ValueError('image_id deve ser uma string UUID')
         if set(body) - {'image_id', 'pipeline_version'}: raise ValueError('Campos desconhecidos')
         image_id = str(uuid.UUID(body['image_id']))
-        version = body.get('pipeline_version', os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4'))
-        if version != os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4'): raise ValueError('Versão de pipeline não disponível')
+        version = body.get('pipeline_version', os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v6'))
+        if version != os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v6'): raise ValueError('Versão de pipeline não disponível')
         response = requests.get(os.getenv('MEDIA_URL', 'http://media:8000')+'/images/'+image_id, headers={'Authorization': request.headers['Authorization']}, timeout=5)
         if response.status_code != 200: raise APIError(response.status_code, 'image_access_failed', 'Não foi possível acessar a foto')
         image = response.json()
@@ -57,6 +58,28 @@ def create_app():
         query = {'image_id': request.args['image_id']} if request.args.get('image_id') else {}
         counts = {state: db.jobs.count_documents({**query, 'status': state}) for state in ('queued', 'running', 'succeeded', 'failed')}
         return {'items': [clean(j) for j in db.jobs.find(query, {'result': 0}).sort('created_at', -1).skip(offset).limit(limit)], 'counts': counts, 'total': sum(counts.values()), 'limit': limit, 'offset': offset}
+    @app.post('/jobs/latest')
+    @protect('analysis', 'analysis:read')
+    def latest_jobs():
+        body=request.get_json()
+        if not isinstance(body,dict) or set(body)-{'image_ids','include_result'}: raise ValueError('Objeto de consulta inválido')
+        identifiers=body.get('image_ids')
+        if not isinstance(identifiers,list) or not 1<=len(identifiers)<=12: raise ValueError('Informe de uma a doze fotografias')
+        if any(not isinstance(value,str) for value in identifiers): raise ValueError('Identificadores inválidos')
+        identifiers=list(dict.fromkeys(str(uuid.UUID(value)) for value in identifiers))
+        include_result=body.get('include_result',False)
+        if not isinstance(include_result,bool): raise ValueError('include_result deve ser booleano')
+        projection={'_id':0,'image_id':1,'job_id':1,'status':1,'created_at':1,'updated_at':1,'error_code':1}
+        if include_result:
+            projection.update({'result.ocr':1,'result.ocr_words':1,'result.detections':1})
+        jobs=db.jobs.aggregate([
+            {'$match':{'image_id':{'$in':identifiers}}},
+            {'$sort':{'created_at':-1,'job_id':1}},
+            {'$group':{'_id':'$image_id','job':{'$first':'$$ROOT'}}},
+            {'$replaceRoot':{'newRoot':'$job'}},
+            {'$project':projection},
+        ])
+        return {'items':{job['image_id']:job for job in jobs}}
     @app.get('/jobs/<job_id>')
     @protect('analysis', 'analysis:read')
     def job(job_id): return clean(db.jobs.find_one({'job_id': job_id}))
@@ -64,7 +87,7 @@ def create_app():
     @protect('analysis', 'analysis:write')
     def retry(job_id):
         found = clean(db.jobs.find_one({'job_id': job_id}))
-        if found['pipeline_version'] != os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v4'):
+        if found['pipeline_version'] != os.getenv('PIPELINE_VERSION', 'scene-yolov8n-target-ocr-v6'):
             raise APIError(409, 'pipeline_retired', 'Análise de versão anterior; solicite uma nova análise da foto')
         if found['status'] != 'failed': return found, 200
         if found['attempts'] >= 3: raise APIError(409, 'attempts_exhausted', 'Limite de três tentativas; corrija a causa e prepare nova versão de pipeline')

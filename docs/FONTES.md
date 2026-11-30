@@ -69,3 +69,14 @@ Referências de projeto: [OAuth RFC 9700](https://www.rfc-editor.org/rfc/rfc9700
 Integração própria em Python/Requests com a API Google Drive v3: [busca em pastas](https://developers.google.com/workspace/drive/api/guides/search-files), [listagem e paginação](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list), [download dos bytes originais](https://developers.google.com/workspace/drive/api/guides/manage-downloads), [OAuth Web e refresh token](https://developers.google.com/identity/protocols/oauth2/web-server). O acesso é de leitura; a autorização do grupo ainda precisa ser configurada. A biblioteca cryptography, já presente nas dependências, fornece Fernet para proteger os segredos persistidos.
 
 Os gráficos da dashboard são implementados no próprio projeto com SVG, JavaScript e Intl do navegador, sem biblioteca de gráficos ou CDN externo. A imagem do Data Explorer enviada pelo usuário foi referência funcional, sem copiar interface, código ou dados do professor.
+
+## InfluxDB local e OCR — 29/11/2026
+
+- [InfluxDB OSS 2: instalação Docker](https://docs.influxdata.com/influxdb/v2/install/use-docker-compose/), [escrita HTTP](https://docs.influxdata.com/influxdb/v2/get-started/write/) e [exclusão](https://docs.influxdata.com/influxdb/v2/write-data/delete-data/). Imagem oficial `influxdb:2.7.12`; APIs Flux e line protocol acessadas com Requests.
+- [Tesseract: melhoria da imagem, inclinação e segmentação](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html). A implementação própria compara modos 11, 6 e 7, escala e contraste, procurando placas claras com OpenCV e corrigindo perspectiva. Nenhuma palavra é gerada por modelo de linguagem ou dicionário de correção.
+
+## Entradas do sensor
+
+- [Eclipse Paho MQTT Python](https://eclipse.dev/paho/clients/python/docs/), biblioteca `paho-mqtt` 2.1.0, licença EPL-2.0/EDL-1.0: assinatura MQTT, TLS e confirmação manual depois da persistência. [Referência do cliente](https://eclipse.dev/paho/files/paho.mqtt.python/html/client.html).
+- [Escrita InfluxDB 2](https://docs.influxdata.com/influxdb/v2/api/write/) e [credenciais com permissões por bucket](https://docs.influxdata.com/influxdb/v2/api/authorizations-api-tokens/): bucket de entrada local e token restrito à escrita; a normalização continua no nosso coletor.
+- O broker Eclipse Mosquitto usado no ensaio de integração é temporário e não faz parte da instalação normal. Em uso real, o assinante conecta ao broker fornecido pelo professor.

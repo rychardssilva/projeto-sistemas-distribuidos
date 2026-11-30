@@ -65,6 +65,7 @@ def create_app():
         db.images.create_index('image_id', unique=True)
         db.drive_states.create_index('expires_at', expireAfterSeconds=0)
         db.drive_imports.create_index([('status', 1), ('updated_at', -1)])
+        db.images.create_index([('status',1),('analysis_scheduled_version',1),('uploaded_at',1)])
     @app.get('/health/ready')
     def ready():
         db.command('ping')
@@ -127,6 +128,25 @@ def create_app():
         if '$gte' in bounds and '$lte' in bounds and bounds['$gte'] > bounds['$lte']: raise ValueError('Período inválido')
         if bounds: query['captured_at'] = bounds
         return {'items': [clean(r) for r in db.images.find(query).sort('uploaded_at', -1).skip(offset).limit(limit)], 'total': db.images.count_documents(query), 'offset': offset, 'limit': limit}
+    def worker_version(value):
+        if g.identity.get('client_id')!='worker':raise APIError(403,'worker_required','Rota reservada ao processador de imagens')
+        if not isinstance(value,str) or not re.fullmatch(r'[a-zA-Z0-9_-]{1,100}',value):raise ValueError('Versão inválida')
+        return value
+    @app.get('/worker/analysis/pending')
+    @protect('media','media:read')
+    def pending_analysis():
+        version=worker_version(request.args.get('version'))
+        query={'status':'ready','analysis_scheduled_version':{'$ne':version}}
+        return {'items':[clean(row) for row in db.images.find(query,{'image_id':1,'_id':0}).sort('uploaded_at',1).limit(10)]}
+    @app.post('/worker/analysis/<image_id>/scheduled')
+    @protect('media','media:read')
+    def analysis_scheduled(image_id):
+        body=request.get_json()
+        if not isinstance(body,dict):raise ValueError('Objeto JSON obrigatório')
+        version=worker_version(body.get('version'))
+        result=db.images.update_one({'image_id':image_id,'status':'ready'},{'$set':{'analysis_scheduled_version':version}})
+        if not result.matched_count:raise APIError(404,'image_not_found','Foto não encontrada ou excluída')
+        return '',204
     def find_image(image_id):
         doc = db.images.find_one({'image_id': image_id, 'status': {'$ne': 'deleted'}})
         if not doc: raise APIError(404, 'image_not_found', 'Foto não encontrada')

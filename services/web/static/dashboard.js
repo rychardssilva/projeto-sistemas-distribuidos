@@ -2,7 +2,7 @@
   'use strict';
   const series = JSON.parse(document.getElementById('chart-data').textContent);
   const names = JSON.parse(document.getElementById('site-names').textContent);
-  const palette = ['#1788d0', '#e85b61', '#e89a26', '#2b9b78', '#875bb8', '#965a43'];
+  const palette = ['#087fce', '#dc354f', '#cc7900', '#138860', '#7844bd', '#965a43'];
   const keys = [...new Set(series.map(s => s.site_id + '/' + s.sensor_id))];
   const number = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 2});
   const date = options => new Intl.DateTimeFormat('pt-BR', {timeZone: 'America/Sao_Paulo', ...options});
@@ -72,7 +72,7 @@
       const extent=visible.length?visible:all;
       let low=Math.min(...extent.map(p=>p.v)), high=Math.max(...extent.map(p=>p.v));
       const pad=(high-low)*0.16 || Math.max(Math.abs(low)*0.01,1);low-=pad;high+=pad;
-      const width=Math.max(container.clientWidth,280),height=300,left=62,right=18,top=22,bottom=44;
+      const width=Math.max(container.clientWidth,280),height=300,left=80,right=22,top=22,bottom=44;
       const x=t=>left+(t-start)/(end-start)*(width-left-right);
       const y=v=>height-bottom-(v-low)/(high-low)*(height-top-bottom);
       const at=xx=>start+(xx-left)/(width-left-right)*(end-start);
@@ -99,8 +99,8 @@
       active.forEach(s=>{
         let previous=null;
         const path=s.points.map(p=>{const command=previous===null||(mode==='time'&&previous!==p.segment)?'M':'L';previous=p.segment;return `${command}${x(coordinate(p))},${y(p.v)}`;}).join(' ');
-        plot.append(svgNode('path',{d:path,stroke:colorOf(s),class:'series-line'}));
-        s.points.filter(p=>coordinate(p)>=start && coordinate(p)<=end).forEach(p=>plot.append(svgNode('circle',{cx:x(coordinate(p)),cy:y(p.v),r:visible.length>150?2.5:5,fill:colorOf(s),class:'data-point'})));
+        plot.append(svgNode('path',{d:path,stroke:colorOf(s),class:'series-line','data-series':keyOf(s)}));
+        s.points.filter(p=>coordinate(p)>=start && coordinate(p)<=end).forEach(p=>plot.append(svgNode('circle',{cx:x(coordinate(p)),cy:y(p.v),r:visible.length>150?2:3.5,fill:colorOf(s),class:'data-point','data-series':keyOf(s)})));
       });
       svg.append(plot);
       const cross=svgNode('g',{visibility:'hidden',class:'chart-crosshair'});
@@ -108,14 +108,28 @@
       const selection=svgNode('rect',{y:top,height:height-top-bottom,visibility:'hidden',class:'chart-selection'});svg.append(selection);
       const tooltip=document.createElement('div');tooltip.className='chart-tooltip';tooltip.hidden=true;tooltip.setAttribute('role','status');
       let chosen=0, dragging=null;
+      const highlight=key=>plot.querySelectorAll('[data-series]').forEach(node=>{
+        node.classList.toggle('series-muted',Boolean(key)&&node.dataset.series!==key);
+        node.classList.toggle('series-focused',Boolean(key)&&node.dataset.series===key);
+      });
       const show=point=>{
         if(!point)return;
+        highlight(keyOf(point.series));
         tooltip.replaceChildren();
-        const heading=document.createElement('strong');heading.className='tooltip-value';heading.textContent=number.format(point.v)+' '+container.dataset.unit;
-        const local=document.createElement('span');local.textContent=names[point.series.site_id]||point.series.site_id;
-        const when=document.createElement('small');when.textContent=fullDate.format(new Date(point.time))+' · '+point.series.sensor_id;
-        tooltip.append(heading,local,when);tooltip.hidden=false;
-        tooltip.style.left=Math.max(0,Math.min(container.clientWidth-245,x(point.axis)+12))+'px';tooltip.style.top='12px';
+        const heading=document.createElement('strong');heading.className='tooltip-heading';heading.textContent=mode==='sequence'?'Leitura '+point.order+' · horários por local':fullDate.format(new Date(point.time));
+        tooltip.append(heading);
+        visible.filter(p=>p.axis===point.axis).slice(0,10).forEach(p=>{
+          const row=document.createElement('div');row.className='tooltip-row';
+          const dot=document.createElement('i');dot.className='legend-dot';dot.style.background=colorOf(p.series);
+          const label=document.createElement('span');label.textContent=names[p.series.site_id]||p.series.site_id;
+          const when=document.createElement('small');when.textContent=fullDate.format(new Date(p.time));label.append(when);
+          const value=document.createElement('strong');value.textContent=number.format(p.v)+' '+container.dataset.unit;
+          row.append(dot,label,value);tooltip.append(row);
+        });
+        tooltip.hidden=false;
+        const tooltipWidth=Math.min(360,container.clientWidth-16);
+        tooltip.style.width=tooltipWidth+'px';
+        tooltip.style.left=Math.max(8,Math.min(container.clientWidth-tooltipWidth-8,x(point.axis)+18))+'px';tooltip.style.top='16px';
         vertical.setAttribute('x1',x(point.axis));vertical.setAttribute('x2',x(point.axis));marker.setAttribute('cx',x(point.axis));marker.setAttribute('cy',y(point.v));marker.setAttribute('fill',colorOf(point.series));cross.setAttribute('visibility','visible');
       };
       const position=event=>{const box=svg.getBoundingClientRect();return {x:Math.max(left,Math.min(width-right,(event.clientX-box.left)*width/box.width)),y:(event.clientY-box.top)*height/box.height};};
@@ -132,7 +146,7 @@
       svg.addEventListener('pointerdown',event=>{
         if(event.pointerType==='touch'){inspect(position(event));return;}
         if(event.button!==0)return;
-        dragging=position(event).x;tooltip.hidden=true;cross.setAttribute('visibility','hidden');svg.setPointerCapture(event.pointerId);
+        dragging=position(event).x;tooltip.hidden=true;highlight(null);cross.setAttribute('visibility','hidden');svg.setPointerCapture(event.pointerId);
       });
       svg.addEventListener('pointerup',event=>{
         if(dragging===null)return;
@@ -142,9 +156,9 @@
         else inspect(position(event));
       });
       svg.addEventListener('pointercancel',()=>{dragging=null;selection.setAttribute('visibility','hidden');});
-      svg.addEventListener('pointerleave',()=>{if(dragging===null){tooltip.hidden=true;cross.setAttribute('visibility','hidden');}});
+      svg.addEventListener('pointerleave',()=>{if(dragging===null){tooltip.hidden=true;highlight(null);cross.setAttribute('visibility','hidden');}});
       svg.addEventListener('focus',()=>show(visible[chosen]));
-      svg.addEventListener('blur',()=>{tooltip.hidden=true;cross.setAttribute('visibility','hidden');});
+      svg.addEventListener('blur',()=>{tooltip.hidden=true;highlight(null);cross.setAttribute('visibility','hidden');});
       svg.addEventListener('keydown',event=>{
         if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();chosen=Math.max(0,Math.min(visible.length-1,chosen+(event.key==='ArrowRight'?1:-1)));show(visible[chosen]);}
         if(event.key==='Escape'){view=null;draw();}

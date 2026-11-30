@@ -1,4 +1,5 @@
 """Integração HTTP real pelo Nginx. Segredos são lidos localmente, nunca exibidos."""
+from scripts.test_artifacts import clean_test_data
 import concurrent.futures
 import hashlib
 import io
@@ -23,6 +24,7 @@ def login(base, username, password):
     assert response.status_code == 200 and 'O ambiente' in response.text, f'Dashboard failed: {response.status_code} {response.text[:200]}'
     return browser
 
+@clean_test_data
 def main():
     env = config()
     base = env['PUBLIC_URL']
@@ -78,7 +80,9 @@ def main():
         if 'Análise · Concluída' in result.text: break
         if 'Análise · Falhou' in result.text: raise AssertionError('Analysis failed; inspect worker diagnostics')
         time.sleep(2)
-    check('real YOLO and Tesseract completed', 'Análise · Concluída' in result.text and 'Texto reconhecido na cena' in result.text)
+    # Concluir sem texto é válido: a seção fica oculta quando não há leitura confiável.
+    # A precisão do OCR é verificada separadamente com placas de texto conhecido.
+    check('real vision processing completed', 'Análise · Concluída' in result.text)
     check('token absent from HTML', token not in result.text and 'access_token' not in result.text)
     logout = operator.post(base+'/logout', data={'csrf': csrf(result)}, timeout=15)
     logout = operator.post(logout.url, data={'csrf': csrf(logout), 'approve': 'yes'}, timeout=15)

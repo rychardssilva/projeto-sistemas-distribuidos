@@ -6,20 +6,10 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 RESET_CODE = '''
-from common.http import database
-from services.measurements.app import create_app
-db = database('measurements')
-total = db.readings.count_documents({})
-# Recriar a coleção evita as restrições de exclusão das séries temporais.
-# O controle de ingestão também precisa ser limpo para permitir repetir o cenário.
-db.drop_collection('readings')
-db.drop_collection('ingestions')
-result = create_app().test_cli_runner().invoke(args=['seed'])
-if result.exit_code:
-    raise RuntimeError('Falha ao recriar a coleção temporal: ' + result.output)
-assert db.readings.count_documents({}) == 0
-assert db.ingestions.count_documents({}) == 0
-print(f'Medições removidas: {total}. Coleção temporal pronta e vazia.')
+from services.measurements.store import InfluxStore, control_db
+InfluxStore().clear(simulated_only=True)
+with control_db() as db: db.execute('DELETE FROM ingestions')
+print('Leituras simuladas removidas do InfluxDB. Leituras reais preservadas.')
 '''
 
 
@@ -32,12 +22,12 @@ def main():
     parser.add_argument('--yes', action='store_true', help='Executa sem a pergunta de confirmação.')
     args = parser.parse_args()
     if not args.yes:
-        print('Serão apagadas TODAS as medições, inclusive cenários anteriores.')
+        print('Serão apagadas somente as medições SIMULADAS do InfluxDB local.')
         print('Usuários, locais, fotos e análises serão preservados.')
         if input('Digite LIMPAR para continuar: ').strip() != 'LIMPAR':
             print('Cancelado. Nenhum dado foi apagado.')
             return
-    # Interromper a API impede gravações durante a recriação da coleção.
+    # Interromper a API impede gravações simuladas durante a limpeza.
     # Um simulador em execução deve ser encerrado antes deste comando.
     compose('stop', 'measurements')
     try:

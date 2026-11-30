@@ -1,4 +1,5 @@
 """Verifica intervalos distintos e repetição idempotente no simulador real."""
+from scripts.test_artifacts import clean_test_data
 from scripts.support import evidence_dir, evidence_file
 import json
 import os
@@ -10,6 +11,7 @@ from scripts.support import api_token
 from scripts.support import config
 
 
+@clean_test_data
 def main():
     env=config()
     client=requests.Session()

@@ -1,6 +1,6 @@
 # Passo a passo para rodar o Observatório Ambiental
 
-Atualizado em 21 de novembro de 2026.
+Atualizado em 29 de novembro de 2026.
 
 Este guia é para Windows e PowerShell. Você pode executar os comandos no terminal do VS Code, aberto na pasta do projeto.
 
@@ -62,7 +62,7 @@ A primeira construção pode demorar porque inclui as dependências de visão e 
 ### 3.3. Iniciar bancos, APIs, interface e Nginx
 
 ```powershell
-docker compose up -d mongodb seaweedfs auth measurements media analysis web nginx drive-importer
+docker compose up -d mongodb influxdb seaweedfs auth measurements media analysis web nginx drive-importer sensor-collector
 ```
 
 O `-d` mantém os serviços em segundo plano. Fechar o terminal não os desliga.
@@ -132,7 +132,7 @@ python scripts/clear_measurements.py
 
 Digite **LIMPAR** quando o programa pedir confirmação. Atualize a página no navegador para mostrar a lista vazia.
 
-**Atenção:** esse comando remove todas as medições locais, incluindo eventuais leituras importadas. Preserva usuários, locais, fotos e análises. Não apaga dados do InfluxDB do professor. Fotos antigas podem ficar sem associação após a limpeza.
+Esse comando remove somente medições simuladas do nosso InfluxDB. Preserva leituras reais coletadas, usuários, locais, fotos e análises. Não apaga dados da VPS. Fotos de teste podem ficar sem associação após a limpeza.
 
 ### 5.2. Preencher novamente com 10 leituras
 
@@ -167,7 +167,7 @@ Consulte as senhas no seu computador:
 notepad .local\credentials.txt
 ```
 
-O cadastro público cria somente leitores. Para conceder escrita a outra conta já cadastrada, o grupo pode executar:
+O cadastro público cria somente leitores. Para mudar uma conta já criada, entre como operador, abra **Usuários**, selecione **Operador** ou **Leitor** e clique em **Salvar perfil**. A pessoa deve entrar novamente. Seu próprio perfil precisa ser alterado por outro operador. O comando abaixo continua disponível como alternativa administrativa. Para conceder escrita a outra conta já cadastrada, o grupo pode executar:
 
 ```powershell
 docker compose exec -T auth flask --app services.auth.app set-role nome.usuario --role operador
@@ -184,7 +184,7 @@ A pessoa deve entrar novamente depois da mudança. Os tokens JWT têm validade d
 ## 7. Consultar dados e enviar fotos
 
 1. Entre no sistema.
-2. No menu **Consultar período**, escolha uma data ou intervalo para ver medições, fotos e resultados.
+2. No menu **Consultas**, escolha uma data ou intervalo e alterne entre as abas **Medições** e **Fotografias e análises**. Os filtros são compartilhados e cada aba tem sua própria paginação.
 3. Para enviar uma foto própria, use o **JPEG original da câmera com data EXIF**. O sistema lê a captura automaticamente; uma data digitada não substitui os metadados.
 4. Selecione o local correto. A associação atual exige o mesmo local e até dez minutos de diferença entre a captura e a medição.
 5. Aguarde o processamento e atualize os resultados da foto.
@@ -247,3 +247,11 @@ Entre como operador e abra **Fotos do celular** para configurar o Google Drive, 
 A preparação inicial no Google Cloud é feita pelo responsável pelo grupo. Siga o [guia do Google Drive](docs/GOOGLE_DRIVE.md). O importador permanece pausado até ser configurado e ativado; ainda é necessário autorizar uma conta Google real.
 
 A **Visão geral** agora tem filtros por local e período, gráficos de temperatura, umidade e pressão, estatísticas, última leitura e fotos com o estado da associação e do processamento. Os alertas permanecem para depois.
+
+## Atualização de 29/11: sensor e OCR
+
+As medições agora ficam no InfluxDB 2 OSS local. O `bootstrap` prepara a instalação atual. Somente ao atualizar uma instalação antiga com leituras no MongoDB, use `python scripts/bootstrap.py --migrate-legacy`; a migração preserva os originais e não é repetida. MongoDB permanece para fotos, resultados e Drive; SQLite e SeaweedFS continuam.
+
+Na apresentação, escolha o transporte com `python -m scripts.configure_sensor`: HTTP, MQTT ou escrita no nosso InfluxDB. Consulte o [guia de conexão](docs/CONEXAO_SENSOR.md). Não é obrigatório existir um banco na VPS; `configure_vps` é somente a alternativa para consultar um InfluxDB remoto. Sem local informado pelo sensor, use **Local da demonstração** nas fotos. Para pausar as entradas, execute `python -m scripts.configure_sensor --pause` e desligue os serviços opcionais conforme o guia. A limpeza de medições apaga somente simulações.
+
+O OCR v6 compara recortes, regiões de placas claras com correção de perspectiva, ampliações alternativas e modos do Tesseract. Seleciona uma tentativa por objeto, remove palavras sobrepostas e descarta fragmentos curtos isolados. Não completa palavras por adivinhação. O processador agenda automaticamente a versão atual para fotos prontas que ainda não a tenham. Resultados anteriores permanecem no histórico; não é preciso clicar em Solicitar análise.

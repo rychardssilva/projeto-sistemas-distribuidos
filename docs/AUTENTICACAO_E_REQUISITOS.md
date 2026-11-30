@@ -28,8 +28,8 @@ As leituras desta entrega são **simuladas**. O cenário semanal gera 10 registr
 
 | Pedido nas anotações | Situação no projeto | Como foi atendido e qual é o limite |
 |---|---|---|
-| Banco não relacional com série temporal | Implementado | MongoDB com uma coleção de séries temporais para as leituras, usando horário e metadados de local/sensor. |
-| Dados reais ou simulados do sensor | Simulação e conector opcional | O simulador continua funcionando. O conector para InfluxDB 2 permite consultar diretamente medições externas, após configurar o acesso e o esquema real do professor. |
+| Banco não relacional com série temporal | Implementado | InfluxDB 2 OSS local para leituras reais e simuladas, com instante original e identificação de local/sensor. |
+| Dados reais ou simulados do sensor | Simulação e coletor preparados | Ambos gravam no InfluxDB local. A coleta efetiva depende do acesso à VPS fornecido na apresentação. |
 | Microsserviço de login e autenticação para acessar os dados | Implementado | O serviço `auth` autentica pessoas e emite tokens OAuth. A API de medições valida esses tokens antes de liberar acesso. |
 | Reutilizar a autenticação para o segundo armazenamento | Implementado | A API de fotos usa o mesmo servidor OAuth, com permissões próprias. A API de análises também o reutiliza. |
 | Guardar fotos em armazenamento específico, citado como MinIO | Implementado com substituição | Os arquivos ficam no SeaweedFS, acessado pela API S3. O planejamento da turma registra SeaweedFS como a solução definida pelo professor. |
@@ -66,7 +66,17 @@ flowchart TD
     Analises -->|Valida token| Auth
     Auth --> SQLite["SQLite: autenticação"]
     Web --> Sessoes["SQLite: sessões da interface"]
-    Medicoes --> Mongo["MongoDB: medições, metadados e análises"]
+    Medicoes --> InfluxLocal["InfluxDB 2 local: medições"]
+    Medicoes --> Controle["SQLite: catálogo e confirmações de medições"]
+    Coletor["Normalização do bucket de entrada"] --> InfluxLocal
+    VPS["Sensor → VPS"] -->|JSON HTTP autenticado| Entrada["Entrada do sensor"]
+    Entrada --> InfluxLocal
+    VPS --> Broker["Broker MQTT"]
+    Broker --> Assinante["Assinante MQTT"]
+    Assinante --> InfluxLocal
+    VPS -->|Escrita restrita| Bucket["Bucket local de entrada"]
+    Bucket --> Coletor
+    Mongo["MongoDB: fotos, tarefas e análises"]
     Fotos --> Mongo
     Fotos --> S3["SeaweedFS: arquivos das fotos via S3"]
     Analises --> Mongo
@@ -79,7 +89,7 @@ flowchart TD
     Drive -->|Agenda processamento| Analises
     Simulador["Simulador ambiental"] -->|Obtém token de serviço| Auth
     Simulador -->|Envia leituras| Medicoes
-    Medicoes -->|Consulta Flux somente leitura| Externo["InfluxDB 2 do professor"]
+    Coletor -->|Consulta Flux somente leitura| Externo["InfluxDB remoto opcional"]
 ```
 
 ### Como ler cada parte
@@ -94,7 +104,7 @@ flowchart TD
 8. **Worker:** busca trabalhos pendentes, recupera a foto pela API e executa YOLO e Tesseract fora do pedido HTTP da interface.
 9. **Simulador:** usa uma identidade de aplicação para enviar leituras sem exigir login humano em cada envio.
 
-O bloco MongoDB representa **uma instância com três bancos lógicos**, `measurements`, `media` e `analysis`, com credenciais distintas por domínio. Não são três servidores MongoDB independentes. O Auth e a Web possuem bancos SQLite separados.
+O MongoDB ativo guarda os bancos lógicos `media` e `analysis`; o antigo `measurements` é preservado apenas como origem histórica da migração. Leituras ficam no InfluxDB local. Auth, Web e o controle técnico de medições usam SQLite separados. O controle de medições guarda locais e confirmações, não as séries ambientais.
 
 O GitHub renderiza os blocos Mermaid deste Markdown. Em outro editor, use uma visualização compatível com Mermaid; abrir o arquivo como texto mostra a descrição que gera o desenho.
 
@@ -102,7 +112,7 @@ O GitHub renderiza os blocos Mermaid deste Markdown. Em outro editor, use uma vi
 
 | Conceito | Pergunta que responde | Aplicação no projeto |
 |---|---|---|
-| Cadastro | Quem pode ter uma conta? | Cria uma conta de consulta; administração é concedida internamente. |
+| Cadastro | Quem pode ter uma conta? | Cria uma conta de consulta; administração é concedida por outro operador na página Usuários ou pelo comando administrativo. |
 | Autenticação | Quem está tentando entrar? | Confere usuário e senha no serviço Auth. |
 | Autorização | O que essa identidade pode fazer? | Confere as permissões do token antes de liberar uma operação. |
 
@@ -110,14 +120,14 @@ O OAuth participa da autorização do acesso às APIs. O cadastro de usuário é
 
 ### Cadastro e perfis
 
-O cadastro público cria somente leitores. O operador é a administração do grupo e recebe escrita por comando interno. Nome único, UUID e senha de 12 a 128 caracteres continuam sendo usados.
+O cadastro público cria somente leitores. O operador é a administração do grupo e recebe escrita por outro operador na página **Usuários**, ou por comando interno. Nome único, UUID e senha de 12 a 128 caracteres continuam sendo usados.
 
 | Perfil | Permissões OAuth, chamadas de escopos | Uso |
 |---|---|---|
 | Leitor | `measurements:read`, `media:read`, `analysis:read` | Consultar medições, fotos e resultados. |
 | Operador | Todas as permissões de leitura, mais `measurements:write`, `media:write`, `analysis:write` | Também enviar dados/fotos e solicitar processamento. |
 
-A concessão de escrita exige acesso ao Docker do grupo: `flask --app services.auth.app set-role USUARIO --role operador`. A mudança de perfil revoga tokens existentes. Os dados continuam compartilhados pelo grupo.
+A página **Usuários** permite a operadores conceder ou retirar escrita de outras contas. A própria conta não pode alterar seu perfil nessa página. Como alternativa, o grupo pode usar o Docker: `flask --app services.auth.app set-role USUARIO --role operador`. A mudança de perfil revoga tokens existentes. Os dados continuam compartilhados pelo grupo.
 
 As senhas são armazenadas como **hash scrypt**. O sistema compara o hash ao autenticar; não guarda a senha original para exibi-la depois.
 
@@ -190,7 +200,7 @@ O ambiente local usa HTTP e uma configuração que permite OAuth nesse ambiente.
 | `web` | Age em nome do usuário que autorizou o acesso. | Escopos concedidos e permitidos ao perfil. |
 | `simulator` | Envia leituras simuladas. | Somente `measurements:write`. |
 | `drive-importer` | Busca originais no Google Drive e usa as APIs do projeto. | `measurements:read media:read media:write analysis:write`; não escreve medições. |
-| `worker` | Recupera imagens para processamento. | Somente `media:read`. |
+| `worker` | Recupera imagens e agenda automaticamente as análises pendentes. | `media:read analysis:write`; sem escrita/exclusão de fotos. |
 | `measurements`, `media`, `analysis` | Consultam a validade dos tokens recebidos. | Credenciais de introspecção; não são contas de pessoas. |
 
 O worker não precisa salvar o token pessoal do usuário no trabalho de análise. Ele usa sua identidade de serviço para recuperar a imagem após a solicitação de análise ter sido autorizada.
@@ -224,7 +234,7 @@ Internamente existe `POST http://auth:8000/oauth/introspect`. Não é uma rota p
 
 Uma leitura contém `site_id`, `sensor_id`, `captured_at`, `temperature_c`, `humidity_pct`, `pressure_hpa` e `source`, com `capture_id` opcional. O horário precisa informar o fuso. As origens aceitas para leituras nesta versão são `simulated`, `simulated_scenario` e `influxdb`.
 
-No modo influxdb, as leituras são consultadas diretamente no banco externo, sem importação. A ingestão permanece somente para simulação no modo local. Veja [INFLUXDB.md](INFLUXDB.md).
+O coletor consulta o InfluxDB da VPS e copia as novas leituras para nosso InfluxDB 2 OSS. A API sempre consulta o armazenamento local; simulações também são gravadas nele. Veja [INFLUXDB.md](INFLUXDB.md).
 
 ### Fotos
 
@@ -286,7 +296,7 @@ Somente a entrada local `127.0.0.1:8080` é publicada pelo Compose. O acesso aos
 |---|---|---|
 | Contas, clientes OAuth, códigos e tokens | SQLite do Auth, `/data/auth.sqlite` | Volume persistente do serviço `auth`. |
 | Sessões da interface | SQLite da Web | Separado do banco de autenticação. |
-| Séries temporais | MongoDB, banco `measurements` | Coleção temporal com `captured_at` e metadados. |
+| Séries temporais | InfluxDB 2 OSS local | Leituras reais e simuladas, com horário original e tags. |
 | Metadados das fotos | MongoDB, banco `media` | Local, datas, hash, chave do objeto e estado. |
 | Arquivos das fotos | SeaweedFS, bucket S3 `photos` | O arquivo não fica na coleção de medições. |
 | Trabalhos e resultados de OCR/YOLO | MongoDB, banco `analysis` | Estados, tentativas e resultados por versão. |
@@ -324,7 +334,8 @@ SeaweedFS é outro projeto, não um fork do MinIO. Ele cumpre o papel de armazen
 | Gunicorn | Processo servidor que executa as aplicações Flask nos contêineres. |
 | Authlib | Implementação dos fluxos de autorização OAuth 2.0. |
 | SQLite | Persistência local de autenticação e sessões, sem servidor de banco adicional. |
-| MongoDB e PyMongo | Documentos, séries temporais e acesso a eles em Python. |
+| MongoDB e PyMongo | Metadados de fotos, trabalhos, resultados e Drive. |
+| InfluxDB 2 OSS e Requests | Séries temporais locais e coleta de leitura na VPS. |
 | SeaweedFS e S3 | Armazenamento privado dos arquivos de imagem. |
 | boto3 | Cliente Python para as operações S3. |
 | Ultralytics/YOLOv8n e PyTorch | Detecção de objetos nas fotografias. |

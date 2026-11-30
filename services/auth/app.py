@@ -21,7 +21,7 @@ from authlib.jose import JsonWebToken, JoseError
 from flask import redirect, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from common.http import APIError, app_base
+from common.http import APIError, app_base, page
 from common.sessions import SQLiteSessions
 from services.auth.mirror import DatabaseMirror
 
@@ -212,7 +212,7 @@ def create_app(test_config=None):
             raise APIError(403, 'invalid_scope', 'Escopo não permitido para este usuário')
         if request.method == 'POST':
             return server.create_authorization_response(grant_user=current if request.form.get('approve') == 'yes' else None)
-        permissions = [('Consultar medições, fotos e resultados', True), ('Enviar dados e solicitar análises', any(s.endswith(':write') for s in requested.split()))]
+        permissions = [('Consultar medições, fotos e resultados', True), ('Enviar dados e solicitar análises', any(s.endswith(':write') for s in requested.split())), ('Administrar perfis de usuários', set(ALL.split()).issubset(requested.split()))]
         return render_template('access.html', title='Autorizar acesso', consent=True, permissions=permissions, csrf=token, button='Autorizar')
     @app.post('/oauth/token')
     def token(): return server.create_token_response()
@@ -222,12 +222,7 @@ def create_app(test_config=None):
         if not client or not client.check_client_secret(basic.password or ''):
             raise APIError(401, 'invalid_client', 'Cliente inválido')
         return client
-    @app.post('/oauth/introspect')
-    def introspect():
-        client = authenticate_client()
-        if client.client_id not in ('measurements', 'media', 'analysis'):
-            raise APIError(403, 'forbidden', 'Cliente sem acesso à introspecção')
-        value = request.form.get('token', '')
+    def token_identity(value):
         try:
             claims = jwt.decode(value, signing_key, claims_options={'iss': {'essential': True, 'value': issuer}, 'aud': {'essential': True, 'value': 'observatorio-api'}, 'exp': {'essential': True}, 'iat': {'essential': True}, 'nbf': {'essential': True}, 'sub': {'essential': True}, 'jti': {'essential': True}})
             claims.validate(leeway=0)
@@ -240,6 +235,48 @@ def create_app(test_config=None):
         current = user_by_id(row['user_id']) if row['user_id'] else None
         if row['user_id'] and (not current or not set(row['scope'].split()) <= set(current.scope.split())): return {'active': False}
         return {'active': True, 'client_id': row['client_id'], 'sub': row['user_id'] or row['client_id'], 'principal_type': 'user' if row['user_id'] else 'client', 'scope': row['scope'], 'exp': int(row['expires']), 'resources': sorted(set(s.split(':')[0] for s in row['scope'].split()))}
+    @app.post('/oauth/introspect')
+    def introspect():
+        client = authenticate_client()
+        if client.client_id not in ('measurements', 'media', 'analysis'):
+            raise APIError(403, 'forbidden', 'Cliente sem acesso à introspecção')
+        return token_identity(request.form.get('token', ''))
+    def require_operator():
+        bearer = request.headers.get('Authorization', '')
+        identity = token_identity(bearer[7:]) if bearer.startswith('Bearer ') else {'active': False}
+        if not identity.get('active'): raise APIError(401, 'invalid_token', 'Entre novamente para administrar usuários')
+        if identity.get('principal_type') != 'user' or not set(ALL.split()) <= set(identity.get('scope', '').split()):
+            raise APIError(403, 'operator_required', 'Somente operadores podem administrar usuários')
+        return identity
+    @app.get('/users')
+    def list_users():
+        identity = require_operator()
+        limit, offset = page()
+        with db() as conn:
+            rows = conn.execute('SELECT id,username,scope FROM users ORDER BY username LIMIT ? OFFSET ?', (limit, offset)).fetchall()
+            total = conn.execute('SELECT COUNT(*) FROM users').fetchone()[0]
+        return {'items': [{'id': row['id'], 'username': row['username'], 'role': 'operador' if set(ALL.split()) <= set(row['scope'].split()) else 'leitor', 'is_current': row['id'] == identity['sub']} for row in rows], 'total': total, 'limit': limit, 'offset': offset}
+    @app.post('/users/<user_id>/role')
+    def change_user_role(user_id):
+        # A reserva de escrita impede alterações concorrentes de removerem os acessos administrativos.
+        with db() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            identity = require_operator()
+            body = request.get_json()
+            if not isinstance(body, dict) or set(body) != {'role'} or body['role'] not in ('leitor', 'operador'):
+                raise APIError(400, 'invalid_role', 'Escolha leitor ou operador')
+            found = conn.execute('SELECT id,username,scope FROM users WHERE id=?', (user_id,)).fetchone()
+            if not found: raise APIError(404, 'user_not_found', 'Usuário não encontrado')
+            scope = ALL if body['role'] == 'operador' else READ
+            changed = set(found['scope'].split()) != set(scope.split())
+            if found['id'] == identity['sub'] and changed:
+                raise APIError(409, 'own_role_change', 'Seu próprio perfil deve ser alterado por outro operador')
+            if changed:
+                conn.execute('UPDATE users SET scope=? WHERE id=?', (scope, user_id))
+                conn.execute('UPDATE tokens SET revoked=1 WHERE user_id=?', (user_id,))
+                conn.execute('DELETE FROM codes WHERE user_id=?', (user_id,))
+        if changed and mirror: mirror.refresh()
+        return {'id': found['id'], 'username': found['username'], 'role': body['role'], 'changed': changed}
     @app.post('/oauth/revoke')
     def revoke():
         client = authenticate_client()
@@ -278,9 +315,10 @@ def create_app(test_config=None):
             conn.execute("DELETE FROM clients WHERE client_id='collector'")
             for name, env, scope in [('operador', 'OPERATOR_PASSWORD', ALL), ('leitor', 'READER_PASSWORD', READ)]:
                 conn.execute('INSERT OR IGNORE INTO users(id,username,password,scope) VALUES(?,?,?,?)', (str(uuid.uuid4()), name, generate_password_hash(os.environ[env], method='scrypt'), scope))
-            for name, scope, grant_type in [('web', ALL, 'authorization_code'), ('simulator', 'measurements:write', 'client_credentials'), ('drive-importer', 'measurements:read media:read media:write analysis:write', 'client_credentials'), ('worker', 'media:read', 'client_credentials'), ('measurements', '', ''), ('media', '', ''), ('analysis', '', '')]:
+            for name, scope, grant_type in [('web', ALL, 'authorization_code'), ('simulator', 'measurements:write', 'client_credentials'), ('drive-importer', 'measurements:read media:read media:write analysis:write', 'client_credentials'), ('worker', 'media:read analysis:write', 'client_credentials'), ('measurements', '', ''), ('media', '', ''), ('analysis', '', '')]:
                 secret = os.environ['WEB_CLIENT_SECRET' if name == 'web' else name.upper().replace('-', '_')+'_SECRET']
                 conn.execute('INSERT OR IGNORE INTO clients VALUES(?,?,?,?,?)', (name, generate_password_hash(secret), scope, grant_type, os.getenv('PUBLIC_URL', 'http://127.0.0.1:8080')+'/callback' if name == 'web' else ''))
+            conn.execute("UPDATE clients SET scope='media:read analysis:write' WHERE client_id='worker'")
         if mirror:
             mirror.refresh()
     app.seed = seed

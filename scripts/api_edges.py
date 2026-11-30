@@ -1,4 +1,5 @@
 """Testa casos extremos reais da API, envios e tarefas concorrentes e limites temporais."""
+from scripts.test_artifacts import clean_test_data
 from scripts.support import evidence_dir, evidence_file
 import concurrent.futures
 import io
@@ -10,6 +11,7 @@ from PIL import Image
 from scripts.support import api_token
 from scripts.support import config
 
+@clean_test_data
 def main():
     env = config()
     base = env['PUBLIC_URL']

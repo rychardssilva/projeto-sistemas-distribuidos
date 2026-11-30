@@ -1,19 +1,24 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="eyebrow">Observatório / consulta</div><h1>O ambiente por período</h1>
+<div class="eyebrow">Observatório / consultas</div><h1>Consultas</h1>
 <p>Escolha a data ou o período para consultar as leituras, as fotografias e as identificações.</p>
 {% include 'period_filters.html' %}
+<nav class="consultation-tabs" aria-label="Tipo de consulta"><a href="?{{ dict(filters,tab='measurements')|urlencode }}" {% if tab == 'measurements' %}aria-current="page"{% endif %}>Medições</a><a href="?{{ dict(filters,tab='photos')|urlencode }}" {% if tab == 'photos' %}aria-current="page"{% endif %}>Fotografias e análises</a></nav>
+{% if tab == 'measurements' %}
 <section class="card scroll"><h2>Medições · {{ readings.total }} registros no período</h2>
-<table><thead><tr><th>Local</th><th>Captura</th><th>Temperatura</th><th>Umidade</th><th>Pressão</th><th>Origem</th></tr></thead><tbody>
+<p class="small">{% if readings['items'] %}Mostrando {{ readings.offset+1 }} a {{ readings.offset+readings['items']|length }} de {{ readings.total }} medições.{% else %}Nenhuma medição nesta página.{% endif %} {{ 'Mais antigas primeiro.' if filters.get('sort') == 'oldest' else 'Mais recentes primeiro.' }}</p>
+<table><thead><tr><th>Local</th><th>Captura</th><th>Temperatura (°C)</th><th>Umidade relativa (%)</th><th>Pressão atmosférica (hPa)</th><th>Origem</th></tr></thead><tbody>
 {% for r in readings['items'] %}<tr><td>{{ r.meta.site_id|default(r.meta.vase_id) }}</td><td>{{ r.captured_at|localtime }}</td><td>{{ r.temperature_c }} °C</td><td>{{ r.humidity_pct }} %</td><td>{{ r.pressure_hpa|default('Não registrada') }}{% if r.pressure_hpa is defined %} hPa{% endif %}</td><td>{{ r.source|status_label }}</td></tr>
 {% else %}<tr><td colspan="6">Nenhuma medição nesta página do período.</td></tr>{% endfor %}
 </tbody></table></section>
+{% else %}
 <h2>Fotografias · {{ photos.total }} registros no período</h2>
 <div class="grid">
 {% for photo in photos['items'] %}<article class="card">
   {% if photo.status == 'ready' %}<img class="photo" loading="lazy" src="/images/{{ photo.image_id }}/content" alt="Foto do local {{ photo.site_id|default(photo.vase_id) }}">{% endif %}
   <h3>{{ photo.site_id|default(photo.vase_id) }} · {{ photo.captured_at|localtime }}</h3>
-  {% if photo.match.measurement %}<p>Medição associada: {{ photo.match.measurement.temperature_c }} °C · {{ photo.match.measurement.humidity_pct }} %{% if photo.match.measurement.pressure_hpa is defined %} · {{ photo.match.measurement.pressure_hpa }} hPa{% endif %}</p>{% else %}<p>Sem medição dentro da tolerância do mesmo local.</p>{% endif %}
+  {% if photo.association_unavailable %}<p>Associação temporariamente indisponível. Tente atualizar.</p>{% elif photo.match.measurement %}<p>Medição associada: {{ photo.match.measurement.temperature_c }} °C · {{ photo.match.measurement.humidity_pct }} %{% if photo.match.measurement.pressure_hpa is defined %} · {{ photo.match.measurement.pressure_hpa }} hPa{% endif %}</p>{% else %}<p>Sem medição dentro da tolerância do mesmo local.</p>{% endif %}
+  {% if photo.analysis_unavailable %}<p>Análise temporariamente indisponível. Tente atualizar.</p>{% endif %}
   {% if photo.analysis %}
     <p>Análise: {{ {'queued':'Na fila','running':'Processando','succeeded':'Concluída','failed':'Falhou'}[photo.analysis.status] }}</p>
     {% if photo.analysis.result %}
@@ -24,7 +29,10 @@
   <a href="/images/{{ photo.image_id }}">Consultar foto e análise →</a>
 </article>{% else %}<p>Nenhuma fotografia nesta página do período.</p>{% endfor %}
 </div>
-<p>Até 10 registros de cada tipo por página.</p>
-{% if readings.offset > 0 %}<a class="button secondary" href="?{{ dict(filters, offset=[0, readings.offset-10]|max)|urlencode }}">Página anterior</a>{% endif %}
-{% if readings.offset+10 < readings.total or photos.offset+10 < photos.total %}<a class="button" href="?{{ dict(filters, offset=readings.offset+10)|urlencode }}">Próxima página</a>{% endif %}
+{% endif %}
+{% set page_size = 20 if tab == 'measurements' else 10 %}
+<p>Até {{ page_size }} registros por página nesta aba.</p>
+{% set offset_key = tab ~ '_offset' %}
+{% if page_data.offset > 0 %}<a class="button secondary" href="?{{ dict(filters, **{offset_key:[0,page_data.offset-page_size]|max})|urlencode }}">Página anterior</a>{% endif %}
+{% if page_data.offset+page_size < page_data.total %}<a class="button" href="?{{ dict(filters, **{offset_key:page_data.offset+page_size})|urlencode }}">Próxima página</a>{% endif %}
 {% endblock %}
