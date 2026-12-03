@@ -3,6 +3,14 @@
 {% block content %}
 <div class="row dashboard-heading"><div><div class="eyebrow">Observatório / visão geral</div><h1>O ambiente, em registros.</h1><p class="muted">Medições e fotografias, conectadas pelo local e pelo momento da captura.</p></div><a class="button secondary" href="?{{ filters|urlencode }}">Atualizar dados</a></div>
 <section class="card dashboard-filters">{% include 'period_filters.html' %}</section>
+<section class="notice" role="status"><strong>Alertas ambientais: {{ alert_data.active_count if alert_data is not none else 'consulta indisponível' }}{% if alert_data is not none %} ativos{% endif %}</strong> · <a href="/alerts">Ver alertas e limites</a><p class="small">Considera todos os locais e origens configurados, independentemente dos filtros desta tela.</p></section>
+{% if alert_data is not none and alert_data.active_count %}
+<section aria-label="Alertas ambientais ativos"><h2>Alertas ambientais ativos</h2>
+{% set labels={'temperature_c':'Temperatura (°C)','humidity_pct':'Umidade (%)','pressure_hpa':'Pressão (hPa)'} %}
+<div class="grid">{% for alert in alert_data['items'] if alert.status == 'active' %}{% include 'alert_card.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+
 <div class="dashboard-stats">
   <div class="stat"><span>Leituras no período</span><strong>{{ summary.total if summary.total is not none else '—' }}</strong><small>{% if summary.source == 'local_influxdb' %}Leituras armazenadas no InfluxDB local{% elif summary.source %}{{ summary.source }}{% else %}Fonte indisponível{% endif %}</small></div>
   <div class="stat"><span>Fotografias</span><strong>{{ images.total }}</strong><small>Capturadas no período selecionado</small></div>

@@ -82,7 +82,7 @@ class InfluxStore:
             self.request('/api/v2/delete', params={'org':self.org,'bucket':self.bucket}, json={'start':at.isoformat(),'stop':(at+timedelta(microseconds=1)).isoformat(),'predicate':predicate}).close()
         return changed or bool(obsolete)
 
-    def readings(self, start=None, end=None, site=None, measurement_id=None, maximum=50000):
+    def readings(self, start=None, end=None, site=None, measurement_id=None, maximum=50000, respect_view=True):
         quote = json.dumps
         begin = timestamp(start).isoformat() if start else '1970-01-01T00:00:00Z'
         stop = (timestamp(end)+timedelta(microseconds=1)).isoformat() if end else '2200-01-01T00:00:00Z'
@@ -95,6 +95,7 @@ class InfluxStore:
         except (OSError,ValueError,TypeError):
             raise APIError(503,'invalid_view','Configuração de medições indisponível; confira influx.json') from None
         if view not in ('all','real','simulated'): raise APIError(503,'invalid_view','Configure view como all, real ou simulated')
+        if not respect_view:view='all'
         # A consulta por ID também é usada para idempotência e não deve ocultar registros existentes.
         if not measurement_id and view=='real': query+=' |> filter(fn: (r) => r.source == "influxdb" or r.source == "sensor_http" or r.source == "sensor_mqtt")'
         if not measurement_id and view=='simulated': query+=' |> filter(fn: (r) => r.source == "simulated" or r.source == "simulated_scenario")'
@@ -119,8 +120,12 @@ class InfluxStore:
             raise APIError(503,'influx_response','Resposta inválida do InfluxDB local') from None
         finally: response.close()
 
-    def clear(self, simulated_only=True):
+    def clear(self, simulated_only=True, demo_sensors=None):
         # As origens simuladas são apagadas separadamente para preservar dados reais.
         predicates = ['_measurement="readings" AND source="'+source+'"' for source in ('simulated', 'simulated_scenario')] if simulated_only else ['_measurement="readings"']
+        if demo_sensors is not None:
+            if not simulated_only:raise ValueError('A limpeza demo preserva dados reais')
+            if any(not isinstance(sensor,str) or not sensor.startswith('bme280-demo-') for sensor in demo_sensors):raise ValueError('Sensor de demonstração inválido')
+            predicates=['_measurement="readings" AND source="simulated" AND sensor_id='+json.dumps(sensor) for sensor in sorted(set(demo_sensors))]
         for predicate in predicates:
             self.request('/api/v2/delete', params={'org': self.org, 'bucket': self.bucket}, json={'start': '1970-01-01T00:00:00Z', 'stop': '2200-01-01T00:00:00Z', 'predicate': predicate}).close()

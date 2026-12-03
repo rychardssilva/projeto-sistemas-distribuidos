@@ -14,6 +14,8 @@ from services.measurements.store import InfluxStore, control_db
 def create_app():
     app = app_base('measurements')
     store = InfluxStore()
+    from services.measurements.alerts import register
+    register(app)
     def seed():
         with control_db() as db:
             for site_id, name in SITES.items(): db.execute('INSERT OR IGNORE INTO sites VALUES (?,?,1)', (site_id, name))

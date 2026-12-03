@@ -91,6 +91,12 @@ def test_local_write_exact_timestamp_escaping_and_failure(monkeypatch):
     store.clear()
     assert 'source="simulated_scenario"' in call.call_args.kwargs['json']['predicate']
     assert 'influxdb' not in call.call_args.kwargs['json']['predicate']
+    store.clear(demo_sensors=['bme280-demo-estufa-03'])
+    predicate=call.call_args.kwargs['json']['predicate']
+    assert 'source="simulated"' in predicate and 'sensor_id="bme280-demo-estufa-03"' in predicate
+    previous=call.call_count
+    store.clear(demo_sensors=[])
+    assert call.call_count==previous
     from common.http import APIError
     call.return_value.status_code=401
     with pytest.raises(APIError) as error: store.readings()

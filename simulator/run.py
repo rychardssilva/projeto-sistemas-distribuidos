@@ -10,6 +10,7 @@ import requests
 from common.domain import timestamp, utcnow
 from common.http import service_token
 from common.sites import SITES
+from common.sites import normalize_site_id
 
 # Rio de Janeiro usa a zona IANA America/Sao_Paulo; o nome técnico não é o local da coleta.
 LOCAL_ZONE = ZoneInfo('America/Sao_Paulo')
@@ -48,6 +49,15 @@ def scenario_capture(seed, site, at, interval):
     scenario = 'bme280-v3' if interval == 10 else f'bme280-v3-interval-{float(interval).hex()}'
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f'{scenario}/{seed}/{site}/{at.isoformat()}'))
 
+
+def demo_reading(site, scenario, number, seed, now=None):
+    """Leitura fictícia no instante do envio, com sensor estável por local."""
+    rng=random.Random(f'{seed}/{site}/{number}')
+    values={'high':[(33,75,1025),(34,80,1028)],'low':[(18,30,990),(17,25,985)],'recovery':[(25,55,1010),(26,60,1012)]}
+    temperature,humidity,pressure=values[scenario][number%2] if scenario in values else (round(rng.uniform(23,28),2),round(rng.uniform(50,65),2),round(rng.uniform(1005,1015),2))
+    at=now or utcnow()
+    return {'site_id':site,'sensor_id':'bme280-demo-'+site,'captured_at':at.isoformat(),'capture_id':str(uuid.uuid5(uuid.NAMESPACE_URL,f'demo/{seed}/{site}/{at.isoformat()}/{number}')),'source':'simulated','temperature_c':temperature,'humidity_pct':humidity,'pressure_hpa':pressure}
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--count', type=int, default=10)
@@ -55,9 +65,18 @@ def main():
     p.add_argument('--interval', type=float, default=10)
     p.add_argument('--start', help='Início com fuso para um cenário de intervalo fixo; sem esta opção, usa a semana atual.')
     p.add_argument('--realtime', action='store_true')
-    p.add_argument('--site', choices=list(SITES), help='Fixa um local; por padrão, sorteia locais de estufa-01 até estufa-05, com repetições.')
+    p.add_argument('--demo', action='store_true',help='Apresentação: envia leituras no horário atual, para associar fotos e testar alertas.')
+    p.add_argument('--time-test',action='store_true',help='Gera o lote imediatamente: começa agora e avança os horários conforme --interval. Pode criar datas futuras.')
+    p.add_argument('--scenario',choices=('normal','high','low','recovery'),default='normal',help='Com --demo: normal, acima dos limites de teste, abaixo ou normalização.')
+    p.add_argument('--site', help='Identificador do local já cadastrado. Padrão da demonstração: estufa-01.')
     p.add_argument('--preview', action='store_true', help='Mostra os registros sem autenticar ou gravar no banco.')
     args = p.parse_args()
+    if args.site:
+        try:args.site=normalize_site_id(args.site)
+        except ValueError:p.error('Identificador de local inválido')
+    if args.scenario!='normal' and not args.demo:p.error('--scenario exige --demo')
+    if args.time_test and (args.demo or args.realtime or args.start):p.error('--time-test não combina com --demo, --realtime ou --start')
+    if args.demo:args.realtime=True
     if not 1 <= args.count <= 50000:
         p.error('--count deve estar entre 1 e 50000')
     if not math.isfinite(args.interval) or args.interval <= 0:
@@ -68,7 +87,12 @@ def main():
     base = os.getenv('MEASUREMENTS_URL', 'http://measurements:8000')
     seed = secrets.randbits(128) if args.seed is None else args.seed
     rng = random.Random(seed)
-    start = timestamp(args.start) if args.start else None
+    start = timestamp(args.start) if args.start else utcnow() if args.time_test else None
+    if args.time_test:
+        try:last=start+timedelta(seconds=(args.count-1)*args.interval)
+        except OverflowError:p.error('Intervalo grande demais para o teste de horários')
+        if start.astimezone(LOCAL_ZONE).date()!=last.astimezone(LOCAL_ZONE).date():
+            p.error('O teste deve permanecer na data de hoje. Diminua --count ou --interval para não atravessar a meia-noite.')
     pressure = 1013.25
     weekly = list(weekly_readings(args.count, seed, args.site)) if not start and not args.realtime else None
     token = None if args.preview else service_token('simulator', 'measurements:write')
@@ -81,6 +105,7 @@ def main():
             capture = scenario_capture(seed, site, at, args.interval)
             pressure = min(1030, max(990, pressure+rng.uniform(-0.05, 0.05)))
             body = {'site_id': site, 'sensor_id': 'bme280-simulado-01', 'captured_at': at.isoformat(), 'capture_id': capture, 'source': 'simulated' if args.realtime else 'simulated_scenario', 'temperature_c': round(rng.uniform(20, 30), 2), 'humidity_pct': round(rng.uniform(40, 80), 2), 'pressure_hpa': round(pressure, 2)}
+            if args.demo:body=demo_reading(site,args.scenario,n,seed,at)
         display_time = timestamp(body['captured_at']).astimezone(LOCAL_ZONE).strftime('%d/%m/%Y %H:%M:%S')
         summary = f"{n+1}/{args.count}: {body['site_id']} {display_time} | {body['temperature_c']} °C | {body['humidity_pct']} % | {body['pressure_hpa']} hPa"
         if args.preview:

@@ -110,6 +110,38 @@ def create_app():
     def friendly(exc): return render_template('error.html', message=exc.message, request_id=g.request_id), exc.status
     @app.errorhandler(requests.RequestException)
     def unavailable(exc): return render_template('error.html', message='Serviço temporariamente indisponível. Tente novamente.', request_id=g.request_id), 503
+    @app.route('/alerts',methods=['GET','POST'])
+    def alerts():
+        if request.method=='POST':
+            if not OPERATOR_SCOPES<=set(session.get('scope','').split()):raise APIError(403,'operator_required','Somente operadores configuram alertas.')
+            try:
+                body={key:request.form.get(key,'') for key in ('site_id','field','source')}
+                if request.form.get('rule_id'):body['rule_id']=request.form['rule_id']
+                body.update({key:float(request.form[key]) if request.form.get(key,'').strip() else None for key in ('minimum','maximum')})
+                call('measurements','/alerts/rules',method='POST',json=body)
+            except (ValueError,APIError,requests.RequestException) as error:
+                if isinstance(error,APIError) and error.status in (401,403):raise
+                flash(error.message if isinstance(error,APIError) else 'Limites inválidos ou serviço indisponível; confira os valores.')
+            else:flash('Limites salvos. As leituras simuladas já existentes serão reavaliadas.' if body['source']=='simulated' else 'Limites salvos. A avaliação começa nas novas leituras.','success')
+            return redirect('/alerts')
+        data=call('measurements','/alerts').json()
+        selected=next((rule for rule in data['rules'] if rule['id']==request.args.get('edit')),None) if OPERATOR_SCOPES<=set(session.get('scope','').split()) else None
+        return render_template('alerts.html',data=data,selected=selected)
+    @app.post('/alerts/<identifier>/acknowledge')
+    def acknowledge_alert(identifier):
+        call('measurements','/alerts/'+identifier+'/acknowledge',method='POST',json={})
+        flash('Ciência registrada. A condição continua sendo monitorada.','success')
+        return redirect('/alerts')
+    @app.post('/alerts/<identifier>/delete')
+    def delete_alert(identifier):
+        call('measurements','/alerts/'+identifier,method='DELETE')
+        flash('Ocorrência excluída. Os limites continuam configurados.','success')
+        return redirect('/alerts')
+    @app.post('/alerts/rules/<identifier>/delete')
+    def delete_alert_rule(identifier):
+        call('measurements','/alerts/rules/'+identifier,method='DELETE')
+        flash('Limites e ocorrências associados excluídos.','success')
+        return redirect('/alerts')
     @app.get('/health/ready')
     def ready(): return {'status': 'ready'}
     @app.get('/login')
@@ -156,7 +188,10 @@ def create_app():
             flash('As medições estão temporariamente indisponíveis. As fotos permanecem acessíveis.')
         images = call('media', '/images', params={**query, 'limit': 6}).json()
         enrich_photos(images['items'],include_result=True)
-        return render_template('dashboard.html', summary=summary, images=images, filters=filters)
+        alert_data=None
+        try:alert_data=call('measurements','/alerts').json()
+        except (APIError,requests.RequestException):pass
+        return render_template('dashboard.html', summary=summary, images=images, filters=filters,alert_data=alert_data)
     def enrich_photos(photos, include_result=False):
         if not photos:return
         for start in range(0,len(photos),12):

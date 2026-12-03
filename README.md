@@ -81,3 +81,7 @@ O OCR v6 compara recortes, regiões de placas claras com correção de perspecti
 ## Conexão do sensor na apresentação
 
 O InfluxDB das leituras é nosso. Para receber por HTTP, MQTT ou escrita direta no banco, consulte [Conectar o sensor](docs/CONEXAO_SENSOR.md). A consulta a um InfluxDB remoto continua disponível como alternativa.
+
+Alertas ambientais: operadores definem limites por local e origem; leitores consultam as ocorrências. Veja [como configurar e testar](docs/ALERTAS.md). O serviço `alerts-worker` inicia junto do Compose, sem necessidade de deixar uma página aberta.
+
+Para apresentar com fotos tiradas na hora, use o simulador `--demo` e os cenários de alerta descritos no [passo a passo atualizado](PASSO_A_PASSO.md). A simulação semanal e as conexões da VPS continuam disponíveis.

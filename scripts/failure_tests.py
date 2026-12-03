@@ -56,6 +56,11 @@ def main():
     check('upload replay keeps image ID', upload().json()['image_id'] == photo['image_id'])
     dc('stop', 'analysis-worker')
     try:
+        # Usa uma foto nova: a anterior pode ter sido analisada automaticamente.
+        key = 'queued-test-'+uuid.uuid4().hex
+        response = upload()
+        response.raise_for_status()
+        photo = response.json()
         result = client.post(base+'/api/analises/jobs', json={'image_id': photo['image_id']}, timeout=15)
         result.raise_for_status()
         job_id = result.json()['job_id']

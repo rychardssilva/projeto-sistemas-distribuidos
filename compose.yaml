@@ -129,6 +129,16 @@ services:
     volumes:
       - measurements:/data
       - ./.local:/config:ro
+  alerts-worker:
+    <<: *app
+    command: [python, -m, services.measurements.alerts]
+    environment:
+      <<: *sensor-store
+    volumes: [measurements:/data]
+    depends_on:
+      influxdb: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "assert b'services.measurements.alerts' in open('/proc/1/cmdline','rb').read()"]
   sensor-collector:
     <<: *app
     command: [python, -m, integrations.sensor_collector]

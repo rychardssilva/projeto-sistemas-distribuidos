@@ -46,6 +46,10 @@ def main():
     check('reconciliation after object write before metadata confirmation', session.get(base+'/api/midia/images/'+image_id, timeout=10).json()['status'] == 'ready')
     dc('stop', 'analysis-worker')
     try:
+        # A foto da reconciliação já pode estar concluída pela análise automática.
+        response = session.post(base+'/api/midia/images', headers={'Idempotency-Key': 'worker-recovery-'+uuid.uuid4().hex}, data={'site_id': 'estufa-01', 'captured_at': '2026-11-14T15:00:00-03:00', 'source': 'synthetic_fixture'}, files={'image': ('recovery.png', photo, 'image/png')}, timeout=20)
+        response.raise_for_status()
+        image_id = response.json()['image_id']
         job = session.post(base+'/api/analises/jobs', json={'image_id': image_id}, timeout=15)
         job.raise_for_status()
         job_id = job.json()['job_id']

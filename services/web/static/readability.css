@@ -103,3 +103,18 @@ button[aria-pressed=true]:hover,button[aria-selected=true]:hover,.chart-modes bu
 .ocr-original{margin:12px 0}.ocr-original p,.recognized-text{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .notice.success{background:#e0f2e5;border:1px solid #499b62;border-left:5px solid #246a50;color:#173f32;font-weight:600}
+
+.alert-active{border-left:6px solid #a33232}.alert-active .badge{background:#fbe2df;color:#7c211d;font-weight:700}.alert-resolved{border-left:6px solid #246a50}
+
+.alert-reading-count { padding: 14px 18px; background: #fff0ed; border-radius: 10px; color: #8c2525; font-size: 1.2rem; }
+
+.alert-readings { padding: 16px; margin: 16px 0; background: #fff7f5; border: 1px solid #ebccc6; border-radius: 10px; }
+.alert-readings h4 { margin: 0; }
+.alert-readings ul { padding: 0; list-style: none; }
+.alert-readings li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 10px 0; border-bottom: 1px solid #ebccc6; }
+
+/* Organiza os rótulos acima dos campos de limites ambientais. */
+.alert-rule-form { display: grid; grid-template-columns: minmax(0, 360px); gap: 24px; align-items: end; margin-top: 24px; }
+.alert-rule-form label { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 0; }
+.alert-rule-form input:not([type="hidden"]), .alert-rule-form select { box-sizing: border-box; width: 100%; margin: 0; min-height: 48px; }
+.alert-rule-form button, .alert-rule-form > .button { justify-self: start; align-self: end; }

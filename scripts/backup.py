@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WRITERS = ['nginx', 'web', 'analysis-worker', 'analysis', 'media', 'measurements', 'auth', 'sensor-collector', 'drive-importer', 'sensor-entry', 'sensor-input', 'mqtt-sensor']
+WRITERS = ['nginx', 'web', 'analysis-worker', 'analysis', 'media', 'measurements', 'auth', 'sensor-collector', 'drive-importer', 'sensor-entry', 'sensor-input', 'mqtt-sensor', 'alerts-worker']
 
 def run(args, capture=False):
     return subprocess.run(args, cwd=ROOT, check=True, text=True, stdout=subprocess.PIPE if capture else None).stdout
